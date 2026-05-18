@@ -32,7 +32,7 @@ This repo contains the codebase for our research project. Following is a basic o
         - `utils_local.py`: Helper modules. Several of these are used throughout the project. Please consult the docstrings in the file for detailed guidance. 
         - `sharpness_analysis.py`: Compares the INRs and the original images for clarity. Helpful for debugging instance INRs by modifying the file path, but we will probably move this into `utils_local.py`.
         - `modules/`: INR architectures. SIREN, WIRE, Gauss, etc. Please do not modify. Only use the interface in a similar manner to inside of `INR.py` where MLPs are instantiated with $\omega$ and $\sigma$ passed in, as demonstrated inside `INR.py`. 
-
+- **.gitattributes* specifies all binary file extensions (.pth, .pkl, images, pdfs) to be tracked by Git LFS. These files don't need to be stored along with the codebase. Moreover, some baseline .pth files exceed 100 MiB, thus git will block them unless this change is made.
 ***
 
 Link to our work: [pending] <br>
