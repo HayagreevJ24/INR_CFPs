@@ -1,0 +1,17 @@
+What has changed in this trial?
+
+- The previous trial, trial_ConvEncoder, used Reyansh's Conv1D architecture convolving over neurons of different layers directly, but they are not terms of a sequence, so this approach underperformed.
+- This trial uses the DeepSet architecture inspired by PointNet to encode INR weights in a permutation invariant fashion. It trains a shared MLP on all of the 512 neurons in each layer one-by-one instead of together.
+
+- The architecture, in model architectures.py, is saved as MAIN1DeepSet. 
+- Hyperparameters: batch size = 8, LR = 1e-3, weight decay = 1e-4
+
+Issues:
+- Early fusion parameter explosion: The independently encoded hidden layers in the contracting path, which produce (1024) vectors for each, are concatenated into (4096). 
+- This 4096-feature vector is passed into a Dense layer in the expanding path to produce 2048 features. 
+- Number of parameters: 2048 x 4096 >> m_train 
+- Model retains enough capacity to memorize all training labels because of this. 
+- => Mode collapse when testing and validating. 
+- Also, this trial was done on the RTX5090, and I could only use a batch size of 8, which lead to unstable batchNorm parameters due to the low sample size per batch. Planning to move all training to RTX6000 and increase batch size to 32 or 64.
+
+Solutions explored: Trial2, Trial3 change early fusion. 

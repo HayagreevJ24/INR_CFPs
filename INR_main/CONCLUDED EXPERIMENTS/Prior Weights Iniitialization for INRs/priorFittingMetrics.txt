@@ -1,0 +1,11 @@
+TRAIN IMAGE 0: ['/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/462.png', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/1854_right.jpg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/377.png', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN085633.JPG', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0002.jpg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/1496_right.jpg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/cataract_097.png', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/1987_left.jpg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0047.jpg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/6987_right.jpeg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/15029_left.jpeg', '/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN023841.JPG'] | MSE: best: 0.016293799504637718 | MSE: final: 0.016288159415125847 | PSNR: best: 17.879776000976562 | PSNR: final: 17.88128089904785 | Time: 5.281964540481567 | Epochs: 10 | Learning Rate: 0.0031096040535580354 | Batch Size: 262144 | Resolution: ('variable', 'variable') -> (1380, 1382).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch: 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.016293799504637718
+Mean Best Reconstruction PSNR: 17.879776000976562
+Mean Final Reconstruction MSE: 0.016288159415125847
+Mean Final Reconstruction PSNR: 17.88128089904785
+Mean INR fitting time: 5.281964540481567
+Mean number of epochs trained for: 10.0

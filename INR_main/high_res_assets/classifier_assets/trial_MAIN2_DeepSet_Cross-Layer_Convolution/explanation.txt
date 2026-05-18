@@ -1,0 +1,25 @@
+What has changed in this trial?
+
+I have modified the expanding path of the encoder architecture. Now, instead of concatenating all four layers into a 
+big (4096) vector, which leaves enough parameter capacity to become blind to the data and memorize it, I have done the following:
+
+1. Contracting network is the same
+2. Expanding network: the shape of the features is now (b, 1024, 4), where the different layers are interpreted as the sequence dimension. 
+3. A filter of kernel size 2 processes adjacent layers together, preserving hierarchical features in different layers.
+
+Initially, I trained this with a batch size of 8 on the RTX5090, but as you will see in trial 1, the batchNorm was being computed
+over just 8 training examples, which increased volatility in the learnable mean and std in the batch norm.
+But, the initial run provided promising evidence. It seemed to draw a looser boundary around AMD and Myopia, confusing a few dozen more images rather than 
+forming a perfect main-diagonal confusion matrix. The network also consistently predicted AMD and DR for all images, rather than defaulting to predicting normal and DR (majority classes everywhere). 
+
+
+I WILL BE TRAINING ALL MODELS ON THE 6000 FROM HERE ONWARDS. WE NEED MORE VRAM CAPACITY AND COMPUTE. 
+
+RTX 6000 results have been saved in this folder. 5090 initial run results for this trial have been discarded. Use the worded description above in the paper. 
+
+4. I have removed the loss weighting since it was not normalized and it was effectively scaling gradient updates by the weighted loss multiplier and causing gradient instability. We don't need loss weighting, the dataset is already normalized. 
+5. I have stopped canonicalizing the weights. The global max pooling is already making them permutation invariant, there is no need to re-order the weights and their connections. This improved validation specificity and sensitivity a little bit.
+This had the effect of cleanly separating myopia, which relies on global, low-frequency eye features, to be classified with higher specificity.
+However, for AMD, most of the eye is actually normal, and the global max pool causes the loud neurons that scream normal to dominate. We need to get rid of the max pool and use attention based pooling. 
+
+The metrics have been saved to Trial 2 after these 5 changes. Now, I will implement different pooling methods and save them in MAIN 2a, 2b, etc.

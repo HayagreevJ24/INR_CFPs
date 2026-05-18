@@ -1,0 +1,11 @@
+TRAIN IMAGE 0: /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/20051020_43832_0100_PP.png | MSE: best: 0.00012359285028651357 | MSE: final: 0.00023973302450031042 | PSNR: best: 39.08007049560547 | PSNR: final: 36.202720642089844 | Time: 12.133784770965576 | Epochs: 100 | Learning Rate: 0.003125 | Batch Size: 16384 | Resolution: (512, 512) -> (512, 512).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch: 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00012359285028651357
+Mean Best Reconstruction PSNR: 39.08007049560547
+Mean Final Reconstruction MSE: 0.00023973302450031042
+Mean Final Reconstruction PSNR: 36.202720642089844
+Mean INR fitting time: 12.133784770965576
+Mean number of epochs trained for: 100.0

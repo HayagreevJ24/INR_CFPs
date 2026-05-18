@@ -1,0 +1,146 @@
+(224, 224, 3) (224, 224, 3)
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR.py 
+Experiment/Trial Name: A
+Short description of purpose: A
+START DATE AND TIME: 2026-02-12 18:53:22.126965
+SAMPLING RATE: f0.1, MAXPOINTS: 262144
+[('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/852_right.jpg', [1, 0, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/7474_left.jpeg', [0, 1, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/907_left.jpg', [0, 0, 0, 1, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0174.jpg', [0, 0, 0, 0, 1, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN025607.JPG', [0, 0, 1, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/10031_left.jpeg', [0, 0, 0, 0, 0, 1])]
+Image resolution before cropping: ((1536, 2048, 3))
+Image resolution after cropping: (1476, 1475), Co-ordinates shape: torch.Size([1, 2177100, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+Image resolution before cropping: ((2592, 3888, 3))
+Image resolution after cropping: (2592, 3397), Co-ordinates shape: torch.Size([1, 8805024, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+Image resolution before cropping: ((1728, 2304, 3))
+Image resolution after cropping: (1728, 1814), Co-ordinates shape: torch.Size([1, 3134592, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+Image resolution before cropping: ((2056, 2124, 3))
+Image resolution after cropping: (2056, 2124), Co-ordinates shape: torch.Size([1, 4366944, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+Image resolution before cropping: ((1920, 2560, 3))
+Image resolution after cropping: (1920, 2272), Co-ordinates shape: torch.Size([1, 4362240, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+Image resolution before cropping: ((2048, 3072, 3))
+Image resolution after cropping: (2048, 2319), Co-ordinates shape: torch.Size([1, 4749312, 2])
+AAA
+BBB
+CCC
+DDD
+EEE
+END DATE AND TIME: 2026-02-12 18:57:01.051965
+EXECUTION TIME: 0:03:38.925000
+END OF LOG
+(224, 224, 3) (224, 224, 3)
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR.py 
+Experiment/Trial Name: B
+Short description of purpose: B
+START DATE AND TIME: 2026-02-12 19:00:51.575413
+SAMPLING RATE: f0.2, MAXPOINTS: 262144
+[('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/2179_left.jpg', [0, 0, 0, 1, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/829_left.jpg', [0, 1, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN007349.JPG', [0, 0, 1, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/20800_left.jpeg', [0, 0, 0, 0, 0, 1]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/1243_right.jpg', [1, 0, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0058.jpg', [0, 0, 0, 0, 1, 0])]
+Image resolution before cropping: ((1632, 2464, 3))
+Image resolution after cropping: (1632, 2088), Co-ordinates shape: torch.Size([1, 3407616, 2])
+Image resolution before cropping: ((1934, 1956, 3))
+Image resolution after cropping: (1866, 1865), Co-ordinates shape: torch.Size([1, 3480090, 2])
+Image resolution before cropping: ((2336, 3504, 3))
+Image resolution after cropping: (2336, 3023), Co-ordinates shape: torch.Size([1, 7061728, 2])
+Image resolution before cropping: ((3168, 4752, 3))
+Image resolution after cropping: (2999, 3021), Co-ordinates shape: torch.Size([1, 9059979, 2])
+Image resolution before cropping: ((2304, 3456, 3))
+Image resolution after cropping: (2156, 2162), Co-ordinates shape: torch.Size([1, 4661272, 2])
+Image resolution before cropping: ((2056, 2124, 3))
+Image resolution after cropping: (2056, 2124), Co-ordinates shape: torch.Size([1, 4366944, 2])
+END DATE AND TIME: 2026-02-12 19:08:49.400302
+EXECUTION TIME: 0:07:57.824889
+END OF LOG
+(224, 224, 3) (224, 224, 3)
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR.py 
+Experiment/Trial Name: C
+Short description of purpose: C
+START DATE AND TIME: 2026-02-12 19:11:26.798609
+SAMPLING RATE: f0.3, MAXPOINTS: 262144
+[('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/2493_right.jpeg', [0, 0, 0, 0, 0, 1]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/2151_left.jpg', [0, 0, 0, 1, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/1599.png', [1, 0, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0094.jpg', [0, 0, 0, 0, 1, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/5795_left.jpeg', [0, 1, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN043192.JPG', [0, 0, 1, 0, 0, 0])]
+Image resolution before cropping: ((2136, 3215, 3))
+Image resolution after cropping: (2104, 2106), Co-ordinates shape: torch.Size([1, 4431024, 2])
+Image resolution before cropping: ((1728, 2592, 3))
+Image resolution after cropping: (1573, 1573), Co-ordinates shape: torch.Size([1, 2474329, 2])
+Image resolution before cropping: ((2848, 4288, 3))
+Image resolution after cropping: (2848, 3460), Co-ordinates shape: torch.Size([1, 9854080, 2])
+Image resolution before cropping: ((2056, 2124, 3))
+Image resolution after cropping: (2056, 2124), Co-ordinates shape: torch.Size([1, 4366944, 2])
+Image resolution before cropping: ((3168, 4752, 3))
+Image resolution after cropping: (3041, 3046), Co-ordinates shape: torch.Size([1, 9262886, 2])
+Image resolution before cropping: ((1944, 2592, 3))
+Image resolution after cropping: (1944, 2352), Co-ordinates shape: torch.Size([1, 4572288, 2])
+END DATE AND TIME: 2026-02-12 19:24:16.084340
+EXECUTION TIME: 0:12:49.285731
+END OF LOG
+(224, 224, 3) (224, 224, 3)
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR.py 
+Experiment/Trial Name: D
+Short description of purpose: D
+START DATE AND TIME: 2026-02-12 19:27:18.958947
+SAMPLING RATE: f0.4, MAXPOINTS: 262144
+[('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/glaucoma/TRAIN005574.JPG', [0, 0, 1, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/cataracts/2113_right.jpg', [0, 0, 0, 1, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/normal/4490_left.jpeg', [0, 0, 0, 0, 0, 1]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/amd/1270.png', [1, 0, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/dr/14282_right.jpeg', [0, 1, 0, 0, 0, 0]), ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/train/myopia/P0061.jpg', [0, 0, 0, 0, 1, 0])]
+Image resolution before cropping: ((3168, 4752, 3))
+Image resolution after cropping: (2943, 2958), Co-ordinates shape: torch.Size([1, 8705394, 2])
+Image resolution before cropping: ((1728, 2304, 3))
+Image resolution after cropping: (1717, 1718), Co-ordinates shape: torch.Size([1, 2949806, 2])
+Image resolution before cropping: ((2304, 3456, 3))
+Image resolution after cropping: (2146, 2159), Co-ordinates shape: torch.Size([1, 4633214, 2])
+Image resolution before cropping: ((1424, 2144, 3))
+Image resolution after cropping: (1415, 1419), Co-ordinates shape: torch.Size([1, 2007885, 2])
+Image resolution before cropping: ((2592, 3888, 3))
+Image resolution after cropping: (2592, 3293), Co-ordinates shape: torch.Size([1, 8535456, 2])
+Image resolution before cropping: ((2056, 2124, 3))
+Image resolution after cropping: (2056, 2124), Co-ordinates shape: torch.Size([1, 4366944, 2])
+END DATE AND TIME: 2026-02-12 19:42:25.886866
+EXECUTION TIME: 0:15:06.927919
+END OF LOG

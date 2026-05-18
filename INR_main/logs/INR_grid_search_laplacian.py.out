@@ -1,0 +1,157 @@
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+----------DATASET SUMMARY----------
+Total TRAIN: 0
+Total TEST: 0
+Total VAL: 15
+TOTAL IMAGES: 15
+-----------------------------------
+TRAIN | AMD: [1m0[0m
+TEST | AMD: [1m0[0m
+CROSS-VALIDATION | AMD: [1m15[0m
+-----------------------------------
+[('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1843_left.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1243_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/A0042.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/48_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/547_left.jpg', np.int64(5))]
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR_grid_search_laplacian.py 
+Experiment/Trial Name: Feasibility Study
+Short description of purpose: Testing the Architecture for satisficing time
+START DATE AND TIME: 2026-02-26 15:11:16.531825
+('depth', 3, 6, 1)
+('breadth', 512, 1280, 256)
+tensor([[   3,  512],
+        [   3,  768],
+        [   3, 1024],
+        [   3, 1280],
+        [   4,  512],
+        [   4,  768],
+        [   4, 1024],
+        [   4, 1280],
+        [   5,  512],
+        [   5,  768],
+        [   5, 1024],
+        [   5, 1280],
+        [   6,  512],
+        [   6,  768],
+        [   6, 1024],
+        [   6, 1280]]) torch.Size([16, 2])
+tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) torch.Size([16])
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+----------DATASET SUMMARY----------
+Total TRAIN: 0
+Total TEST: 0
+Total VAL: 15
+TOTAL IMAGES: 15
+-----------------------------------
+TRAIN | AMD: [1m0[0m
+TEST | AMD: [1m0[0m
+CROSS-VALIDATION | AMD: [1m15[0m
+-----------------------------------
+[('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1843_left.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1243_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/A0042.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/48_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/547_left.jpg', np.int64(5))]
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR_grid_search_laplacian.py 
+Experiment/Trial Name: To identify a feasible architecture
+Short description of purpose: Training hyperparameter optim on high res with new batch size to find the optimum.
+START DATE AND TIME: 2026-02-26 15:12:13.975198
+('depth', 3, 6, 1)
+('breadth', 512, 1280, 256)
+tensor([[   3,  512],
+        [   3,  768],
+        [   3, 1024],
+        [   3, 1280],
+        [   4,  512],
+        [   4,  768],
+        [   4, 1024],
+        [   4, 1280],
+        [   5,  512],
+        [   5,  768],
+        [   5, 1024],
+        [   5, 1280],
+        [   6,  512],
+        [   6,  768],
+        [   6, 1024],
+        [   6, 1280]]) torch.Size([16, 2])
+tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) torch.Size([16])
+Config: (3, 512), PSNR: 35.74338150024414, Loss: 0.00967054907232523, Time: 130.9991807937622
+
+Config: (3, 768), PSNR: 36.08175277709961, Loss: 0.009150234051048756, Time: 244.17513370513916
+
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+----------DATASET SUMMARY----------
+Total TRAIN: 0
+Total TEST: 0
+Total VAL: 15
+TOTAL IMAGES: 15
+-----------------------------------
+TRAIN | AMD: [1m0[0m
+TEST | AMD: [1m0[0m
+CROSS-VALIDATION | AMD: [1m15[0m
+-----------------------------------
+[('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1843_left.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1243_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/A0042.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/48_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/547_left.jpg', np.int64(5))]
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR_grid_search_laplacian.py 
+Experiment/Trial Name: INR Feasibility Study
+Short description of purpose: Testing Architecture for Height and Width
+START DATE AND TIME: 2026-02-26 16:20:39.253948
+('depth', 3, 6, 1)
+('breadth', 512, 1280, 256)
+tensor([[   3,  512],
+        [   3,  768],
+        [   3, 1024],
+        [   3, 1280],
+        [   4,  512],
+        [   4,  768],
+        [   4, 1024],
+        [   4, 1280],
+        [   5,  512],
+        [   5,  768],
+        [   5, 1024],
+        [   5, 1280],
+        [   6,  512],
+        [   6,  768],
+        [   6, 1024],
+        [   6, 1280]]) torch.Size([16, 2])
+tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) torch.Size([16])
+Config: (3, 512), PSNR: 35.70014190673828, Loss: 0.009701687842607498, Time: 131.16830825805664
+
+Config: (3, 768), PSNR: 36.18257522583008, Loss: 0.008959690108895302, Time: 244.1351547241211
+
+Config: (3, 1024), PSNR: 36.318546295166016, Loss: 0.008810918778181076, Time: 381.1605157852173
+
+Config: (3, 1280), PSNR: 36.77771759033203, Loss: 0.008245298638939857, Time: 580.5684895515442
+
+Config: (4, 512), PSNR: 36.04331970214844, Loss: 0.009122021496295929, Time: 168.6563048362732
+
+Config: (4, 768), PSNR: 36.236602783203125, Loss: 0.008823812939226627, Time: 315.2328042984009
+
+Config: (4, 1024), PSNR: 36.21055221557617, Loss: 0.009091516025364399, Time: 495.67706847190857
+
+Config: (4, 1280), PSNR: 36.126007080078125, Loss: 0.009241466410458088, Time: 759.0767879486084
+
+Config: (5, 512), PSNR: 36.053611755371094, Loss: 0.00896565243601799, Time: 205.5449059009552
+
+Config: (5, 768), PSNR: 36.34782409667969, Loss: 0.008784948848187923, Time: 386.7382345199585
+
+Config: (5, 1024), PSNR: 36.032875061035156, Loss: 0.009495616890490055, Time: 609.8436586856842
+
+Config: (5, 1280), PSNR: 36.58673858642578, Loss: 0.008663075976073742, Time: 937.9503660202026
+
+Config: (6, 512), PSNR: 36.29960632324219, Loss: 0.00881060492247343, Time: 242.749502658844
+
+Config: (6, 768), PSNR: 36.50300979614258, Loss: 0.008639832958579063, Time: 458.11681747436523
+
+Config: (6, 1024), PSNR: 36.3509407043457, Loss: 0.00915192998945713, Time: 724.6677625179291
+
+Config: (6, 1280), PSNR: 36.74838638305664, Loss: 0.00853795651346445, Time: 1116.1001217365265
+
+Path to original: /home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/val/amd/T0112.jpg

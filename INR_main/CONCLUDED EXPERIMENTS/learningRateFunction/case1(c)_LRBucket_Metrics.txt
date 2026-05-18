@@ -1,0 +1,11 @@
+TRAIN IMAGE 0: /home/hayagjey/Desktop/INR_storage/high_res_data/train/glaucoma/TRAIN086365.JPG | MSE: best: 5.86641654081177e-05 | MSE: final: 5.82179163757246e-05 | PSNR: best: 42.31627655029297 | PSNR: final: 42.34943389892578 | Time: 49.38251352310181 | Epochs: 100 | Learning Rate: 0.031133970220468318 | Resolution: (6000, 4000) -> (3651, 3650).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch: 2578987, MAX POINTS:262144
+Number of images: 1
+Mean Best Reconstruction MSE: 5.86641654081177e-05
+Mean Best Reconstruction PSNR: 42.31627655029297
+Mean Final Reconstruction MSE: 5.82179163757246e-05
+Mean Final Reconstruction PSNR: 42.34943389892578
+Mean INR fitting time: 49.38251352310181
+Mean number of epochs trained for: 100.0

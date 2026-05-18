@@ -1,0 +1,10 @@
+Top 5 results sorted by 'pixels' (descending):
+
+RANK   LABEL  SIZE(KB)   RESOLUTION      CROPPED         PATH
+1      0      46.0       224x224        224x189        /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/c0f15fe3b4b7.png
+2      0      43.0       224x224        224x194        /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/aa0afc41ed19.png
+3      0      60.0       224x224        224x224        /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/025a169a0bb0.png
+4      0      55.0       224x224        224x224        /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/9859e2a6cc24.png
+5      0      45.0       224x224        224x190        /home/hayagjey/Desktop/INR_storage/high_res_data/train/dr/9f37c98b8187.png
+
+Warning! Label order is not the same as what is used in the classifier. os.listdir() sorts files arbitrarily. Please see file path.

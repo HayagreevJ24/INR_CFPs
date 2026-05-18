@@ -1,0 +1,6 @@
+What has changed in this trial compared to the previous trial?
+
+- We have introduced pooling by sliced-Wasserstein embeddings, instead of max pooling which was used earlier to see if it captures the subtle distinctions between low-grade DR and normal images.
+- Deep Set - Cross-Layer Convolutions, hyperparameters, etc are unchanged.
+
+

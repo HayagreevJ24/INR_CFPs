@@ -1,0 +1,13 @@
+PSNR Metrics for TRAIN Dataset
+-------------------------------------
+Pixels per epoch: 2578987, MAX POINTS:262144
+Maximum Best Reconstruction PSNR: 35.9073 dB
+Mean Best reconstruction PSNR: 35.9073 dB
+Maximum final inference reconstruction PSNR: 35.7568 dB 
+Mean Final reconstruction PSNR: 35.7568 dB
+Mean Best MSE: 0.0003 
+Mean fitting time: 52.655598163604736 s
+Mean number of trained epochs: 100.0 
+
+Per-image metrics (dB):
+Image 0 : Best Rec PSNR: 35.9073 dB | Final PSNR: 35.7568 dB | Best MSE: 0.0003 | Fitting time: 52.656 s | Trained For: 100.0 epochs

@@ -1,0 +1,27 @@
+Image: /home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1843_left.jpg
+Original Resolution:  4496x3000
+Cropped Resolution:  2932x2932
+Purpose:
+- To further decrease the fitting time for the INR, we propose that a subset of the pixels be seen per epoch.
+Method:
+- Generate randomly permuted indices for the entire cropped resolution.
+- Choose a sampling rate for the image (eg: 10%)
+- Translate the sampling rate into a sample count for the image.
+- Only look at the first 10% of the pixels per epoch.
+Results:
+LR      Sampling Rate       PSNR        Fitting Time        Faithful?
+3e-2        40%         (35.78, 35.52)      69.022          YES
+3e-2        30%         (35.48, 35.39)      53.02           YES
+3e-2        20%         (34.84, 34.83)      36.39           YES
+2e-2        10%         (34.83, 33.59)      20.048          NO
+2.5e-2      10%         (34.16, NA)         19.78           Somewhat
+
+Final choice:
+- Satisficing metric: time - < 60s
+- Optimizing metric: PSNR
+- 30%, 3e-2
+
+Observations for future experiments:
+- When the model sees a smaller proportion of the pixels per epoch, the LR has to be adjusted.
+- Batch gradient descent will fluctuate wildly over the loss landscape otherwise.
+- See next experiment: LR partitioning.

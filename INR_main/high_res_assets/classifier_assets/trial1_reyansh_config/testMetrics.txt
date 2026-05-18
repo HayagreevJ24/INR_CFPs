@@ -1,0 +1,24 @@
+---test--- Binary Classification Metrics:
+
+    Average Loss: 4.7599
+    Total Samples: 2315
+    ----------------------------------------------------
+    Classes: ['AMD', 'Diabetic Retinopathy', 'Glaucoma', 'Cataracts', 'Myopia', 'Normal']
+    Class accuracies: tensor([0.6933, 0.5961, 0.8082, 0.8052, 0.8583, 0.6760])
+    Class sensitivities: tensor([0.2766, 0.2070, 0.2732, 0.2812, 0.4776, 0.0452])
+    Class specificities: tensor([0.7203, 0.8920, 0.9234, 0.8125, 0.9034, 0.8441])
+    Class F1 scores: tensor([0.0990, 0.3069, 0.3353, 0.0384, 0.4164, 0.0554])
+    ----------------------------------------------------
+    Micro-weighted metrics:
+
+    Accuracy: 0.2186
+    Sensitivity: 0.2186
+    Specificity: 0.8437
+    F1 score: 0.2186
+    ----------------------------------------------------
+    Macro-weighted metrics:
+
+    Accuracy: 0.7395
+    Sensitivity: 0.2601
+    Specificity: 0.8493
+    F1 score: 0.2086

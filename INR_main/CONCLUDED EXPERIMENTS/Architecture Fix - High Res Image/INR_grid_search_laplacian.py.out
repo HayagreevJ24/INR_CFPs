@@ -1,0 +1,75 @@
+Configuring hardware acceleration...please wait.
+The script will default to CPU if you chosen device (cuda) is not available. Please do not execute this in shell from a throttled login node.
+Using GPU: NVIDIA GeForce RTX 5090
+----------DATASET SUMMARY----------
+Total TRAIN: 0
+Total TEST: 0
+Total VAL: 15
+TOTAL IMAGES: 15
+-----------------------------------
+TRAIN | AMD: [1m0[0m
+TEST | AMD: [1m0[0m
+CROSS-VALIDATION | AMD: [1m15[0m
+-----------------------------------
+[('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1843_left.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/1243_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/A0042.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/48_right.jpg', np.int64(5)), ('/home/hayagjey/Desktop/INR_storage/high_res_data/train/amd/547_left.jpg', np.int64(5))]
+
+
+-----------------------------------------------------------
+FILE: ./pyscripts/INR_grid_search_laplacian.py 
+Experiment/Trial Name: Feasibility Study for architecture
+Short description of purpose: timing constraints to determine width and depth
+START DATE AND TIME: 2026-02-26 07:04:50.472829
+('depth', 3, 6, 1)
+('breadth', 512, 1280, 256)
+tensor([[   3,  512],
+        [   3,  768],
+        [   3, 1024],
+        [   3, 1280],
+        [   4,  512],
+        [   4,  768],
+        [   4, 1024],
+        [   4, 1280],
+        [   5,  512],
+        [   5,  768],
+        [   5, 1024],
+        [   5, 1280],
+        [   6,  512],
+        [   6,  768],
+        [   6, 1024],
+        [   6, 1280]]) torch.Size([16, 2])
+tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) tensor([0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]) torch.Size([16])
+Config: (3, 512), PSNR: 33.22651290893555, Loss: 0.014216454699635506, Time: 132.565815448761
+
+Config: (3, 768), PSNR: 33.85322952270508, Loss: 0.012737235054373741, Time: 245.6191761493683
+
+Config: (3, 1024), PSNR: 34.229881286621094, Loss: 0.011959944851696491, Time: 382.4455509185791
+
+Config: (3, 1280), PSNR: 34.7093620300293, Loss: 0.011038226075470448, Time: 581.5196659564972
+
+Config: (4, 512), PSNR: 33.784358978271484, Loss: 0.012550831772387028, Time: 170.22150206565857
+
+Config: (4, 768), PSNR: 34.49861145019531, Loss: 0.011092246510088444, Time: 316.24215936660767
+
+Config: (4, 1024), PSNR: 34.84519577026367, Loss: 0.010519959963858128, Time: 496.28012919425964
+
+Config: (4, 1280), PSNR: 35.054443359375, Loss: 0.010341567918658257, Time: 760.1386840343475
+
+Config: (5, 512), PSNR: 34.12368392944336, Loss: 0.011835840530693531, Time: 206.70541381835938
+
+Config: (5, 768), PSNR: 34.65217590332031, Loss: 0.010854525491595268, Time: 387.3851943016052
+
+Config: (5, 1024), PSNR: 35.050140380859375, Loss: 0.010282544419169426, Time: 610.2200396060944
+
+Config: (5, 1280), PSNR: 35.2459716796875, Loss: 0.01002372708171606, Time: 938.2713146209717
+
+Config: (6, 512), PSNR: 34.395748138427734, Loss: 0.01126926764845848, Time: 243.74447536468506
+
+Config: (6, 768), PSNR: 35.089195251464844, Loss: 0.010137150064110756, Time: 458.45371770858765
+
+Config: (6, 1024), PSNR: 35.30634307861328, Loss: 0.009944145567715168, Time: 724.6347100734711
+
+Config: (6, 1280), PSNR: 35.59754943847656, Loss: 0.009509204886853695, Time: 1116.802495956421
+
+Path to original: /home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/val/amd/T0190.jpg
+
+# TODO: Note: Produce the heatmaps when possible and save them.
