@@ -35,8 +35,8 @@ This repo contains the codebase for our research project. Following is a basic o
 
 ***
 
-Link to our work: [pending]
-Link to the UROP poster: ![Google Drive](https://drive.google.com/file/d/1UWnwijiztH4IEgdqpRrL4zZGMkUu-yW0/view?usp=drive_link)
+Link to our work: [pending] <br>
+Link to the UROP poster: [Google Drive](https://drive.google.com/file/d/1UWnwijiztH4IEgdqpRrL4zZGMkUu-yW0/view?usp=drive_link)
 
 *** 
 
@@ -46,10 +46,14 @@ Link to the UROP poster: ![Google Drive](https://drive.google.com/file/d/1UWnwij
 - For fitting INRs, we **strongly recommend** that you use a dedicated GPU that is CUDA compatible. We have not tested this on CPU nodes and suspect that it might take 30+ mins to fit a single 2K by 2K image on the CPU. 
 - For fitting the classifier, we **recommend** that you use a dedicated GPU. Apple MPS hardware (M-series neural engine/GPU) is also fine. 
 - Here is a description of our hardware setup:
- > CPU: Intel(R) Core(TM) Ultra 7 265K
- > Memory: 128 GiB DDR5 RAM, 4 x 32 GiB
- > GPU: NVIDIA RTX 6000 Pro Blackwell Enterprise Edition, 96 GiB
- > Storage: 1 TB NVMe
+ > CPU: Intel(R) Core(TM) Ultra 7 265K <br>
+ > Memory: 128 GiB DDR5 RAM, 4 x 32 GiB <br>
+ > GPU: NVIDIA RTX 6000 Pro Blackwell Enterprise Edition, 96 GiB <br>
+ > Storage: 1 TB NVMe <br>
+- Some experiments were run using the Great Lakes Research Computing Cluster at the University of Michigan. The resource configurations can be found in the individual _.sh_ files submitted to the SLURM scheduling interface, which are clearly marked.
+    - For example, for high resolution INRs refit on Great Lakes, the SLURM commands are located in INR_main/executable_scripts
+    - Initial work with low resolution INRs was done on the great lakes cluster, but the SLURM scripts were not preserved. If you want more information on this, please see [the SOTA paper linked here](https://mgetit.lib.umich.edu/link_router/index/155186254)
+  
 
 
  
