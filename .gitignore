@@ -219,3 +219,7 @@ __marimo__/
 
 # Exclude the virtual environment from being tracked
 INR_main/venv/*
+
+# Exclude INR storage from being tracked for now
+# Need U-M Enterprise Plan with higher tier Git LFS storage. Until then, INR_storage will NOT be backed up. 
+INR_storage/*
