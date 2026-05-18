@@ -219,6 +219,3 @@ __marimo__/
 
 # Exclude the virtual environment from being tracked
 INR_main/venv/*
-
-# Exclude the models, reconstructions, and images from being trakced. LFS will be used in place of this so INR_storage can be trakced by git and will appear in the github repo as though it were stored there directly.
-INR_storage/*
