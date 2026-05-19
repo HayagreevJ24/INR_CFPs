@@ -104,3 +104,5 @@ class GenerateDataset:
 
 # Eg: Signature GenerateDataset('', (normal, ., ., .), (cataracts, ., ., .))
 # FUTURE WORK: Integrate this with pytorch dataset loader and avail all of its features.
+
+

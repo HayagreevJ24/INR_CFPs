@@ -85,7 +85,7 @@ if isVisualizer:
     print("Warning! You have enabled visualizer mode, which will not alter any of the original metrics or models in /Assets. It will instead save all files to /Assets (Sample). \033[91mThe data is loaded from \"Sample INR Demos\". Please make sure that the INR is first run in visualizer mode.\033[0m")
 # Input x: The INR Models; Output y: Predictions
 # Inputs are stored in the "train_INR_models", "test_INR_models", and "val_INR_models" folder, according to the mode.
-# Outputs of the form (path, label) are stored in trainarrSave.pkl, testarrSave.pkl, and valarrSave.pkl, according to the mode.
+# Outputs of the form (path, label) are stored in trainarrSave_ALLIMAGES_low.pkl, testarrSave_ALLIMAGES_Low.pkl, and valarrSave_ALLIMAGES_low.pkl, according to the mode.
 #-------------------------------------------------------------------
 # Implement Data loading for memory optimization
 class EncClassDataset(Dataset):
@@ -688,42 +688,41 @@ def main():
     # print(f"START DATE AND TIME: {start}")
 
     trainDataloader, assetsDir = processDatasetEncClass("train", isVisualizer)
-    # valDataLoader, _ = processDatasetEncClass("val", isVisualizer)
-    # testDataLoader, _ = processDatasetEncClass("test", isVisualizer)
+    valDataLoader, _ = processDatasetEncClass("val", isVisualizer)
+    testDataLoader, _ = processDatasetEncClass("test", isVisualizer)
 
-    # # TODO: Comment and Uncomment these files when using a trained encoder that lives in assetsDir for visualization
-    # if baselines:
-    #     baselineModel = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    # else: 
-    #     classifier, encoder = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    
-    # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
     if baselines:
-        if baselineType == "efficientNet_b0":
-            os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
-        elif baselineType == "retFound":
-            os.chdir(os.path.join(assetsDir, "retFound"))
-        baselineDict = torch.load("baseline.pth")
-        baselineModel.load_state_dict(baselineDict)
+        baselineModel = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     else:
-        encoderDict = torch.load("encoder.pth")
-        encoder.load_state_dict(encoderDict)
-        classifierDict = torch.load("classifier.pth")
-        classifier.load_state_dict(classifierDict)
-    # TODO: stop commenting here
+        classifier, encoder = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    
+    # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # if baselines:
+    #     if baselineType == "efficientNet_b0":
+    #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
+    #     elif baselineType == "retFound":
+    #         os.chdir(os.path.join(assetsDir, "retFound"))
+    #     baselineDict = torch.load("baseline.pth")
+    #     baselineModel.load_state_dict(baselineDict)
+    # else:
+    #     encoderDict = torch.load("encoder.pth")
+    #     encoder.load_state_dict(encoderDict)
+    #     classifierDict = torch.load("classifier.pth")
+    #     classifier.load_state_dict(classifierDict)
+    # # TODO: stop commenting here
     
     if baselines:
         evalSuite = [baselineModel]
     else:
         evalSuite = [encoder, classifier]
     trainMetrics = eval(evalSuite, trainDataloader, device)
-    # testMetrics = eval(evalSuite, testDataLoader, device)
-    # valMetrics = eval(evalSuite, valDataLoader, device)
+    testMetrics = eval(evalSuite, testDataLoader, device)
+    valMetrics = eval(evalSuite, valDataLoader, device)
 
     log_metrics(trainMetrics, "train", assetsDir)
-    # log_metrics(testMetrics, "test", assetsDir)
-    # log_metrics(valMetrics, "val", assetsDir)
-    # TODO: stop commenting here
+    log_metrics(testMetrics, "test", assetsDir)
+    log_metrics(valMetrics, "val", assetsDir)
 
     # # Dimensionality reduction for encoder starts here
     # assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="classifier", purpose="metrics")

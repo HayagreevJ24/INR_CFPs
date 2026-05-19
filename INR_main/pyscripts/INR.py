@@ -207,11 +207,11 @@ def getDirs(mode:str) -> tuple:
 
 # 2d Load the saved databases - fixed for training
 # _, _, DBDir, _ = getDirs("train")
-# with open(os.path.join(DBDir, "trainarrSave.pkl"), "rb") as f:
+# with open(os.path.join(DBDir, "trainarrSave_ALLIMAGES_low.pkl"), "rb") as f:
 #     myGenerator.trainArr = pickle.load(f)
-# with open(os.path.join(DBDir, "testarrSave.pkl"), "rb") as f:
+# with open(os.path.join(DBDir, "testarrSave_ALLIMAGES_Low.pkl"), "rb") as f:
 #     myGenerator.testArr = pickle.load(f)
-# with open(os.path.join(DBDir, "valarrSave.pkl"), "rb") as f:
+# with open(os.path.join(DBDir, "valarrSave_ALLIMAGES_low.pkl"), "rb") as f:
 #     myGenerator.valArr = pickle.load(f)
 
 # 2d: Create Global variables that the logger will accrue for summarizing training
@@ -531,13 +531,13 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # Step 0: Dump the arrays into the database
     _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models are separated by directory, not the DB and metrics.
     # os.chdir(DBDir)
-    # with open("trainarrSave.pkl", "wb") as f:
+    # with open("trainarrSave_ALLIMAGES_low.pkl", "wb") as f:
     #     pickle.dump(myGenerator.trainArr, f)
     # if saveTest:
-    #     with open("testarrSave.pkl", "wb") as f:
+    #     with open("testarrSave_ALLIMAGES_Low.pkl", "wb") as f:
     #         pickle.dump(myGenerator.testArr, f)
     # if saveVal:
-    #     with open("valarrSave.pkl", "wb") as f:
+    #     with open("valarrSave_ALLIMAGES_low.pkl", "wb") as f:
     #         pickle.dump(myGenerator.valArr, f)
     # SKIPPED - THEY ARE BEING LOADED FROM MEMORY DIRECTLY
 
