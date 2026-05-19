@@ -1,0 +1,39 @@
+---train--- Binary Classification Metrics:
+
+    Average Loss: 0.9422
+    Total Samples: 9
+    ----------------------------------------------------
+    Classes: ['AMD', 'Diabetic Retinopathy', 'Glaucoma', 'Cataracts', 'Myopia', 'Normal']
+    Class accuracies: tensor([0.7778, 0.6667, 1.0000, 1.0000, 1.0000, 0.8889])
+    Class sensitivities: tensor([   nan, 0.6667,    nan,    nan,    nan,    nan])
+    Class specificities: tensor([0.7778,    nan, 1.0000, 1.0000, 1.0000, 0.8889])
+    Class F1 scores: tensor([0.0000, 0.8000,    nan,    nan,    nan, 0.0000])
+    Class AUC-ROC: tensor([0., 0., 0., 0., 0., 0.], device='cuda:0')
+    ----------------------------------------------------
+    Micro-weighted metrics:
+
+    Accuracy: 0.6667
+    Sensitivity: 0.6667
+    Specificity: 0.9333
+    F1 score: 0.6667
+    ----------------------------------------------------
+    Macro-weighted metrics:
+
+    Accuracy: 0.8889
+    Sensitivity: nan
+    Specificity: nan
+    F1 score: nan
+    AUC: 0.0000
+----------------------------------------------------
+Individual Prediction Data:
+INR Dataset Key | File Path                                                                                                 | Prediction                | Ground Truth             
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+8               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/2025_reconstruction.png                        | AMD                       | Diabetic Retinopathy     
+4               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/1190_reconstruction.png                        | AMD                       | Diabetic Retinopathy     
+1               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/731_reconstruction.png                         | Diabetic Retinopathy      | Diabetic Retinopathy     
+5               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/1479_reconstruction.png                        | Diabetic Retinopathy      | Diabetic Retinopathy     
+0               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/111_reconstruction.png                         | Diabetic Retinopathy      | Diabetic Retinopathy     
+7               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/1598_reconstruction.png                        | Diabetic Retinopathy      | Diabetic Retinopathy     
+6               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/1565_reconstruction.png                        | Diabetic Retinopathy      | Diabetic Retinopathy     
+3               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/1138_reconstruction.png                        | Normal                    | Diabetic Retinopathy     
+2               | /home/hayagjey/Desktop/INR_main/sample_visualizer/baseline/930_reconstruction.png                         | Diabetic Retinopathy      | Diabetic Retinopathy     
