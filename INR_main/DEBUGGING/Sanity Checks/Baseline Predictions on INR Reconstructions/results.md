@@ -1,6 +1,6 @@
 ## Sanity Check 1
 ***
-**Purpose:** Use the baseline s to isolate the flaw in the architecture. 
+**Purpose:** Use the baseli |  n | e s to isolate the flaw in the architecture. 
 <br> If the flaw is in the INRs missing vascular micro-anomalies in DR, baseline should predict normal for INR reconstructed DR images.
 Otherwise, the problem is with the classifier.
 
@@ -21,6 +21,13 @@ Next step: Train the baseline on the **whole** training set with weighted cross 
 ***
 **Supplement: Table of results**: <br>
 
-| Test INR Key | INR Reconstruction | Characterization | GT | INR PRED | Baseline pred on INR Rec | Baseline pred on source image | 
-|:-------------|:------------------------------------|:-------------|:-------------|:------------------------------|:------------------------------|:------------------------------|
-| 2025 | ![2025_reconstruction.png](2025_reconstruction.png) | Stage II NPR <br> Exudates | DR | Normal | AMD | 
+| Test INR Key | INR Reconstruction                                  | Characterization                                                                                                 | GT | INR pred | Baseline pred on INR Rec | Baseline pred on source image | 
+|:-------------|:----------------------------------------------------|:-----------------------------------------------------------------------------------------------------------------|:-------------|:---------|:------------------------------|:------------------------------|
+| 2025         | ![2025_reconstruction.png](2025_reconstruction.png) | Stage II NPR <br> Exudates                                                                                       | DR | Normal   | AMD |  DR | 
+| 1565         | ![1565_reconstruction.png](1565_reconstruction.png) | Stage III, possibly PR <br> Severe subretinal bleeding, some hard exudates seen                                  | DR | Normal | **DR** | DR
+| 111          | ![111_reconstruction.png](111_reconstruction.png)   | Stage I, essentialy healthy <br> Subtle micro-aneurysms. Right eye of same patient was predicted as DR.          | DR | Normal | **DR** | DR | 
+| 1138         | ![1138_reconstruction.png](1138_reconstruction.png) | Stage I NPR <br> Anomalies on right side of field. Prediction pattern - INRs are being distorted?                | DR | DR | Normal | DR
+| 1190, 1598   |  ![1190_reconstruction.png](1190_reconstruction.png)![1598_reconstruction.png](1598_reconstruction.png) | Stage II NPR <br> Exudates, balloon clots. This is a tricky once - the exudates in the left eye look like drusen | Cataract <br> AMD | DR <br> AMD | **DR** <br> AMD | DR <br> AMD |
+| 1479 | ![1479_reconstruction.png](1479_reconstruction.png) | Stage III PR <br> Severe hemmorhaging, exudates, neovascularization | DR | DR | **DR** | DR | 
+| 930 | ![930_reconstruction.png](930_reconstruction.png) | Stage II (PR?) <br> Retinal pigmentation loss, microaneurysms| DR | Normal | **DR** | DR | 
+| 731 | ![731_reconstruction.png](731_reconstruction.png) | Stage I <br> Some hard exudates in the bottom right | DR | Normal | **DR** | DR 

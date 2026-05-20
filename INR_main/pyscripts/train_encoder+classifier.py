@@ -10,9 +10,11 @@ import os
 import pickle
 
 import numpy.random
+from networkx.algorithms.shortest_paths import weighted
 from sympy import true
 from tqdm import tqdm
 import matplotlib
+
 
 from model_architectures import ProbeClassifier
 
@@ -36,6 +38,8 @@ import torch.nn as nn
 import torchvision.transforms as transforms
 import torchvision.models as models
 from torch.utils.data import DataLoader, Dataset
+# For retFound fine-tuning
+from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR
 
 # For RetFound
 import timm
@@ -53,17 +57,36 @@ torch.device(device)
 
 # STEP 1: Data Loading and Hyperparameters
 DATASETTYPE = "high"
-baselines = True
+baselines = False
 checkpoint = True
-baselineType = "efficientNet_b0"
+baselineType = "retFound"
 numClasses = 6
 classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
-batchSize = 32
-baselineBatchSize = 32
-epochs = 500
-baselineEpochs = 27
-type = "SIREN_weighted"
+# Hyperparameters
 
+if not baselines:
+    # Set global variables with hyperparameters
+    batchSize = 32
+    epochs = 500
+    lr = 1e-5
+    weightDecay = 1e-3
+else:
+    match baselineType:
+            case "efficientNet_b0":
+                batchSize = 32
+                epochs = 27
+                lr = 1e-5
+                weightDecay = 1e-5
+            case "retFound":
+                # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
+                batchSize = 16
+                epochs = 50
+                lr = 5e-4
+                weightDecay = 1e-4
+
+
+# Hyperparameters for encoder + classifier suite alone
+type = "SIREN_weighted"
 INRnumberOfNeurons = 512
 INRnumHidden = 4
 branchedPath = [512]
@@ -71,16 +94,12 @@ intermEmbedDim = 512
 fusedPath = [512, 512]
 embedDims = 512
 ClassifierHiddenDims = [embedDims, 256, 128]
-lr = 1e-5
-baselineLR = 1e-3
-weightDecay = 1e-3
-baselineWeightDecay = 1e-5
 
 numpy.random.seed(42)
 torch.manual_seed(42)
 torch.cuda.manual_seed(42)
 
-isVisualizer = True
+isVisualizer = False
 if isVisualizer:
     print("Warning! You have enabled visualizer mode, which will not alter any of the original metrics or models in /Assets. It will instead save all files to /Assets (Sample). \033[91mThe data is loaded from \"Sample INR Demos\". Please make sure that the INR is first run in visualizer mode.\033[0m")
 # Input x: The INR Models; Output y: Predictions
@@ -291,7 +310,7 @@ if baselines:
         baselineModel.classifier[1] = nn.Linear(baselineModel.classifier[1].in_features, numClasses)
         # Define and unfreeze layers in model here
         baselineModel = baselineModel.to(device)
-        optimizer = torch.optim.AdamW(list(baselineModel.parameters()), lr=baselineLR, weight_decay=baselineWeightDecay)
+        optimizer = torch.optim.AdamW(list(baselineModel.parameters()), lr=lr, weight_decay=weightDecay)
     elif baselineType == "retFound":
         login(token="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") # hf access token
         print("Downloading/Loading RETFound weights from HuggingFace...")
@@ -318,11 +337,11 @@ if baselines:
             param.requires_grad = True
 
         baselineModel = baselineModel.to(device)
-
-        optimizer = torch.optim.AdamW(baselineModel.head.parameters(), lr=baselineLR, weight_decay=1e-2)
-        
+        # Optimizer operates according to custom lambda for retFound
+        optimizer = torch.optim.AdamW(baselineModel.head.parameters(), lr=lr, weight_decay=weightDecay)
+        scheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
 else:
-    encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="PSWE", bias=True, batchNorm=True).to(device)
+    encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
     # encoder = Encoder(inputDim=INRDims, hiddenDims=EncoderHiddenDims, outputDim=EmbeddingDims).to(device)
     # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
     classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
@@ -348,8 +367,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
             valLossEMAArr = []
 
     # Define training parameters here to avoid if (baseline)... inside the loop.
-    trainEpochs = baselineEpochs if baselines else epochs
-    epochArr = [i for i in range(trainEpochs)]
+    epochArr = [i for i in range(epochs)]
     trainModel = [baselineModel] if baselines else [encoder, classifier]
 
     # Early stopping Mechanism for Encoder & Classifier (not for baseline)
@@ -360,13 +378,13 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
         bestAUC = float("-inf")
 
 
-    for epoch in tqdm(range(trainEpochs), desc="Training Epochs"):
+    for epoch in tqdm(range(epochs), desc="Training Epochs"):
         for thisModel in trainModel:
             thisModel.train()
         totalTrainLoss = 0
         # Backpropagation on training set
         for thisX, thisY, _, _ in trainDataLoader:
-            # The shapes belo are for INR, not baselines.
+            # The shapes below are for INR, not baselines.
             thisX = thisX.to(device) # (b, 4, 512, 513)
             # B, L, D1, D2 = thisX.shape # [b, 4, 512, 513]
             # thisX = thisX.permute(0, 2, 1, 3).reshape(B, D1, L * D2)# NOT view(B, L * D1, D2), shape = (b, 512, 2052)
@@ -388,9 +406,11 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
             else:
                 trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
 
+        # If a scheduler is available for the given global model setting, use it here.
+        if baselines and baselineType == "retFound":
+            scheduler.step()
         # Forward propagation and loss computation validation set
-        # Compute the validation loss over the ENTIRE VALIDATION SET - previously, you are 
-
+        # Compute the validation loss over the ENTIRE VALIDATION SET
         totalValLoss = 0
         if evaluateVal:
             for thisModel in trainModel:

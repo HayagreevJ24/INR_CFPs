@@ -416,5 +416,17 @@ def getSplit(mode:str):
     print(classCounts)
 
 
+# Learning rate warm-up and cool down function for retFound
+def retFoundLRLambda(thisStep):
+    """Returns the normalized multiplicative modifier used to schedule retFound's learning rate"""
+    if thisStep <= 40:
+        # Learning rate grows linearly from 0 to 5e-4 for the first 40 epochs
+        return (thisStep / 40)
+    else:
+        # Decays from 5e-4 to 1e-6 using cosine annealing over the last 10 epochs
+        # See cosine annealing formula for explanation; divide by max LR in the end to normalize
+        return (1e-6 + 0.5 * (5e-4 - 1e-6) * (1 + np.cos((50 - thisStep) * np.pi / 10))) / 5e-4
+
+
 
 

@@ -200,6 +200,10 @@ class DeepSetEncoder(nn.Module):
         crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[-1], finalEmbeddingDim, 2))
         self.contractingNetworkFinal = nn.ModuleList(self.contractingNetwork)
         self.expandingNetwork = nn.Sequential(*crossLayerConv)
+        # option 1
+        self.InstanceNormLayer = nn.InstanceNorm1d(1, affine=True) # Different from BatchNorm - instance norm does across L dim (so per b, per channel). We want the 512 latent features to be normalized, so that is the L dim, and the "num_features" dim is 1.
+        # option 2
+        self.LayerNormLayer = nn.LayerNorm(finalEmbeddingDim)
         self.PSWEPooler = PSWE(intermEmbedDim, intermEmbedDim, hiddenNeurons)
         self.AttentionPooler = AttentionPooler(intermEmbedDim)
 
@@ -245,8 +249,18 @@ class DeepSetEncoder(nn.Module):
         # Now, fusedActivations has shape (b, 1024, 4)
         # Apply expanding path
         embed = self.expandingNetwork(fusedActivations)
-        embed = embed.squeeze(-1)
-        # Now, the embedding has shape (b, 512)
+        # Now, the embedding has shape (b, 512, 1)
+        # Instance normalize it. The input to instance norm is (b, 1, 512). It will calculate the mean and variance for each sample across the 512 latent features.
+        # DO not use layer norm, we want to keep track of the global mean and variance across the training data.
+        # EITHER (32, 1, 512) option 1 in notebook or (32, 512, 1) option 2 LayerNorm in notebook. TODO: Check with Agam which format she used.
+        # For both layerNorm and instance norm the 512 dimension is the last one
+        embed = embed.permute(0, 2, 1)
+        # option 1
+        # embed = self.instanceNormLayer(embed)
+        # option 2
+        embed = self.LayerNormLayer(embed)
+        # Output is still (32, 1, 512)
+        embed = embed.squeeze(1)
         return embed
 #---------------------------------------------------------------
 # Step 2: Implement the classification layer: variant one - using fully-connected networks.
