@@ -427,6 +427,36 @@ def retFoundLRLambda(thisStep):
         # See cosine annealing formula for explanation; divide by max LR in the end to normalize
         return (1e-6 + 0.5 * (5e-4 - 1e-6) * (1 + np.cos((50 - thisStep) * np.pi / 10))) / 5e-4
 
+# Rewrite the pickle files for binary classification
+# REQUIRES: inPkl is a valid pickle database path containing tuples of the form (filepath, one-hot class array), and positiveIndex is a number from 0 to 4.
+# MODIFIES: None
+# EFFECTS: Creates a new file, binaryDatabase.pkl. This retains the same file paths as inPkl, but the one-hot
+# encoded labels of length 6 are changed into length 2 such that the first index is activated if positiveIndex
+# was activated in the original target, else the second index representing the all-inclusive negative class is
+# activated instead.
+""" For example, inPkl[0][1] = [0, 1, 0, 0, 0, 0] (DR image)
+when positiveIndex = 4 (Myopia), outPkl[0][1] = [0, 1]
+when positiveIndex = 1 (Glaucoma), outPkl[0][1] = [1, 0]
+"""
+# POSITIVE INDICES:
+"""
+0: AMD
+1: DR
+2: Glaucoma
+3: Cataracts
+4: Myopia
+5: Normal
+"""
+def softmaxToBinary(inPkl: str, positiveIndex:int) -> list:
+    # Read the original pickle file
+    with open(inPkl, "rb") as f:
+        oldDB = pkl.load(f)
+    newDB = []
+    # Alter the tuples inside the DB according to positive index
+    for thisImage in oldDB:
+        newDB.append((thisImage[0], [1, 0] if thisImage[1][positiveIndex] == 1 else [0, 1]))
+    assert len(oldDB) == len(newDB)
+    return newDB
 
 
 

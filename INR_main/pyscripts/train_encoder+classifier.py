@@ -58,10 +58,12 @@ torch.device(device)
 # STEP 1: Data Loading and Hyperparameters
 DATASETTYPE = "high"
 baselines = False
-checkpoint = True
+checkpoint = False
 baselineType = "retFound"
-numClasses = 6
-classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
+numClasses = 2
+# classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
+# For binary classifier ablation study
+classNames = ["Diabetic Retinopathy", "Not Diabetic Retinopathy"]
 # Hyperparameters
 
 if not baselines:
@@ -270,28 +272,32 @@ class CrossEntropyFocalLoss(nn.Module):
     gamma: tuning parameter, float
     c: number of classes
     """
-    def __init__(self, alpha: torch.Tensor, gamma: float, c:int, reduction:str='mean'):
+    def __init__(self, alpha: torch.Tensor, gammaMin: float, gammaMax: float, c:int, reduction:str='mean'):
         assert alpha.shape[0] == c # Representation invariant
         super(CrossEntropyFocalLoss, self).__init__()
         self.alpha = alpha.to(device)
-        self.gamma = torch.tensor(gamma).to(device)
+        self.gammaMin = gammaMin
+        self.gammaMax = gammaMax
         self.classes = c
         self.reduction = reduction
         self.baseCriterion = torch.nn.CrossEntropyLoss(reduction='none')
     
-    def forward(self, logits: torch.Tensor, gt: torch.Tensor):
+    def forward(self, logits: torch.Tensor, gt: torch.Tensor, epoch: int):
         # This wrapper expects gt as a tensor of long64 labels, NOT one-hot encoded.
         # logits: (B, classes) gt: (B, )
         # Compute the non-reduced cross entropy loss
-        nonReduced = self.baseCriterion(logits, gt) # shape (B, ) containing -log(p_t)
-        p_t = torch.exp(-nonReduced)
-        focalWeights = (1 - p_t) ** self.gamma
+        nonReduced = self.baseCriterion(logits, gt) # shape (B, ) containing -log(p_t) for the ground truth class of each image
+        p_t = torch.exp(-nonReduced) # (B, ) logit for the ground truth class
+        # FIX 2 to Focal Loss: lets the attention mechanism warm up first, and then see edge cases later through linear scheduling of focusing parameter.
+        thisEpochGamma = self.gammaMin + ((self.gammaMax - self.gammaMin)/epochs * epoch)
+        focalWeights = (1 - p_t) ** thisEpochGamma
         alphaWeights = self.alpha[gt]
         focalLoss = alphaWeights * focalWeights * nonReduced
         # shape (B, )
         # each example is weighted by alpha_class * (1 - probability of ground truth)^gamma, p_gt = exp(- crossentropyloss)
         if self.reduction == 'mean':
-            return focalLoss.mean()
+            # For reduction = mean, don't divide by the batch size. Divide by the sum of class weights for each image's gt label.
+            return focalLoss.sum() / alphaWeights.sum()
         elif self.reduction == 'sum':
             return focalLoss.sum()
         else:
@@ -349,8 +355,14 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
-criterion = CrossEntropyFocalLoss(weights, 3, numClasses)
+weights = torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
+# TODO: Change the weight tensor for the focal loss when working with different classifier configurations
+# AMD against all: torch.tensor([2430/(2 * 427), 2430/(2 * 2003)])
+# DR, Glaucoma, or Normal against all: torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
+# Cataracts against all: torch.tensor([2430/(2 * 339), 2430/(2 * 2091)])
+# Myopia against all: torch.tensor([2430/(2 * 314), 2430/(3 * 2116)])
+# Softmax multiclass: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
+criterion = CrossEntropyFocalLoss(weights, 0.5, 3, numClasses)
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
 def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
@@ -394,7 +406,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                 thisYHat = baselineModel(thisX)
             else:
                 thisYHat = classifier(encoder(thisX))
-            trainLoss = criterion(thisYHat, thisY)
+            trainLoss = criterion(thisYHat, thisY, epoch) # foward is operator() for criterion functor
             trainLoss.backward()
             optimizer.step()
             totalTrainLoss += trainLoss.item()
@@ -425,7 +437,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                         valYHat = baselineModel(valX)
                     else:
                         valYHat = classifier(encoder(valX))
-                    valLoss = criterion(valYHat, valY)
+                    valLoss = criterion(valYHat, valY, epochs) # MOVING GOALPOSTS: Lock the validation loss baseline, use the largest gamma every time so the curve is comparable between epochs and early stopping works.
                     totalValLoss += valLoss.item()
             avgValLoss = totalValLoss/len(valDataLoader)
             valLossArr.append(avgValLoss)
@@ -470,11 +482,15 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
         torch.save(baselineModel.state_dict(), f"baseline.pth")
         return baselineModel
     else:
-        torch.save(bestclassifier, f"classifier_{bestEpoch}.pth")  
-        torch.save(bestEncoder, f"encoder_{bestEpoch}.pth")
-        # Overwrite the models with the best dictionaries
-        encoder.load_state_dict(bestEncoder)
-        classifier.load_state_dict(bestclassifier)
+        if checkpoint:
+            torch.save(bestclassifier, f"classifier_{bestEpoch}.pth")
+            torch.save(bestEncoder, f"encoder_{bestEpoch}.pth")
+            # Overwrite the models with the best dictionaries
+            encoder.load_state_dict(bestEncoder)
+            classifier.load_state_dict(bestclassifier)
+        else:
+            torch.save(classifier, "classifier.pth")
+            torch.save(encoder, "encoder.pth")
         return classifier, encoder
 #------------------------------------------------------------------------------------------------------------
 # STEP 4: Evaluate
@@ -558,7 +574,7 @@ def eval(model, dataLoader, device):
     # F1 = (2 * sensitivity * specificity)/(sensitivity + specificity)
 
     from torchmetrics.classification import MulticlassAUROC
-    metric = MulticlassAUROC(num_classes=6, average='none')
+    metric = MulticlassAUROC(num_classes=numClasses, average='none')
     auc = metric(allLogits, allLabels.cuda())
 
     perClassMetrics = {
