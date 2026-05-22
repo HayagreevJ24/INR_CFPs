@@ -58,18 +58,20 @@ torch.device(device)
 # STEP 1: Data Loading and Hyperparameters
 DATASETTYPE = "high"
 baselines = False
-checkpoint = False
+checkpoint = True
 baselineType = "retFound"
 numClasses = 2
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["Diabetic Retinopathy", "Not Diabetic Retinopathy"]
+classNames = ["Cataracts", "Not Cataracts"]
 # Hyperparameters
 
 if not baselines:
     # Set global variables with hyperparameters
     batchSize = 32
     epochs = 500
+    # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
+    # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-5
     weightDecay = 1e-3
 else:
@@ -355,14 +357,14 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
+weights = torch.tensor([2430/(2 * 339), 2430/(2 * 2091)])
 # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
 # AMD against all: torch.tensor([2430/(2 * 427), 2430/(2 * 2003)])
 # DR, Glaucoma, or Normal against all: torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
 # Cataracts against all: torch.tensor([2430/(2 * 339), 2430/(2 * 2091)])
 # Myopia against all: torch.tensor([2430/(2 * 314), 2430/(3 * 2116)])
 # Softmax multiclass: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
-criterion = CrossEntropyFocalLoss(weights, 0.5, 3, numClasses)
+criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
 def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
@@ -383,6 +385,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
     trainModel = [baselineModel] if baselines else [encoder, classifier]
 
     # Early stopping Mechanism for Encoder & Classifier (not for baseline)
+    # Checkpointing metric: Validation AUC
     if checkpoint and not baselines:
         bestEncoder = None
         bestclassifier = None
@@ -417,7 +420,9 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                 trainLossEMAArr.append(avgLoss)
             else:
                 trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
-
+        # TODO: Remove print model's predictions after each epoch of training
+        thisYHatProbs = torch.exp(thisYHat)/torch.exp(thisYHat).sum(dim=1).unsqueeze(-1)
+        print(f"\nTRAINING SET EPOCH {epoch} | Last Batch image {0} | preds {thisYHatProbs[0].numpy(force=True)} | gt {thisY[0]}")
         # If a scheduler is available for the given global model setting, use it here.
         if baselines and baselineType == "retFound":
             scheduler.step()
@@ -439,6 +444,8 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                         valYHat = classifier(encoder(valX))
                     valLoss = criterion(valYHat, valY, epochs) # MOVING GOALPOSTS: Lock the validation loss baseline, use the largest gamma every time so the curve is comparable between epochs and early stopping works.
                     totalValLoss += valLoss.item()
+            valYHatProbs = torch.exp(valYHat)/torch.exp(valYHat).sum(dim=1).unsqueeze(1)
+            print(f"VALIDATION SET EPOCH {epoch} | first image of last batch {valYHatProbs[0]} | gt {valY[0]} ")
             avgValLoss = totalValLoss/len(valDataLoader)
             valLossArr.append(avgValLoss)
             if plotLossEMAS:
