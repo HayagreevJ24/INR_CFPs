@@ -99,7 +99,7 @@ def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=No
         4. hyperparams - path to the hyperparam optimization directory
         ... more options will be added and control flows configured as the need arises in the program. 
     """
-
+    # TODO: The directory structure is enforced by DatasetDB, getFilePath can be cleaned up.
     if visualizer:
         # NOTE: Visualizers are one-time, and it is expected that the user moves any demonstrations he/she wants to save outside the two folders below. 
         # The folders will be overwritten as new experiments are run. 

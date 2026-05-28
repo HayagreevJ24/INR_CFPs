@@ -6,17 +6,31 @@ Task 1: Sample from the desired dataset (low resolution or high resolution). Sav
 Task 2: Add metadata, such as the number of images, dataset, and a custom note specifying the configuration of the file.
 Task 3: Shuffle the generated file paths at random so they match new INR keys. Can be deterministic if seed is specified.
 The generateDataset class will be called in the main file.
+
+Additionaly, the functionality of this module is extended by connecting it directly with PyTorch's API.
+The following dataloader generation capabilities are provided for the class:
+1) INR DataLoader
+2) Encoder + Classifier
+3) Baseline classifier
+
 """
+# Important Imports
 import warnings
-from _testcapi import instancemethod
-from hmac import new
 from pathlib import Path
 import random
 from typing import MutableSequence
-
-from torch.utils.data import DataLoader, Dataset
 import pickle as pkl
 
+# PyTorch API
+import torch
+from plotly.express import imshow
+from timm.models import deit
+from torch.utils.data import DataLoader, Dataset, dataloader
+
+
+# _______________________________________________________________________________________________
+
+# PART 1: Implement the DatasetDB Class with PyTorch API
 class DatasetDB:
     """
     Image dataset-INR db management system for retinal CFPs INR implementation. Compatible with custom training regimes and PyTorch's dataloader.
@@ -125,7 +139,7 @@ class DatasetDB:
         for nImage in newDB.trainArr:
             # Check for the image path: the INR key will be different in the loaded instance
             for oImage in oldDB.trainArr:
-                if oImage[1] == nImage[1]: # image is covered already
+                if (oImage[1] == nImage[1]) and (oImage[2] == nImage[2]): # image is covered already
                     break
             else: # Not present in oldDB.trainArr
                 trainDiff.append(nImage)
@@ -279,7 +293,7 @@ class DatasetDB:
     # Save to dict
     def to_pkl(self):
         dumpPath = self.masterPath / f'{self.datasetType}_res_INR_db/active_config_db/dbConfig.pkl'
-        print(f"Writing to f{str(dumpPath)} ")
+        print(f"Writing to {str(dumpPath)} ")
         # Build a dictionary of the important instance attributes that cannot be reconstructed without reinstantiation commands
         saveDict = {
             "masterPath": self.masterPath,
@@ -396,7 +410,7 @@ class DatasetDB:
                     self.numTrain += len(trainImagePaths)
                 # Generate tuples and append them to trainArr
                 for j, thisImage in enumerate(trainImagePaths):
-                    self.trainArr.append((j, str(thisImage), self.produceOneHot(i), False))
+                    self.trainArr.append((j, str(thisImage.name), self.produceOneHot(argspecIndex), False))
 
                 # Test
                 testImagesDir = self.masterPath / f"{self.datasetType}_res_data/test/{self.classNames[argspecIndex]}"
@@ -407,7 +421,7 @@ class DatasetDB:
                 else:
                     self.numTest += len(testImagePaths)
                 for j, thisImage in enumerate(testImagePaths):
-                    self.testArr.append((j, str(thisImage), self.produceOneHot(i), False))
+                    self.testArr.append((j, str(thisImage.name), self.produceOneHot(argspecIndex), False))
 
                 # Cross-validation
                 valImagesDir = self.masterPath / f"{self.datasetType}_res_data/val/{self.classNames[argspecIndex]}"
@@ -419,26 +433,203 @@ class DatasetDB:
                 else:
                     self.numVal += len(valImagePaths)
                 for j, thisImage in enumerate(valImagePaths):
-                    self.valArr.append((j, str(thisImage), self.produceOneHot(i), False))
+                    self.valArr.append((j, str(thisImage.name), self.produceOneHot(argspecIndex), False))
         # Shuffle and Restore all the arrays
         self.shuffleAndRestore(self.trainArr)
         self.shuffleAndRestore(self.testArr)
         self.shuffleAndRestore(self.valArr)
 
-    # TODO: Produce torch dataloaders for INR, baseline, and classifier here
+    def getAbsolutePaths(self, relativePaths: list[str], mode: str, classIndices: torch.Tensor) -> list[str]:
+        """
+        Takes in a list of file names along with their labels and returns absolute paths to that name.
+        eg: 1123_right.png -> /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/1123_right.png
+        """
+        absolutePaths = []
+        for thisFileName, thisClassIndex in zip(relativePaths, classIndices):
+            absolutePaths.append(self.masterPath/f"{self.datasetType}_res_data/{mode}/{self.classNames[thisClassIndex]}/{thisFileName}")
 
-oldDB = DatasetDB("/home/hayagjey/Desktop/INR_CFPs/INR_storage", "high", 6, ["AMD", "DR", "Glaucoma", "Cataracts", "Myopia", "Normal"])
-oldDB.generateDataset(("amd", "all", "all", "all"), ("dr", 450, "all", "all"), ("glaucoma", 450, "all", "all"), ("cataracts", 150, "all", "all"), ("myopia", "all", "all", "all"), ("normal" , 450, "all", "all"), shuffleSeed=42)
+        return absolutePaths
 
-oldDB.fit("train", -1, -1)
-oldDB.fit("test", -1, -1)
-oldDB.fit("val", -1, -1)
-oldDB.to_pkl()
-print(oldDB)
-newDB = DatasetDB.differential("/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_INR_db/active_config_db/dbConfig.pkl")
+    def processWeights(self, INRIndices: torch.Tensor, mode: str, device) -> list[torch.Tensor]:
+        """
+        Takes in a list of INR indices, the mode, processes all weights of those indices at mode and returns a tensor.
+        """
+        weightsDir = self.masterPath/f"{self.datasetType}_res_INR_db/{mode}_INR_models"
+        stackedINRTensors = []
+        for thisIndex in INRIndices:
+            # Obtain the state dict
+            state_dict = torch.load(str(weightsDir/f"{thisIndex}_model.pth"), map_location="cpu") # Cannot load to CUDA right now - it will acquire CUDA resources and when dataloader workers are spawned it will violate single CUDA thread rule.
+            # state_dict = utils_local.canonicalizeWeights(state_dict)
+            # Collect all linear layers
+            linear_layer_names = []
+            for name in state_dict:
+                if "linear" in name:
+                    layer_name = name.rsplit(".", 1)[0]
+                    linear_layer_names.append(layer_name)
+            linear_layer_names = sorted(set(linear_layer_names))
 
-print(newDB)
-#
-# allDB = DatasetDB("/home/hayagjey/Desktop/INR_CFPs/INR_storage", "high", 6, ["AMD", "DR", "Glaucoma", "Cataracts", "Myopia", "Normal"])
-# allDB.generateDataset(("amd", "all", "all", "all"), ("dr", "all", "all", "all"), ("glaucoma", "all", "all", "all"), ("cataracts", "all", "all", "all"), ("myopia", "all", "all", "all"), ("normal" , "all", "all", "all"), shuffleSeed=42)
-# print(allDB)
+            if len(linear_layer_names) > 2:
+                hidden_layer_names = linear_layer_names[1:]
+            else:
+                hidden_layer_names = linear_layer_names
+
+            layer_matrices = []
+            for lname in hidden_layer_names:
+                W = state_dict[f"{lname}.weight"].float()  # shape: [d, d]
+                b = state_dict[f"{lname}.bias"].float().unsqueeze(1)  # shape: [d,1]
+                M = torch.cat([W, b], dim=1)  # [d, d+1]
+                layer_matrices.append(M)
+
+            # Stack to form [L, d, d+1]
+            inr_tensor = torch.stack(layer_matrices, dim=0)
+            stackedINRTensors.append(inr_tensor)
+        return stackedINRTensors # list containing 3D tensors
+
+     # Torch API Interface: Dataset and dataloader production
+    def getDataLoaders(self, baselines: bool, batchSize: int, device, baselineTransform=None) -> tuple[DataLoader, DataLoader, DataLoader]:
+        if baselines and not baselineTransform:
+            raise ValueError("A baseline transform to load images and resize them is mandatory when baseline DataLoaders need to be generated.")
+
+        # Train: unpack the tuples, retaining all images where INRs have been fit
+        train_INRIndices = torch.tensor([imageTuple[0] for imageTuple in self.trainArr if imageTuple[3]])
+        train_fileNames = list(imageTuple[1] for imageTuple in self.trainArr if imageTuple[3])
+        train_classIndices1Hot = torch.tensor([imageTuple[2] for imageTuple in self.trainArr if imageTuple[3]])
+        train_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in train_classIndices1Hot], dtype=torch.int64) # Convert labels into int64
+        train_absoluteFileNames = self.getAbsolutePaths(train_fileNames, "train", train_classIndicesFinal)
+
+        # Test:
+        # Test: unpack the tuples, retaining all images where INRs have been fit
+        test_INRIndices = torch.tensor([imageTuple[0] for imageTuple in self.testArr if imageTuple[3]])
+        test_fileNames = list(imageTuple[1] for imageTuple in self.testArr if imageTuple[3])
+        test_classIndices1Hot = torch.tensor([imageTuple[2] for imageTuple in self.testArr if imageTuple[3]])
+        test_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in test_classIndices1Hot],
+                                              dtype=torch.int64)  # Convert labels into int64
+        test_absoluteFileNames = self.getAbsolutePaths(test_fileNames, "test", test_classIndicesFinal)
+
+
+        # Val:
+        # Val: unpack the tuples, retaining all images where INRs have been fit
+        val_INRIndices = torch.tensor([imageTuple[0] for imageTuple in self.valArr if imageTuple[3]])
+        val_fileNames = list(imageTuple[1] for imageTuple in self.valArr if imageTuple[3])
+        val_classIndices1Hot = torch.tensor([imageTuple[2] for imageTuple in self.valArr if imageTuple[3]])
+        val_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in val_classIndices1Hot],
+                                             dtype=torch.int64)  # Convert labels into int64
+        val_absoluteFileNames = self.getAbsolutePaths(val_fileNames, "val", val_classIndicesFinal)
+
+        if baselines:
+            # Produce dataloader for baseline training
+            # Train
+            trainDataset = BaselineDataset(
+                imagePathArr=train_absoluteFileNames,
+                yTensor=train_classIndicesFinal,
+                keyArr=train_INRIndices,
+                transforms=baselineTransform
+            )
+
+            # Test
+            testDataset = BaselineDataset(
+                imagePathArr=test_absoluteFileNames,
+                yTensor=test_classIndicesFinal,
+                keyArr=test_INRIndices,
+                transforms=baselineTransform
+            )
+
+            # Val
+            valDataset = BaselineDataset(
+                imagePathArr=val_absoluteFileNames,
+                yTensor=val_classIndicesFinal,
+                keyArr=val_INRIndices,
+                transforms=baselineTransform
+            )
+
+        else:
+            # Need to additionally produce train, test, val tensor arrays.
+            train_INRWeights = self.processWeights(train_INRIndices, "train", device)
+            test_INRWeights = self.processWeights(test_INRIndices, "test", device)
+            val_INRWeights = self.processWeights(val_INRIndices, "val", device)
+
+            trainDataset = EncClassDataset(
+                xTensor=train_INRWeights,
+                yTensor=train_classIndicesFinal,
+                imagePaths=train_absoluteFileNames,
+                INRImageKeys=train_INRIndices
+            )
+
+            # Test
+            testDataset = EncClassDataset(
+                xTensor=test_INRWeights,
+                yTensor=test_classIndicesFinal,
+                imagePaths=test_absoluteFileNames,
+                INRImageKeys=test_INRIndices
+            )
+
+            # Val
+            valDataset = EncClassDataset(
+                xTensor=val_INRWeights,
+                yTensor=val_classIndicesFinal,
+                imagePaths=val_absoluteFileNames,
+                INRImageKeys=val_INRIndices
+            )
+
+
+        trainDataLoader = DataLoader(trainDataset, batch_size=batchSize, num_workers=4, pin_memory=True, prefetch_factor=2)
+        testDataLoader = DataLoader(testDataset, batch_size=batchSize, num_workers=4, pin_memory=True,
+                                     prefetch_factor=2)
+        valDataLoader = DataLoader(valDataset, batch_size=batchSize, num_workers=4, pin_memory=True,
+                                     prefetch_factor=2)
+
+        return trainDataLoader, testDataLoader, valDataLoader
+
+# _______________________________________________________________________________________________
+# Part 2a: Implement the INR data loader.
+
+# _______________________________________________________________________________________________
+# Part 2b: Implement the Encoder + Classifier data loader.
+class EncClassDataset(Dataset):
+    def __init__(self, xTensor:list[torch.Tensor], yTensor:torch.Tensor, imagePaths:list[str], INRImageKeys:torch.Tensor, transform=None):
+        """
+        Holds the INR state dictionaries, corresponding ground truth labels, absolute image paths, INR keys, and any transforms.
+        Can only be accessed by the DatasetDB class: do not access externally.
+        """
+        self.xTensor = xTensor    # x is already a tensor: model state dict
+        self.yTensor = yTensor
+        self.imagePaths = imagePaths
+        self.INRImageKeys = INRImageKeys
+        self.transform = transform
+
+    def __len__(self):
+        return len(self.xTensor)
+
+    def __getitem__(self, index):
+        thisX = self.xTensor[index]
+        thisY = self.yTensor[index]
+        thisPath = self.imagePaths[index]
+        thisImageKey = self.INRImageKeys[index]
+        return thisX, thisY, thisPath, thisImageKey
+# _______________________________________________________________________________________________
+# Part 2c: Implement the Baselines data loader.
+class BaselineDataset(Dataset):
+    """
+    Input to Dataset object:
+    1) x: image (using transforms from filePath),
+    2) y: ground truth label
+    3) filePath: image file path
+    4) ImageKey: INR image key
+    """
+    def __init__(self, imagePathArr: list, yTensor: torch.Tensor, keyArr: torch.Tensor, transforms):
+        # Note: transforms needs to contain a transform that opens up the images, so no default argument is included.
+        self.imagePaths = imagePathArr
+        self.yTensor = yTensor
+        self.INRImageKeys = keyArr
+        self.transforms = transforms
+
+    def __len__(self):
+        return len(self.imagePaths)
+
+    def __getitem__(self, index):
+        thisX = self.transforms(self.imagePaths[index])
+        thisY = self.yTensor[index]
+        thisFilePath = self.imagePaths[index]
+        thisImageKey = self.INRImageKeys[index]
+        return thisX, thisY, thisFilePath, thisImageKey
+# _______________________________________________________________________________________________

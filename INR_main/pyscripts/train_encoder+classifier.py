@@ -8,6 +8,7 @@ This file also implements baseline classifier architecutres, because much of the
 # Auxiliary Imports
 import os
 import pickle
+from pathlib import Path
 
 import numpy.random
 from networkx.algorithms.shortest_paths import weighted
@@ -46,6 +47,8 @@ import timm
 from huggingface_hub import hf_hub_download
 from huggingface_hub import login 
 
+# Dataset API
+from dataset_generator import DatasetDB
 
 #-------------------------------------------------------------------
 # Set PyTorch Device for Hardware Acceleration
@@ -55,15 +58,15 @@ deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
-# STEP 1: Data Loading and Hyperparameters
+# STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "high"
 baselines = False
 checkpoint = True
 baselineType = "retFound"
-numClasses = 2
+numClasses = 6
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["Cataracts", "Not Cataracts"]
+classNames = ["AMD", "DR", "Glaucoma", "Myopia", "Cataracts", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -108,160 +111,46 @@ if isVisualizer:
     print("Warning! You have enabled visualizer mode, which will not alter any of the original metrics or models in /Assets. It will instead save all files to /Assets (Sample). \033[91mThe data is loaded from \"Sample INR Demos\". Please make sure that the INR is first run in visualizer mode.\033[0m")
 # Input x: The INR Models; Output y: Predictions
 # Inputs are stored in the "train_INR_models", "test_INR_models", and "val_INR_models" folder, according to the mode.
-# Outputs of the form (path, label) are stored in trainarrSave_ALLIMAGES_low.pkl, testarrSave_ALLIMAGES_Low.pkl, and valarrSave_ALLIMAGES_low.pkl, according to the mode.
-#-------------------------------------------------------------------
-# Implement Data loading for memory optimization
-class EncClassDataset(Dataset):
-    def __init__(self, xTensor:torch.Tensor, yTensor:torch.Tensor, imagePaths:list[str], INRimageKey:list[int], transform=None):
-        self.xTensor = xTensor    # x is already a tensor: model state dict
-        self.yTensor = yTensor 
-        self.imagePaths = imagePaths
-        self.INRimageKey = INRimageKey
-        self.transform = transform
-
-    def __len__(self):
-        return len(self.xTensor)
-
-    def __getitem__(self, index):
-        thisX = self.xTensor[index]
-        thisY = self.yTensor[index]
-        thisPath = self.imagePaths[index]
-        thisImageKey = self.INRimageKey[index]
-        return thisX, thisY, thisPath, thisImageKey
-# Baseline Classifier Dataset
-baselineTransform = transforms.Compose([
-                    transforms.Lambda(lambda path: Image.open(path).convert('RGB')),
-                    transforms.ToTensor(),
-                    transforms.Resize((224, 224))
-                ])
-class BaselineDataset(Dataset):
-    """
-    Returns the cropped, downscaled, 224 x 224 image, along with the label, the path to the image, and the corresponding INR image key.
-    This is used exclusively to train the baseline classifiers directly in image space.
-    Unlike the INR EncClassDataset, this Dataset classes only accepts the pickle db and not the raw image tensors to allow for lazy loading. 
-    """
-    def __init__(self, pklDB:str):
-        # Process the pickle file
-        with open(pklDB, "rb") as f:
-            self.pathsAndLabels = pickle.load(f)
-        # Separate the paths and labels into two separate files
-        self.imagePaths = list(thisTuple[0] for thisTuple in self.pathsAndLabels)
-        y = [torch.argmax(torch.tensor(label), dim=0).item() for _, label in self.pathsAndLabels]
-        self.yTensor = torch.tensor(y, dtype=torch.int64) # yTensor has integers from 0 to numClasses
-        self.INRimageKey = [i for i in range(len(self.pathsAndLabels))] # key is the index of the INR in the pkl db
-
-    def __len__(self):
-        # Number of elements in the dataset
-        return len(self.pathsAndLabels) 
-    
-    def __getitem__(self, index):
-        # Step 1: Load the image into memory after cropping and resizing
-        thisX = baselineTransform(self.imagePaths[index]) # (3, 224, 224)
-        thisY = self.yTensor[index]
-        thisPath = self.imagePaths[index]
-        thisImageKey = self.INRimageKey[index]
-        return thisX, thisY, thisPath, thisImageKey
-    # Dataset complete
 #------------------------------------------------------------------------------------------------------------
-# STEP 1: Create a helper function which, for either train, test, or val:
-# 1. Sets appropriate directories
-# 2. Loads the Data in raw form from the pickle binaries (file path, label)
-# 3. Accesses the Tensors and stacks them.
-# 4. Returns the dataloader based on EncDataset for x, y, with lazy loading and shuffling enabled.
-def processDatasetEncClass(mode:str, isVisualizer:bool, specialPermute:None|list["str"]=None) -> tuple[DataLoader, str]:
-    # 1(a) Set appropriate directories depending on mode/visualizer.
-    if isVisualizer:
-        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR", purpose="DB")
-        if baselines:
-            assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="baseline", purpose="metrics")
-            pickleDir = DBDir = assetsDir
-        else:
-            assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="classifier", purpose="metrics")
-    else:
-        if mode in ["train", "test", "val"]:
-            DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models")
-            if baselines:
-                assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="baseline", purpose="metrics")
-                pickleDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="baseline", purpose="DB")
-            else:
-                pickleDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB")
-                assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="classifier", purpose="metrics")
-        else:
-            print(f"Invalid mode: {mode}, please try again.")
+# STEP 1: Create a helper function, which for either train, test, or val:
+# 1. Sets appropriate directories to load config pkl, fetch weights, etc.,
+# 2. Invokes the active configuration configDB.pkl file
+# 3. Specifies any transforms and delegates dataloader generation. The algorithm to stack weights is in dataset_generator.py.
+# to the DatasetDB API from dataset_generator.py
+# 4. Returns the obtained train, test, and validation dataloaders to the caller.
 
-    # 1(b) Load output labels (y) for dataset
-    if isVisualizer:
-        os.chdir(DBDir)                                               # in visualizer mode, the pickle binaries are saved with the rec/models in INR_db_visualizer (which is DBDir)
-    else:
-        os.chdir(pickleDir)    # in normal mode, the pickle binaries are in the main turbo low_res_INR_db directory.
-    with open(f"{mode}arrSave.pkl", "rb") as f:
-        pathsAndLabels = pickle.load(f)
-    if len(pathsAndLabels[0][1]) != numClasses:
-        print("\033[Number of classes is inconsistent.\033[0m")
-        exit(1)
-    elif baselines:
-        # For the baseline dataloader, we just need to pass in the pickle file after the number of classes check. The dataset handles loading, cropping, etc., for us.
-        dataset = BaselineDataset(os.path.join(pickleDir, f"{mode}arrSave.pkl"))
-        dataloader = DataLoader(dataset, batch_size=batchSize, num_workers=8, prefetch_factor=2, pin_memory=True, shuffle=True)
-        return dataloader, assetsDir
-    else:
-        y = [torch.argmax(torch.tensor(label), dim=0).item() for _, label in pathsAndLabels]
-        y = torch.tensor(y, dtype=torch.int64) 
-        filePaths = np.array([thisPath for thisPath, _ in pathsAndLabels]) # Also return the file path, because we need to investigate exact misclassified images.
-        if specialPermute is not None:
-            # To account for swapped order of labels if evaluating on a pre-trained model
-            # This model has order ["AMD"::0, "Cataracts", "Diabetic Retinopathy", "Glaucoma", "Myopia", "Normal"::5]
-            remap = lambda reloadOrder, pickleOrder: [reloadOrder.index(i) for i in pickleOrder]
-            map = remap(specialPermute, classNames)
-            y = torch.tensor([map[c.item()] for c in y], dtype=torch.int64)
 
-    # 1(c) Load INR States (x): Corresponding order as index of y array. eg: y[k] corresponds to the label for the model "{k}_model.pth"
-    os.chdir(DBDir)
-    allModels = os.listdir(os.getcwd())
-    allModels = list(filter(lambda f: f.endswith(".pth"), allModels))    # Remove hidden files, and in the case of isVisualizer, the other components Sample INR Demos will be removed which are not state dictionaries.
-    xFilePaths = sorted(
-        allModels,
-        key=lambda x: int(x.split('_')[0])  # extract number before '_'
-    )
+def processDatasets() -> tuple:
+    """
+    Processes and returns dataloaders for train, test, and val, given global flags
+    like isVisualizer and baselines.
+    """
+    # Define any baseline image transforms to pass into dataset API here:
+    baselineTransform = transforms.Compose([
+        transforms.Lambda(lambda path: Image.open(path).convert('RGB')),
+        transforms.ToTensor(),
+        transforms.Resize((224, 224))
+    ])
 
-    # 1(d) Produce Matrix Embedding (INR Tensor) from
-    x = []
-    for thisModel in xFilePaths:
-        state_dict = torch.load(thisModel, map_location=device)
-        # state_dict = utils_local.canonicalizeWeights(state_dict)
-        # Collect all linear layers
-        linear_layer_names = []
-        for name in state_dict:
-            if "linear" in name:
-                layer_name = name.rsplit(".", 1)[0]
-                linear_layer_names.append(layer_name)
-        linear_layer_names = sorted(set(linear_layer_names))
+    # Metrics
+    assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer,
+                                        stage="baseline" if baselines else "classifier", purpose="metrics")
 
-        if len(linear_layer_names) > 2:
-            hidden_layer_names = linear_layer_names[1:]
-        else:
-            hidden_layer_names = linear_layer_names
+    # To locate the pickle file: either in low_res_INR_db, high_res_INR_db, or sample_visualizer/INR
+    pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR", purpose="DB"))/"active_config_db/dbConfig.pkl"
 
-        layer_matrices = []
-        for lname in hidden_layer_names:
-            W = state_dict[f"{lname}.weight"].float()  # shape: [d, d]
-            b = state_dict[f"{lname}.bias"].float().unsqueeze(1)  # shape: [d,1]
-            M = torch.cat([W, b], dim=1)  # [d, d+1] 
-            layer_matrices.append(M)
+    # Load DB and Sanity checks: compare datasetType and number of classes with the db.
+    datasetDBObject = DatasetDB.from_pkl(str(pickleDir))
+    assert numClasses == datasetDBObject.numClasses, f"Inconsistency in number of classes. Expected {numClasses} ({classNames}) as defined in script, but got {datasetDBObject.numClasses} ({datasetDBObject.classNames}) from active config DB."
+    assert DATASETTYPE.lower() == datasetDBObject.datasetType, f"Inconsistency in dataset type. Expected {DATASETTYPE} as defined in script, but got {datasetDBObject.datasetType} from active config DB."
 
-        # Stack to form [L, d, d+1]
-        inr_tensor = torch.stack(layer_matrices, dim=0)
-        x.append(inr_tensor)
+    print(f"\n\n{"_" * 25}\nDataset Information: {datasetDBObject}\n{"_" * 25}")
 
-    nums = [int(f.split('_')[0]) for f in xFilePaths] # Check which models are missing
-    valid = torch.tensor(sorted(set(range(len(y))) & set(nums)), dtype=torch.long)
-    y = y[valid] # Keep only valid indices
-    filePaths = list(filePaths[valid])
-    
-    dataset = EncClassDataset(x, y, filePaths, valid)
-    dataloader = DataLoader(dataset, batch_size=batchSize, shuffle=True)
-    return dataloader, assetsDir
-
+    DataLoaders = datasetDBObject.getDataLoaders(baselines,
+                                                 batchSize,
+                                                 device,
+                                                 baselineTransform if baselines else None)
+    return *DataLoaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
 
 # STEP 2: Model Setup
@@ -357,7 +246,7 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(2 * 339), 2430/(2 * 2091)])
+weights = torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
 # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
 # AMD against all: torch.tensor([2430/(2 * 427), 2430/(2 * 2003)])
 # DR, Glaucoma, or Normal against all: torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
@@ -730,9 +619,7 @@ def main():
     # print(f"Short description of purpose: {sys.argv[2]}")
     # print(f"START DATE AND TIME: {start}")
 
-    trainDataloader, assetsDir = processDatasetEncClass("train", isVisualizer)
-    valDataLoader, _ = processDatasetEncClass("val", isVisualizer)
-    testDataLoader, _ = processDatasetEncClass("test", isVisualizer)
+    trainDataloader, testDataLoader, valDataLoader, assetsDir = processDatasets()
 
     # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
     if baselines:
