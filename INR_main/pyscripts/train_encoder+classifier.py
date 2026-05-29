@@ -63,10 +63,10 @@ DATASETTYPE = "high"
 baselines = False
 checkpoint = True
 baselineType = "retFound"
-numClasses = 6
+numClasses = 2
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["AMD", "DR", "Glaucoma", "Myopia", "Cataracts", "Normal"]
+classNames = ["Diabetic Retinopathy", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -76,7 +76,7 @@ if not baselines:
     # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-5
-    weightDecay = 1e-3
+    weightDecay = 0
 else:
     match baselineType:
             case "efficientNet_b0":
@@ -100,7 +100,7 @@ branchedPath = [512]
 intermEmbedDim = 512
 fusedPath = [512, 512]
 embedDims = 512
-ClassifierHiddenDims = [embedDims, 256, 128]
+ClassifierHiddenDims = [embedDims]
 
 numpy.random.seed(42)
 torch.manual_seed(42)
@@ -146,11 +146,14 @@ def processDatasets() -> tuple:
 
     print(f"\n\n{"_" * 25}\nDataset Information: {datasetDBObject}\n{"_" * 25}")
 
-    DataLoaders = datasetDBObject.getDataLoaders(baselines,
+    dataloaders = datasetDBObject.getDataLoaders(baselines,
                                                  batchSize,
                                                  device,
                                                  baselineTransform if baselines else None)
-    return *DataLoaders, assetsDir
+
+
+
+    return *dataloaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
 
 # STEP 2: Model Setup
@@ -246,12 +249,12 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
+weights = torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
 # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
-# AMD against all: torch.tensor([2430/(2 * 427), 2430/(2 * 2003)])
-# DR, Glaucoma, or Normal against all: torch.tensor([2430/(2 * 450), 2430/(2 * 1980)])
-# Cataracts against all: torch.tensor([2430/(2 * 339), 2430/(2 * 2091)])
-# Myopia against all: torch.tensor([2430/(2 * 314), 2430/(3 * 2116)])
+# AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
+# DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
+# Cataracts against normal: torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
+# Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 450)])
 # Softmax multiclass: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
 criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 #---------------------------------------------------------------------------------------------------------------------------------------
@@ -274,12 +277,12 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
     trainModel = [baselineModel] if baselines else [encoder, classifier]
 
     # Early stopping Mechanism for Encoder & Classifier (not for baseline)
-    # Checkpointing metric: Validation AUC
+    # Checkpointing metric: Validation Accuracy
     if checkpoint and not baselines:
         bestEncoder = None
         bestclassifier = None
         bestEpoch = 0
-        bestAUC = float("-inf")
+        bestAccuracy = float("-inf")
 
 
     for epoch in tqdm(range(epochs), desc="Training Epochs"):
@@ -311,7 +314,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                 trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
         # TODO: Remove print model's predictions after each epoch of training
         thisYHatProbs = torch.exp(thisYHat)/torch.exp(thisYHat).sum(dim=1).unsqueeze(-1)
-        print(f"\nTRAINING SET EPOCH {epoch} | Last Batch image {0} | preds {thisYHatProbs[0].numpy(force=True)} | gt {thisY[0]}")
+        # print(f"\nTRAINING SET EPOCH {epoch} | Last Batch image {0} | preds {thisYHatProbs[0].numpy(force=True)} | gt {thisY[0]}")
         # If a scheduler is available for the given global model setting, use it here.
         if baselines and baselineType == "retFound":
             scheduler.step()
@@ -334,7 +337,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
                     valLoss = criterion(valYHat, valY, epochs) # MOVING GOALPOSTS: Lock the validation loss baseline, use the largest gamma every time so the curve is comparable between epochs and early stopping works.
                     totalValLoss += valLoss.item()
             valYHatProbs = torch.exp(valYHat)/torch.exp(valYHat).sum(dim=1).unsqueeze(1)
-            print(f"VALIDATION SET EPOCH {epoch} | first image of last batch {valYHatProbs[0]} | gt {valY[0]} ")
+            # print(f"VALIDATION SET EPOCH {epoch} | first image of last batch {valYHatProbs[0]} | gt {valY[0]} ")
             avgValLoss = totalValLoss/len(valDataLoader)
             valLossArr.append(avgValLoss)
             if plotLossEMAS:
@@ -346,8 +349,8 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
         # Checkpointing logic for encoder + classifier (not baseline)
         if checkpoint and not baselines:
             _, _, _, _, _, _, _, epochMacroMetrics, _ = eval([encoder, classifier], valDataLoader, device)
-            if epochMacroMetrics["auc"] > bestAUC:
-                bestAUC = epochMacroMetrics["auc"]
+            if epochMacroMetrics["accuracy"] > bestAccuracy:
+                bestAccuracy = epochMacroMetrics["auc"]
                 bestEncoder = copy.deepcopy(encoder.state_dict())
                 bestclassifier = copy.deepcopy(classifier.state_dict())
                 bestEpoch = epoch

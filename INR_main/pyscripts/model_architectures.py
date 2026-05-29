@@ -22,7 +22,7 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 #-----------------------------------------------
 # Hyperparameters
-dropoutProb = 0.5
+dropoutProb = 0
 kernelSizeEnc = 1
 #-----------------------------------------------
 # Step 1: Implement the encoder to transform the INR into a latent embedding which is then fed into the classifier model.
