@@ -452,7 +452,8 @@ class DatasetDB:
         """
         Processes INR weights for all images.
         Input: INR Index, mode (train/test/val)
-        Output: 4D stacked INR tensor, loaded onto CPU.
+        Output: 4D stacked INR tensor, loaded onto GPU.
+        NOTE: When using all images, they will not fit on the GPU. Need to use CUDA multiprocessing and lazy loading.
         """
         allTensors = []
 
@@ -567,11 +568,11 @@ class DatasetDB:
                 INRImageKeys=val_INRIndices
             )
 
-        trainDataLoader = DataLoader(trainDataset, batch_size=batchSize, num_workers=0, pin_memory=False,
+        trainDataLoader = DataLoader(trainDataset, batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
                                          prefetch_factor=None)
-        testDataLoader = DataLoader(testDataset, batch_size=batchSize, num_workers=0, pin_memory=False,
+        testDataLoader = DataLoader(testDataset, batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
                                         prefetch_factor=None)
-        valDataLoader = DataLoader(valDataset, batch_size=batchSize, num_workers=0, pin_memory=False,
+        valDataLoader = DataLoader(valDataset, batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
                                        prefetch_factor=None)
 
         return trainDataLoader, testDataLoader, valDataLoader
@@ -632,8 +633,3 @@ class BaselineDataset(Dataset):
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # _______________________________________________________________________________________________
-
-
-db = DatasetDB.from_pkl('/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_INR_db/Classifier Configuration Databases/Binary Positive Cataracts/dbConfig_binaryCataracts.pkl')
-
-print(db)

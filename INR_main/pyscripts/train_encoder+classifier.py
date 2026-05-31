@@ -66,7 +66,7 @@ baselineType = "retFound"
 numClasses = 2
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["Diabetic Retinopathy", "Normal"]
+classNames = ["Cataracts", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -249,7 +249,7 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
+weights = torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
 # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
 # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
 # DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
@@ -434,7 +434,7 @@ def eval(model, dataLoader, device):
             else:
                 classifier = model[1]
                 encoder = model[0]
-                batchlogits = classifier(encoder(thisX))
+                batchlogits = classifier(encoder(thisX)) # shape (batchSize, numClasses)
             batchLoss = criterion(batchlogits, thisY)
             totalLoss += batchLoss.item()
             allLogits.append(batchlogits)
@@ -629,8 +629,9 @@ def main():
         baselineModel = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     else:
         classifier, encoder = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    # TODO: Stop uncommenting here
     
-    # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
     # if baselines:
     #     if baselineType == "efficientNet_b0":
     #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
@@ -639,11 +640,12 @@ def main():
     #     baselineDict = torch.load("baseline.pth")
     #     baselineModel.load_state_dict(baselineDict)
     # else:
-    #     encoderDict = torch.load("encoder.pth")
+    #     os.chdir(assetsDir)
+    #     encoderDict = torch.load("encoder_499.pth")
     #     encoder.load_state_dict(encoderDict)
-    #     classifierDict = torch.load("classifier.pth")
+    #     classifierDict = torch.load("classifier_499.pth")
     #     classifier.load_state_dict(classifierDict)
-    # # TODO: stop commenting here
+    # # # TODO: stop commenting here
     
     if baselines:
         evalSuite = [baselineModel]
