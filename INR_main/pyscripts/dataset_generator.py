@@ -439,7 +439,7 @@ class DatasetDB:
 
     def getAbsolutePaths(self, relativePaths: list[str], mode: str, classIndices: torch.Tensor) -> list[str]:
         """
-        Takes in a list of file names along with their labels and returns absolute paths to that name.
+        Takes in a list of file names along with their long64 labels and returns absolute paths to that name.
         eg: 1123_right.png -> /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/1123_right.png
         """
         absolutePaths = []
@@ -579,6 +579,7 @@ class DatasetDB:
 
 # _______________________________________________________________________________________________
 # Part 2a: Implement the INR data loader.
+
 
 # _______________________________________________________________________________________________
 # Part 2b: Implement the Encoder + Classifier data loader.

@@ -18,7 +18,7 @@ model_dict = {'gauss': gauss,
 def get_INR(nonlin, in_features, hidden_features, hidden_layers,
             out_features, outermost_linear=True, first_omega_0=30,
             hidden_omega_0=30, scale=10, pos_encode=False,
-            sidelength=512, fn_samples=None, use_nyquist=True, usePrior=True):
+            sidelength=512, fn_samples=None, use_nyquist=True, prior_path=None):
     '''
         Function to get a class instance for a given type of
         implicit neural representation
@@ -62,6 +62,6 @@ def get_INR(nonlin, in_features, hidden_features, hidden_layers,
                         sidelength,
                         fn_samples,
                         use_nyquist, 
-                        prior_path="/home/hayagjey/Desktop/INR_main/pyscripts/modules/priorWeights.pth" if usePrior else None)
+                        prior_path=prior_path)
     
     return model

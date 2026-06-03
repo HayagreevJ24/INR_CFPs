@@ -1,0 +1,11 @@
+TRAIN IMAGE 0: ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/glaucoma/TRAIN037732.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/normal/20163_left.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/34274_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/20970_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/normal/10930_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/6f0463c1ff18.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/3f752fcccec0.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/b0d6417bad3e.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/24679_left.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/3914_right.png'] | MSE: best: 0.02027323469519615 | MSE: final: 0.02017955109477043 | PSNR: best: 16.930768966674805 | PSNR: final: 16.950885772705078 | Time: 0.4078860282897949 | Epochs: 10 | Learning Rate: 0.005 | Batch Size: 16384 | Resolution: ('variable', 'variable') -> (224, 224).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.02027323469519615
+Mean Best Reconstruction PSNR: 16.930768966674805
+Mean Final Reconstruction MSE: 0.02017955109477043
+Mean Final Reconstruction PSNR: 16.950885772705078
+Mean INR fitting time: 0.4078860282897949
+Mean number of epochs trained for: 10.0

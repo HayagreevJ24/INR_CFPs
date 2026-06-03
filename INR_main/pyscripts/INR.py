@@ -9,10 +9,12 @@ import pickle
 from fontTools.misc.bezierTools import epsilon
 import numpy as np
 import matplotlib
+import random
+import traceback
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
 from modules import models
-from dataset_generator import GenerateDataset
+from dataset_generator import DatasetDB
 import utils_local
 from datetime import datetime
 import time
@@ -20,6 +22,8 @@ import threading
 import queue
 import concurrent.futures  # This is critical to bypass the global interpreter lock and call processINRs in parallel
 import argparse
+from pathlib import Path
+
 # Configure remaining matplotlib settings
 plt.gray()
 
@@ -47,101 +51,17 @@ if visualizer:
 saveTest = False
 saveVal = False
 # Generic INR generation - multiple images
-DATASETTYPE = "high"
-rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr")
-numClasses = 6 # CHANGE THIS
-myGenerator = GenerateDataset(rootPath, numClasses)
-# myGenerator.generateDataset(("amd", "all", "all", "all"), ("dr", 450, "all", "all"), ("glaucoma", 450, "all", "all"), ("cataracts", "all", "all", "all"), ("myopia", "all", "all", "all"), ("normal" , 450, "all", "all"))
-
+DATASETTYPE = "low"
+rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr") # directs to
+numClasses = 6 # CHANGE THIS as needed
+pixelsPerEpoch = 2578987 # Only for high resolution images, otherwise equals their resolution.
+# TODO: TODO: Might have to re-do the dynamic learning rate for high_res images. For low_res images, it is fine.
 
 #----PART OF EXPERIMENT TO DETERMINE FEASIBLE ARCHITECTURE---DO NOT UNCOMMENT, IT WILL RESET THE TRAIN ARRAY#
 # Short the validation part for highest resolution images: COMMENT THIS OUT
 # with open("CONCLUDED EXPERIMENTS/dataInspection/top5dataArr_ascending.pkl", "rb") as f:
 #     expImageData = pickle.load(f)
 # myGenerator.trainArr = expImageData
-
-# Fixing the broken AMD INR images
-myGenerator.trainArr = trainArr = [
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/84.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/85.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/86.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/87.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/90.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/92.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/94.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/95.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/108.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/112.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/143.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/144.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/148.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/167.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/179.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/190.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/191.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/205.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/206.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/207.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/208.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/209.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/210.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/214.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/246.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/247.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/402.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/403.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/409.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/504.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/505.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/506.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/507.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/508.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/509.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/528.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/607.png', [1, 0, 0, 0, 0, 0]),
-    ('/home/hayagjey/Desktop/INR_main/pyscripts/../../INR_storage/high_res_data/test/amd/624.png', [1, 0, 0, 0, 0, 0]),
-]
-
-filemap = {
-    0: 91,    # from 84.png
-    1: 1299,  # from 85.png
-    2: 907,   # from 86.png
-    3: 1038,  # from 87.png
-    4: 1678,  # from 90.png
-    5: 1326,  # from 92.png
-    6: 1901,  # from 94.png
-    7: 1619,  # from 95.png
-    8: 970,   # from 108.png
-    9: 257,   # from 112.png
-    10: 2232, # from 143.png
-    11: 1966, # from 144.png
-    12: 1874, # from 148.png
-    13: 1621, # from 167.png
-    14: 373,  # from 179.png
-    15: 2121, # from 190.png
-    16: 1760, # from 191.png
-    17: 1096, # from 205.png
-    18: 736,  # from 206.png
-    19: 1999, # from 207.png
-    20: 292,  # from 208.png
-    21: 1535, # from 209.png
-    22: 1645, # from 210.png
-    23: 2127, # from 214.png
-    24: 2276, # from 246.png
-    25: 1634, # from 247.png
-    26: 770,  # from 402.png
-    27: 211,  # from 403.png
-    28: 1230, # from 409.png
-    29: 1748, # from 504.png
-    30: 1470, # from 505.png
-    31: 1105, # from 506.png
-    32: 284,  # from 507.png
-    33: 562,  # from 508.png
-    34: 122,  # from 509.png
-    35: 1851, # from 528.png
-    36: 1193, # from 607.png
-    37: 1561  # from 624.png
-}
 
 
 #------------------------------------------------------------------------------------------------------------
@@ -160,15 +80,15 @@ omega0 = 20  # Frequency of sinusoid (if using non linearity = 'siren')
 sigma0 = 30  # Sigma of Gaussian (if using non linearity = 'gaussian')
 parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
 # Network parameters
-hiddenLayers = 4   # Number of Hidden Layers in the MLP
-hiddenFeatures = 512   # Number of perceptron units per Hidden Layer
+hiddenLayers = 2   # Number of Hidden Layers in the MLP
+hiddenFeatures = 256   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
-torch.backends.cudnn.deterministic = True 
-torch.backends.cudnn.benchmark = False 
+torch.backends.cudnn.deterministic = False
+torch.backends.cudnn.benchmark = False
 torch.set_float32_matmul_precision('highest')
-pixelsPerEpoch = 2578987  # number of pixels seen per epoch, 30% of pixels of largest image
+
 
 # Set metrics generation hyperparameters
 errPlotInterval = 4    # Plot error bars for MSE every 4 epochs.
@@ -189,13 +109,12 @@ def genCoordinates(W, H) -> torch.Tensor:
 def getDirs(mode:str) -> tuple:
     if visualizer:
         modelDir = reconstructionDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR")
-        imageData = myGenerator.trainArr    # By default, all sample INRs are generated only from the training dataset.
         if mode == "test" or mode == "val":
             print("Note: You can only run sample INRs on training images. If you have turned on the visualizer, please ensure that the mode selected is train.")
             exit(1)
     else:
         metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="metrics")
-        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB")  # All arrays go here
+        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB")  # The pickle database is sourced from here
         if mode in ["train", "test", "val"]:
             modelDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models")
             reconstructionDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="rec")
@@ -204,15 +123,11 @@ def getDirs(mode:str) -> tuple:
             exit(1)
     return modelDir, reconstructionDir, DBDir, metricsDir   
 
+# 2d: Load the saved databases - fixed for reproducibility
+_, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
 
-# 2d Load the saved databases - fixed for training
-# _, _, DBDir, _ = getDirs("train")
-# with open(os.path.join(DBDir, "trainarrSave_ALLIMAGES_low.pkl"), "rb") as f:
-#     myGenerator.trainArr = pickle.load(f)
-# with open(os.path.join(DBDir, "testarrSave_ALLIMAGES_Low.pkl"), "rb") as f:
-#     myGenerator.testArr = pickle.load(f)
-# with open(os.path.join(DBDir, "valarrSave_ALLIMAGES_low.pkl"), "rb") as f:
-#     myGenerator.valArr = pickle.load(f)
+INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
+
 
 # 2d: Create Global variables that the logger will accrue for summarizing training
 trainDict = {
@@ -232,7 +147,7 @@ if saveVal:
     valDict = trainDict.copy()
 
 #------------------------------------------------------------------------------- UPDATED LOGIC USING PARALLEL PROCESSING BELOW -----------------------------------
-def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bool=False, batchImages:bool=False) ->None:
+def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bool=False, batchImages:bool=False) -> None:
     """
     Processes an INR for a single image/an average INR for a batch of images residing at imagePath with global hyperparameters.
     Has the option to use the queue asynchronous logger to prevent GPU I/O bottlenecks. 
@@ -250,18 +165,22 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
     11. final inference MSE for the image
     12. final infrence PSNR for the image
     13. Image Path
-    14. Image Index
+    14. Image INR Index
     15. mode: train/test/val
     16. Uncropped resolution tuple
     17. Cropped resolution tuple
     If the INR training is NOT successful, the following data are instead sent:
     1. An exception string
     2. Image Path
-    3. Image Index
+    3. Image INR Index
     4. mode: train/test/val
     In both cases, run is returned immediately. The GPU is pipelined for maximum throughput, so no blocking or synchronous operations are scheduled on it.
     If synchronous training is enabled, the data above is also returned to the calling function for normal processing.
     """
+    # Requires checks: cannot have batchImages = False and imagePath being a list[str].
+    if batchImages:
+        assert isinstance(imagePath, list), "You have specified batch INR training on multiple images. Please ensure that imagePath is a list."
+
     # Step 1. Initiate stopwatch
     start = time.time()
 
@@ -280,24 +199,31 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             else:
                 cropped = uncropped.to(device)
                 C, H, W = uncropped.shape
-                maxEpochs = 200
+                maxEpochs = 1 # once the bug in the training loop was fixed, we didn't need 200 epochs any more.
         else:
             # Read image paths and determine the lowest resolution
-            minRes = float("inf")
-            minH = 0
-            minW = 0
-            for thisImagePath in imagePath:
-                _, thisH, thisW = utils_local.cropBorders(transforms.ToTensor()(Image.open(thisImagePath))).to(device).shape
-                if thisH * thisW < minRes: 
-                    minRes = thisH * thisW
-                    minH = thisH
-                    minW = thisW
-            # All images have to be the same resolution: Determine a tensor transform to operate on the images
-            batchTransform = transforms.Compose([
-                    transforms.ToTensor(),
-                    utils_local.CropBorders(),
-                    transforms.Resize((minH, minW)), # Resize to the lowest resolution
-                ])
+            # Not needed for low resolution images: they are fixed in size
+            if DATASETTYPE == "high":
+                minRes = float("inf")
+                minH = 0
+                minW = 0
+                for thisImagePath in imagePath:
+                    _, thisH, thisW = utils_local.cropBorders(transforms.ToTensor()(Image.open(thisImagePath))).to(device).shape
+                    if thisH * thisW < minRes:
+                        minRes = thisH * thisW
+                        minH = thisH
+                        minW = thisW
+                # All images have to be the same resolution: Determine a tensor transform to operate on the images
+                batchTransform = transforms.Compose([
+                        transforms.ToTensor(),
+                        utils_local.CropBorders(),
+                        transforms.Resize((minH, minW)), # Resize to the lowest resolution
+                    ])
+            else:
+                batchTransform = transforms.Compose([
+                        transforms.ToTensor(),
+                    ])
+
             allImages = []
             # Load, transform, and store all images
             for thisImagePath in imagePath:
@@ -306,6 +232,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             T, C, H, W = cropped.shape
             uH = "variable"
             uW = "variable"
+            maxEpochs = 10 # Avoid landing in a valley for prior init.
 
         # Step 3: Instantiate a model for each image and move it to the device
         model = models.get_INR(
@@ -319,13 +246,15 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                usePrior=True
+                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_256_2.pth" # TODO: 224 x 224 prior specification
             )
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
 
         # Step 4: Setup optimization
-        learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
+        pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image.
+        # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity') # This function is only for 512 x 4, it depends on the architecture check how.
+        learningRate = 5e-3
         maxPoints = utils_local.getBatchSize(H, W)
         optim = torch.optim.Adam(lr=learningRate * min(1, maxPoints / (H * W)), params=model.parameters())
         scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
@@ -461,10 +390,10 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         # For synchronous training (using processINRs from outside the script), return metrics in a blocking fashion to be read normally
         if synchronous: 
             return bestReconstruction, finalYHat, stateDictSave, MSEHistory[:thisEpochs],bestMSE, finalMSE, PSNRHistory[:thisEpochs], bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode,(uW, uH), (W, H), maxPoints
-    except Exception as e: 
+    except Exception:
         # Step 1: Push the exception, image Path, index, to the queue for logging
         saveQueue.put(item=(
-            e, 
+            traceback.format_exc(),
             imagePath, 
             index, 
             mode)
@@ -481,8 +410,9 @@ def logINRs(verbose=False):
         if INRImageDump is None:
             break    # Exit, activated during thread
         else:
-            # Generate Paths (DBDir is not read here since only the picke files are dumped there from the driver function.
+            # Generate Paths (DBDir is not read here since only the pickle files are dumped there from the driver function.
             if len(INRImageDump) == 4:
+                # Fitting failed
                 _, _, _, metricsDir = getDirs("train")
                 # Whichever image dumped into the queue did not succeed in INR fitting. FAIL template.
                 e, imagePath, index, mode = INRImageDump
@@ -498,8 +428,6 @@ def logINRs(verbose=False):
                 bestReconstruction, finalYHat, stateDictSave, _, bestMSE, finalMSE, _, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, uncroppedRes, croppedRes, batchSize = INRImageDump
                 modelDir, reconstructionDir, _, metricsDir = getDirs(mode)
                 # Save the data
-                # REMOVE LINE 501
-                index = filemap[index]
                 os.chdir(modelDir)
                 torch.save(stateDictSave, f"{index}_model.pth")
                 os.chdir(reconstructionDir)
@@ -525,24 +453,30 @@ def logINRs(verbose=False):
                 saveDict['timesSum'] += fittingTime
                 saveDict['epochsSum'] += thisEpochs
                 saveDict['numImages'] += 1
+
+                # Finally, need to modify INR Dataset Object once the image is trained.
+                splitArrAlias = getattr(INRDBObject, f"{mode}Arr")
+                splitCountAlias = getattr(INRDBObject, f"num{mode.capitalize()}")
+
+                for allImageTuples in splitArrAlias:
+                    if allImageTuples[1] == imagePath:
+                        allImageTuples[3] = True
+                        setattr(INRDBObject, f"num{mode.capitalize()}", splitCountAlias + 1)
+                    break
+
+
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
 def main(startIdx, endIdx, batchImages:bool=False): 
     # Step 0: Dump the arrays into the database
     _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models are separated by directory, not the DB and metrics.
-    # os.chdir(DBDir)
-    # with open("trainarrSave_ALLIMAGES_low.pkl", "wb") as f:
-    #     pickle.dump(myGenerator.trainArr, f)
-    # if saveTest:
-    #     with open("testarrSave_ALLIMAGES_Low.pkl", "wb") as f:
-    #         pickle.dump(myGenerator.testArr, f)
-    # if saveVal:
-    #     with open("valarrSave_ALLIMAGES_low.pkl", "wb") as f:
-    #         pickle.dump(myGenerator.valArr, f)
-    # SKIPPED - THEY ARE BEING LOADED FROM MEMORY DIRECTLY
 
-    # WIPE PREVIOUS LOGS
+
+    # Write metadata to previous logs to deliniate start of new training session
+    # Reason: INRs might be fit over multiple runs.
     os.chdir(metricsDir)
+
+
     open("trainINRmetrics.txt", "w").close()
     if saveTest:
         open("testINRmetrics.txt", "w").close()
@@ -562,46 +496,68 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # Step 2: Initialize the preprocessor pool to run 4 instances of processINR on the entire dataset
     # Step 3: Run processINR
     print(f"Launching {parallelProcessingCount} GPU instances.")
-    # Create one giant dataset
-    # FILTER BY BAD INRs - UNDO THE SLICING HERE❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗❗
-    # 1. TRAIN: Extract directly using the bad indices
-    imagePaths = list(path for path, _ in myGenerator.trainArr)
-    modes = ["train" for _ in myGenerator.trainArr]
-    indices = list(range(len(myGenerator.trainArr)))  # Wrapped in list() to safely clone it so += doesn't alter the original
+    print(INRDBObject)
+    # Create one giant dataset for fitting all the pending INRs. Warn the user if some part of the database has already been fitted.
+    # 1. TRAINING set Images
+    trainImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
+    trainImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.trainArr if not imageTuple[3]))
+    trainImagePaths = INRDBObject.getAbsolutePaths(trainImageRelativePaths, "train", torch.argmax(trainImageLabels, dim=1))
+    trainIndices = list(imageTuple[0] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
+    trainModes = ["train"] * len(trainImagePaths)
+
 
     # 2. TEST: Append the test indices if saveTest is True
-    if saveTest:
-        imagePaths = list(path for path, _ in myGenerator.testArr)
-        modes = ["test" for _ in myGenerator.testArr]
-        indices = list(range(len(myGenerator.testArr)))  # Wrapped in list() to safely clone it so += doesn't alter the original
-
+    testImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.testArr if not imageTuple[3])
+    testImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.testArr if not imageTuple[3]))
+    testImagePaths = INRDBObject.getAbsolutePaths(testImageRelativePaths, "test", torch.argmax(testImageLabels,dim=1))
+    testIndices = list(imageTuple[0] for imageTuple in INRDBObject.testArr if not imageTuple[3])
+    testModes = ["test"] * len(testImagePaths)
 
     # 3. VAL: Append the bad val indices if saveVal is True
-    if saveVal:
-        imagePaths = list(path for path, _ in myGenerator.valArr)
-        modes = ["val" for _ in myGenerator.valArr]
-        indices = list(range(len(myGenerator.valArr)))  # Wrapped in list() to safely clone it so += doesn't alter the original
+    valImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.valArr if not imageTuple[3])
+    valImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.valArr if not imageTuple[3]))
+    valImagePaths = INRDBObject.getAbsolutePaths(valImageRelativePaths, "val", torch.argmax(valImageLabels, dim=1))
+    valIndices = list(imageTuple[0] for imageTuple in INRDBObject.valArr if not imageTuple[3])
+    valModes = ["val"] * len(valImagePaths)
 
-    
+    # Concatenate everything into one big INR fitting array
+    allImagePaths = trainImagePaths.copy()
+    allIndices = trainIndices.copy()
+    allModes = trainModes.copy()
+    if saveTest:
+        allImagePaths.extend(testImagePaths)
+        allIndices.extend(testIndices)
+        allModes.extend(testModes)
+    if saveVal:
+        allImagePaths.extend(valImagePaths)
+        allIndices.extend(valIndices)
+        allModes.extend(valModes)
+
     # Sharding logic for distributed training between 5090 and 6000
     if endIdx is None:
-        endIdx = len(imagePaths) # No distribution of training
+        endIdx = len(allImagePaths) - 1 # No distribution of training
     
-    imagePaths = imagePaths[startIdx: endIdx]
-    modes = modes[startIdx:endIdx]
-    indices = indices[startIdx:endIdx]
-    print(len(myGenerator.trainArr), len(myGenerator.testArr), len(myGenerator.valArr))
+    allImagePaths = allImagePaths[startIdx: endIdx]
+    allModes = allModes[startIdx:endIdx]
+    allIndices = allIndices[startIdx:endIdx]
 
-    print(f"Machine assigned to process images {startIdx} through {endIdx - 1} (Total: {len(imagePaths)} images).")
+    # Fitting summary: print out all the information to user
+    print(f"INR FITTING: Summary\n"
+          f"Train: {INRDBObject.numTrain} \n Already fit: {INRDBObject.trainFitted} \n Pending: {len(trainImagePaths)}\n"
+          f"Test: {INRDBObject.numTest} \n Already fit: {INRDBObject.testFitted} \n Pending: {len(testImagePaths)}\n"
+          f"Validation: {INRDBObject.numVal} \n Already fit: {INRDBObject.valFitted} \n Pending: {len(valImagePaths)}\n"
+          f"Total pending: {len(allImagePaths)}\n"
+          f"Machine has been assigned indices: {f"from {startIdx} to {endIdx}" if endIdx != len(allImagePaths) - 1 else f"all"}.")
+
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelProcessingCount) as executor:
         # Jobs list for all images
-        # If batching is false, submit them to the executor one-by-one. Otherwise submit together.
+        # If batching is false, submit them to the executor one-by-one. Otherwise, submit the first image alone as a list of images.
         if batchImages:
-            futures = [executor.submit(processImageINR, imagePaths, 0, "train", batchImages=True)]
+            futures = [executor.submit(processImageINR, random.sample(allImagePaths, 10), 0, "train", batchImages=batchImages)]
         else:
             futures = [
-                executor.submit(processImageINR, thisImagePath, thisIndex, thisMode) for thisImagePath, thisIndex, thisMode in zip(imagePaths, indices, modes)
+                executor.submit(processImageINR, thisImagePath, thisIndex, thisMode) for thisImagePath, thisIndex, thisMode in zip(allImagePaths, allIndices, allModes)
             ]
         # If a GPU thread crashes, we need to be able to find out if it was OOM/some other error.
         for future in concurrent.futures.as_completed(futures):
@@ -613,7 +569,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
         # Put "None" in the queue so the logger thread is finally terminated after exiting the while loop
         saveQueue.put(None)
 
-        # IMPORTANT: Finish writing remaining images before finishin main, otherwise the daemon will kill the logger and any images being written to in that process will be lost :(
+        # IMPORTANT: Finish writing remaining images before finishing main, otherwise the daemon will kill the logger and any images being written to in that process will be lost :(
         logger_thread.join()
         print("All training and logging complete!")
 
@@ -623,7 +579,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
         with open("trainINRmetrics.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TRAIN Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch: {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
             f.write(f"Number of images: {trainDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {trainDict['recMSEsum']/trainDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {trainDict['recPSNRsum']/trainDict['numImages']}\n")
@@ -636,7 +592,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
         with open("testINRmetrics.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TEST Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch: {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
             f.write(f"Number of images: {testDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {testDict['recMSEsum']/testDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {testDict['recPSNRsum']/testDict['numImages']}\n")
@@ -649,7 +605,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
         with open("valINRmetrics.txt", "a") as f:
             f.write(f"SUMMARY METRICS for VAL Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch: {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
             f.write(f"Number of images: {valDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {valDict['recMSEsum']/valDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {valDict['recPSNRsum']/valDict['numImages']}\n")
@@ -657,6 +613,9 @@ def main(startIdx, endIdx, batchImages:bool=False):
             f.write(f"Mean Final Reconstruction PSNR: {valDict['finalPSNRsum']/valDict['numImages']}\n")
             f.write(f"Mean INR fitting time: {valDict['timesSum']/valDict['numImages']}\n")
             f.write(f"Mean number of epochs trained for: {valDict['epochsSum']/valDict['numImages']}\n")
+
+    # After all training is done, re-save the database to a new pickle object
+    INRDBObject.to_pkl() # Caution: This overwrites the existing database
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------      
 
 if __name__ == "__main__":

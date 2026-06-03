@@ -2,16 +2,16 @@ import re
 import pickle
 import os
 os.chdir("/home/hayagjey/Desktop/INR_main/high_res_assets/INR_assets")
-files = ["trainINRmetrics.txt", "valINRmetrics.txt", "testINRmetrics_5090.txt", "testINRmetrics_6000.txt"]
+files = ["priorFittingMetrics.txt", "valINRmetrics.txt", "testINRmetrics_5090.txt", "testINRmetrics_6000.txt"]
 bad = {
-    "trainINRmetrics.txt": 0,
+    "priorFittingMetrics.txt": 0,
     "testINRmetrics_5090.txt": 0,
     "testINRmetrics_6000.txt": 0,
     "valINRmetrics.txt": 0
 }
 
 badArrays = {
-    "trainINRmetrics.txt": [],
+    "priorFittingMetrics.txt": [],
     "testINRmetrics_5090.txt": [],
     "testINRmetrics_6000.txt": [],
     "valINRmetrics.txt": []
@@ -47,7 +47,7 @@ for filename in files:
         pass
 
 with open("trainbadIDX.pkl", "wb") as f:
-    pickle.dump(badArrays["trainINRmetrics.txt"], f)
+    pickle.dump(badArrays["priorFittingMetrics.txt"], f)
 
 with open("testbadIDX.pkl", "wb") as f:
     pickle.dump(badArrays["testINRmetrics_5090.txt"] + badArrays["testINRmetrics_6000.txt"], f)
