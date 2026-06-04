@@ -59,14 +59,15 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "high"
+DATASETTYPE = "low"
 baselines = False
+useINRReconstructions = False
 checkpoint = True
-baselineType = "retFound"
-numClasses = 2
+baselineType = "efficientNet_b0"
+numClasses = 6
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["Cataracts", "Normal"]
+classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -94,11 +95,11 @@ else:
 
 # Hyperparameters for encoder + classifier suite alone
 type = "SIREN_weighted"
-INRnumberOfNeurons = 512
-INRnumHidden = 4
+INRnumberOfNeurons = 256
+INRnumHidden = 2
 branchedPath = [512]
 intermEmbedDim = 512
-fusedPath = [512, 512]
+fusedPath = []
 embedDims = 512
 ClassifierHiddenDims = [embedDims]
 
@@ -139,8 +140,10 @@ def processDatasets() -> tuple:
     # To locate the pickle file: either in low_res_INR_db, high_res_INR_db, or sample_visualizer/INR
     pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR", purpose="DB"))/"active_config_db/dbConfig.pkl"
 
+
     # Load DB and Sanity checks: compare datasetType and number of classes with the db.
     datasetDBObject = DatasetDB.from_pkl(str(pickleDir))
+
     assert numClasses == datasetDBObject.numClasses, f"Inconsistency in number of classes. Expected {numClasses} ({classNames}) as defined in script, but got {datasetDBObject.numClasses} ({datasetDBObject.classNames}) from active config DB."
     assert DATASETTYPE.lower() == datasetDBObject.datasetType, f"Inconsistency in dataset type. Expected {DATASETTYPE} as defined in script, but got {datasetDBObject.datasetType} from active config DB."
 
@@ -149,9 +152,8 @@ def processDatasets() -> tuple:
     dataloaders = datasetDBObject.getDataLoaders(baselines,
                                                  batchSize,
                                                  device,
-                                                 baselineTransform if baselines else None)
-
-
+                                                 baselineTransform if baselines else None,
+                                                 useINRRecs=True if useINRReconstructions else None)
 
     return *dataloaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
@@ -249,13 +251,14 @@ else:
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
+weights = torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
 # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
 # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
 # DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
 # Cataracts against normal: torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
 # Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 450)])
-# Softmax multiclass: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
+# Softmax multiclass with undersampling: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
+# Softmax multiclass with all images: torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
 criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
@@ -361,7 +364,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
     axes[0].plot(epochArr, trainLossArr, color="blue", label="Training Loss")
     axes[0].plot(epochArr, valLossArr, color="red", label="Validation Loss")
     axes[0].legend(loc="best")
-    axes[0].set_title("Binary Cross Entropy Training and Validation Loss vs. Epoch")
+    axes[0].set_title("Cross Entropy Training and Validation Loss vs. Epoch")
     axes[0].set_xlabel("Epoch")
     axes[0].set_ylabel("Loss")
     axes[0].grid(True)
@@ -369,7 +372,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
         axes[1].plot(epochArr, trainLossEMAArr, color="green", label="Training Loss (EMA)")
         axes[1].plot(epochArr, valLossEMAArr, color="purple", label="Validation Loss (EMA)")
         axes[1].legend(loc="best")
-        axes[1].set_title(f"Binary Cross Entropy Training and Validation Loss (EMA smoothing = {smoothing})")
+        axes[1].set_title(f"Cross Entropy Training and Validation Loss (EMA smoothing = {smoothing})")
         axes[1].set_xlabel("Epoch")
         axes[1].set_ylabel("Loss (EMA)")
         axes[1].grid(True)
@@ -631,7 +634,7 @@ def main():
         classifier, encoder = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
     
-    # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
     # if baselines:
     #     if baselineType == "efficientNet_b0":
     #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
@@ -645,7 +648,7 @@ def main():
     #     encoder.load_state_dict(encoderDict)
     #     classifierDict = torch.load("classifier_499.pth")
     #     classifier.load_state_dict(classifierDict)
-    # # # TODO: stop commenting here
+    # # # # TODO: stop commenting here
     
     if baselines:
         evalSuite = [baselineModel]

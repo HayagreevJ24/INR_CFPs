@@ -9,6 +9,7 @@ from cpuinfo import cpuinfo
 from PIL import Image
 import cv2
 import torchvision
+from safetensors import numpy
 from tqdm import tqdm
 import pickle
 mountedPath = os.path.join(os.getcwd(), '..', 'INR_storage') # PLATFORM DEPENDENT - this should contain the path to the main directory with INR DBs and the datasets as subdirectories.
@@ -145,22 +146,20 @@ def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=No
             return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', f"{dataset.lower()}_res_assets", "hyperparameter_optim_assets")
         
 
-def cropBorders(imageTensor: torch.Tensor, threshold=10, padding=10) -> torch.Tensor:
+def cropBorders(imageNP: np.ndarray, threshold=10, padding=10) -> torch.Tensor:
     """
+    Input: numpy array of the image, (H, W, C), (R, G, B), uint8.
+    Output: torch Tensor of the cropped image.
+
     Robust crop using OpenCV to find the largest connected object (the eye).
     Handles isolated noise by ignoring small contours.
     """
-    # 1. Convert PyTorch (C, H, W) -> Numpy (H, W, C) -> Grayscale (H, W)
-    # We use the Red channel (index 0) or Mean, usually Red is brightest in fundus.
-    # We must scale to 0-255 for OpenCV.
-    if imageTensor.is_cuda:
-        image_np = imageTensor.cpu().numpy()
-    else:
-        image_np = imageTensor.numpy()
-        
-    # Take mean across channels to get intensity, scale to 0-255
-    # shape: (H, W)
-    img_gray = (image_np.mean(axis=0) * 255).astype(np.uint8)
+    # 1. Convert the numpy (H, W, C) --> Grayscale (H, W)
+    # Input is (H, W, C) uint8
+    # Result of conversion is (H, W) grayscale still in uint8
+
+
+    img_gray = (imageNP.mean(axis=2)).astype(np.uint8)
 
     # 2. Threshold to create a binary mask
     # specialized thresholding that handles noise better than simple > 0
@@ -187,12 +186,13 @@ def cropBorders(imageTensor: torch.Tensor, threshold=10, padding=10) -> torch.Te
     W_max = min(W, x + w + padding)
 
     # 7. Crop the original Tensor using these coordinates
-    return imageTensor[:, H_min:H_max, W_min:W_max]
+    return torch.from_numpy(imageNP[H_min:H_max, W_min:W_max, :]).permute(2, 0, 1)
+    # Shape of returned tensor is (C, H, W), dtype is uint8
 
 class CropBorders(object):
-    def __call__(self, inImage: torch.Tensor):
+    def __call__(self, inImage: np.ndarray) -> torch.Tensor:
         # Class wrapper for PyTorch composition
-        # Accepts torch.tensor of shape (uC, uH, uW) and returns cropped image of shape (C, H, W)
+        # Accepts np.ndarray of shape (uH, uW, uC) and returns cropped tensor of shape (C, H, W)
         return cropBorders(inImage)
 
 # Dataset Query Function

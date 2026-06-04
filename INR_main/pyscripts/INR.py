@@ -44,12 +44,12 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
-saveTest = False
-saveVal = False
+saveTest = True
+saveVal = True
 # Generic INR generation - multiple images
 DATASETTYPE = "low"
 rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr") # directs to
@@ -187,53 +187,63 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
     try: # Wrap whole loop in exception handling to handle unexpected inconsistencies in the dataset.
         # Step 2. Produce and Crop Images
         # Representation invariant: if batchImages = True, then imagePath is a list[str]. If batchImages is false, then imagePath is a singe string path.
-        if not batchImages:        
-            uncropped = transforms.ToTensor()(Image.open(imagePath))      # Save the image in a variable.
-            uC, uH, uW = uncropped.shape
+        if not batchImages:
+            original = np.array(Image.open(imagePath), dtype=np.uint8) # Loads one image into a numpy array
+            uH, uW, uC = original.shape
             # Only crop the images if they are larger than 512 ** 2
-            if (uH > 512) & (uW > 512):
-                cropped = utils_local.cropBorders(uncropped).to(device)
+            if (uH > 512) and (uW > 512):
+                cropped: torch.Tensor = utils_local.cropBorders(original).to(device) # cropBorders permutes to C, H, W automatically.
+                cropped = cropped.float()/255.0 # NORMALIZE to prevent gradient explosion
                 C, H, W = cropped.shape
                 # See mar 16th research log book comment - we're incrementing epochs to 200 for final push with smaller images
                 maxEpochs = 100
             else:
-                cropped = uncropped.to(device)
-                C, H, W = uncropped.shape
-                maxEpochs = 1 # once the bug in the training loop was fixed, we didn't need 200 epochs any more.
+                # No cropping needed, convert directly to a tensor and scale.
+                cropped = torch.from_numpy(original).to(device).permute(2, 0, 1)/255.0
+                # Need to convert the array into C, H, W format manually.
+                C, H, W = cropped.shape
+                maxEpochs = 100 # once the bug in the training loop was fixed, we didn't need 200 epochs any more.
         else:
+            # Batch processing
             # Read image paths and determine the lowest resolution
             # Not needed for low resolution images: they are fixed in size
             if DATASETTYPE == "high":
                 minRes = float("inf")
                 minH = 0
                 minW = 0
+                allImagesCroppedTensors = []
                 for thisImagePath in imagePath:
-                    _, thisH, thisW = utils_local.cropBorders(transforms.ToTensor()(Image.open(thisImagePath))).to(device).shape
+                    thisImagePillow = Image.open(thisImagePath)
+                    # Need to crop it and store the tensor
+                    thisImageCroppedTensor = utils_local.cropBorders(np.array(thisImagePillow, dtype=np.uint8))
+                    allImagesCroppedTensors.append(thisImageCroppedTensor)
+                    # Returns a uint8 C, H, W torch.Tensor type.
+                    _, thisH, thisW = thisImageCroppedTensor.shape
                     if thisH * thisW < minRes:
                         minRes = thisH * thisW
                         minH = thisH
                         minW = thisW
                 # All images have to be the same resolution: Determine a tensor transform to operate on the images
-                batchTransform = transforms.Compose([
-                        transforms.ToTensor(),
-                        utils_local.CropBorders(),
-                        transforms.Resize((minH, minW)), # Resize to the lowest resolution
-                    ])
+                batchTransform = transforms.Resize((minH, minW)) # Lowest resolution
+                processedTensors = [batchTransform(thisTensor)/255.0 for thisTensor in allImagesCroppedTensors]
+                cropped = torch.stack(processedTensors, dim=0).to(device)
+                T, C, H, W = cropped.shape
+                uH = "variable"
+                uW = "variable"
             else:
-                batchTransform = transforms.Compose([
-                        transforms.ToTensor(),
-                    ])
-
-            allImages = []
-            # Load, transform, and store all images
-            for thisImagePath in imagePath:
-                allImages.append(batchTransform(Image.open(thisImagePath)))
-            cropped = torch.stack(allImages, dim=0).to(device)
-            T, C, H, W = cropped.shape
-            uH = "variable"
-            uW = "variable"
-            maxEpochs = 10 # Avoid landing in a valley for prior init.
-
+                # Low res batching of images
+                allImages = []
+                for thisImagePath in imagePath:
+                    image_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
+                    imageTensor = torch.from_numpy(image_numpy).to(device).permute(2, 0, 1)/255.0
+                    allImages.append(imageTensor)
+                cropped = torch.stack(allImages, dim=0)
+                T, C, H, W = cropped.shape
+                uH = 224
+                uW = 224
+            maxEpochs = 10  # Avoid landing in a valley for prior init.
+            # Loading configured: TODO - Look at June 3rd NB and research task list on calendar
+            
         # Step 3: Instantiate a model for each image and move it to the device
         model = models.get_INR(
                 nonlin=nonLinearity,
@@ -252,9 +262,12 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
 
         # Step 4: Setup optimization
-        pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image.
-        # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity') # This function is only for 512 x 4, it depends on the architecture check how.
+        pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
+        # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
+        # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
         learningRate = 5e-3
+        # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
+        # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
         maxPoints = utils_local.getBatchSize(H, W)
         optim = torch.optim.Adam(lr=learningRate * min(1, maxPoints / (H * W)), params=model.parameters())
         scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
@@ -282,19 +295,16 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         fittingTime = 0
         # Step 7: TRAINING LOOP
         for epoch in range(maxEpochs):
-            # For loop for epochs runs till maximum permitted, but early stopping might kill training before it hits this value. 
+            # For loop for epochs runs till maximum permitted, but early stopping might kill training before it hits this value.
+
             # Step 7a: Generate the full set of indices to be trained on in this epoch. 
-            # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
-            if (H * W) <= pixelsPerEpoch:
-                indices = torch.randperm(H * W, device=device)
-                # indices = torch.randint(0, H * W, (pixelsPerEpoch, ), device=device) # SAMPLE WITH REPLACEMENT - PERFORMANCE GAINS
-            else:
-                indices = torch.randperm(H * W, device=device)[:pixelsPerEpoch]  # Only look at sampleCount pixels
-                # indices = torch.randint(0, H * W, (pixelsPerEpoch,), device=device)
+            # 1D tensor of size (HW - 1) eg: (50175, ) for a 224 x 224 image.
+            indices = torch.randperm(H * W, device=device)[:pixelsPerEpoch]
+            # indices = torch.randint(0, H * W, (pixelsPerEpoch, ), device=device) # SAMPLE WITH REPLACEMENT - PERFORMANCE GAINS
 
             # Step 7b: Generate random permutations of co-ordinates from 0 to (H * W) - 1 split into batches
             for thisBatch in range(0, pixelsPerEpoch, maxPoints):
-                batchIndices = indices[thisBatch:min(H * W, thisBatch + maxPoints)]
+                batchIndices = indices[thisBatch:thisBatch + maxPoints] # Sample an entire batch of indices.
                 batchX = fullCoords[:, batchIndices, ...]  # Input to INR: co-ordinates of that batch
                 batchY = groundTruth[:, batchIndices, ...]  # Output of INR: signal values of that batch    
 
@@ -422,6 +432,7 @@ def logINRs(verbose=False):
                 # Append error to a log file
                 with open("INRErrLog.txt", "a") as f:
                     f.write(estr + "\n")
+
             else:
                 # Fitting was a success
                 # MSE and PSNR histories are not being read from the dump because we are not plotting per-image INR loss curves. Too much CPU overhead, but could be done in the future.
@@ -463,6 +474,10 @@ def logINRs(verbose=False):
                         allImageTuples[3] = True
                         setattr(INRDBObject, f"num{mode.capitalize()}", splitCountAlias + 1)
                     break
+                # Re-save the database after exception occurs
+                # INRDBObject.to_pkl(visualizer) # TODO: figure out why it isn't working
+                
+
 
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
@@ -500,25 +515,33 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # Create one giant dataset for fitting all the pending INRs. Warn the user if some part of the database has already been fitted.
     # 1. TRAINING set Images
     trainImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
-    trainImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.trainArr if not imageTuple[3]))
-    trainImagePaths = INRDBObject.getAbsolutePaths(trainImageRelativePaths, "train", torch.argmax(trainImageLabels, dim=1))
-    trainIndices = list(imageTuple[0] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
-    trainModes = ["train"] * len(trainImagePaths)
-
+    if len(trainImageRelativePaths) > 0:
+        trainImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.trainArr if not imageTuple[3]))
+        trainImagePaths = INRDBObject.getAbsolutePaths(trainImageRelativePaths, "train", torch.argmax(trainImageLabels, dim=-1))
+        trainIndices = list(imageTuple[0] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
+        trainModes = ["train"] * len(trainImagePaths)
+    else:
+        trainImagePaths, trainIndices, trainModes = [], [], []
 
     # 2. TEST: Append the test indices if saveTest is True
     testImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.testArr if not imageTuple[3])
-    testImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.testArr if not imageTuple[3]))
-    testImagePaths = INRDBObject.getAbsolutePaths(testImageRelativePaths, "test", torch.argmax(testImageLabels,dim=1))
-    testIndices = list(imageTuple[0] for imageTuple in INRDBObject.testArr if not imageTuple[3])
-    testModes = ["test"] * len(testImagePaths)
+    if len(testImageRelativePaths) > 0:
+        testImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.testArr if not imageTuple[3]))
+        testImagePaths = INRDBObject.getAbsolutePaths(testImageRelativePaths, "test", torch.argmax(testImageLabels,dim=-1))
+        testIndices = list(imageTuple[0] for imageTuple in INRDBObject.testArr if not imageTuple[3])
+        testModes = ["test"] * len(testImagePaths)
+    else:
+        testImagePaths, testIndices, testModes = [], [], []
 
     # 3. VAL: Append the bad val indices if saveVal is True
     valImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.valArr if not imageTuple[3])
-    valImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.valArr if not imageTuple[3]))
-    valImagePaths = INRDBObject.getAbsolutePaths(valImageRelativePaths, "val", torch.argmax(valImageLabels, dim=1))
-    valIndices = list(imageTuple[0] for imageTuple in INRDBObject.valArr if not imageTuple[3])
-    valModes = ["val"] * len(valImagePaths)
+    if len(valImageRelativePaths) > 0:
+        valImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.valArr if not imageTuple[3]))
+        valImagePaths = INRDBObject.getAbsolutePaths(valImageRelativePaths, "val", torch.argmax(valImageLabels, dim=-1))
+        valIndices = list(imageTuple[0] for imageTuple in INRDBObject.valArr if not imageTuple[3])
+        valModes = ["val"] * len(valImagePaths)
+    else:
+        valImagePaths, valIndices, valModes = [], [], []
 
     # Concatenate everything into one big INR fitting array
     allImagePaths = trainImagePaths.copy()
@@ -535,7 +558,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
 
     # Sharding logic for distributed training between 5090 and 6000
     if endIdx is None:
-        endIdx = len(allImagePaths) - 1 # No distribution of training
+        endIdx = len(allImagePaths) # No distribution of training
     
     allImagePaths = allImagePaths[startIdx: endIdx]
     allModes = allModes[startIdx:endIdx]
@@ -615,7 +638,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
             f.write(f"Mean number of epochs trained for: {valDict['epochsSum']/valDict['numImages']}\n")
 
     # After all training is done, re-save the database to a new pickle object
-    INRDBObject.to_pkl() # Caution: This overwrites the existing database
+    INRDBObject.to_pkl(visualizer) 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------      
 
 if __name__ == "__main__":

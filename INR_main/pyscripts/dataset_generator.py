@@ -289,9 +289,12 @@ class DatasetDB:
         return tempDBObj
 
     # Save to dict
-    def to_pkl(self):
-        dumpPath = self.masterPath / f'{self.datasetType}_res_INR_db/active_config_db/dbConfig.pkl'
-        print(f"Writing to {str(dumpPath)} ")
+    def to_pkl(self, visualizer):
+        if visualizer:
+            dumpPath = self.masterPath / ".." / "INR_main" / "sample_visualizer" / "INR" / "active_config_db" / "dbConfig_afterTraining.pkl"
+        else:
+            dumpPath = self.masterPath / f'{self.datasetType}_res_INR_db/active_config_db/dbConfig_afterTraining.pkl'
+        print(f"Writing database to {str(dumpPath)}.")
         # Build a dictionary of the important instance attributes that cannot be reconstructed without reinstantiation commands
         saveDict = {
             "masterPath": self.masterPath,
@@ -488,7 +491,7 @@ class DatasetDB:
         return torch.stack(allTensors, dim=0) # [n, L, d, d + 1]
 
      # Torch API Interface: Dataset and dataloader production
-    def getDataLoaders(self, baselines: bool,  batchSize:int, device, baselineTransform=None) -> tuple[DataLoader, DataLoader, DataLoader]:
+    def getDataLoaders(self, baselines: bool,  batchSize:int, device, baselineTransform=None, useINRRecs=False) -> tuple[DataLoader, DataLoader, DataLoader]:
         if baselines and not baselineTransform:
             raise ValueError("A baseline transform to load images and resize them is mandatory when baseline DataLoaders need to be generated.")
 
@@ -498,6 +501,7 @@ class DatasetDB:
         train_classIndices1Hot = torch.tensor([imageTuple[2] for imageTuple in self.trainArr if imageTuple[3]])
         train_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in train_classIndices1Hot], dtype=torch.int64) # Convert labels into int64
         train_absoluteFileNames = self.getAbsolutePaths(train_fileNames, "train", train_classIndicesFinal)
+        train_recFileNames = list(str(self.masterPath/f"{self.datasetType}_res_INR_db/train_INR_rec/{thisIndex}_reconstruction.png") for thisIndex in train_INRIndices)
 
         # Test:
         # Test: unpack the tuples, retaining all images where INRs have been fit
@@ -507,7 +511,9 @@ class DatasetDB:
         test_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in test_classIndices1Hot],
                                               dtype=torch.int64)  # Convert labels into int64
         test_absoluteFileNames = self.getAbsolutePaths(test_fileNames, "test", test_classIndicesFinal)
-
+        test_recFileNames = list(
+            str(self.masterPath / f"{self.datasetType}_res_INR_db/test_INR_rec/{thisIndex}_reconstruction.png") for
+            thisIndex in test_INRIndices)
 
         # Val:
         # Val: unpack the tuples, retaining all images where INRs have been fit
@@ -517,32 +523,63 @@ class DatasetDB:
         val_classIndicesFinal = torch.tensor([torch.argmax(thisOneHot, dim=0) for thisOneHot in val_classIndices1Hot],
                                              dtype=torch.int64)  # Convert labels into int64
         val_absoluteFileNames = self.getAbsolutePaths(val_fileNames, "val", val_classIndicesFinal)
+        val_recFileNames = list(
+            str(self.masterPath / f"{self.datasetType}_res_INR_db/val_INR_rec/{thisIndex}_reconstruction.png") for
+            thisIndex in val_INRIndices)
 
         if baselines:
             # Produce dataloader for baseline training
             # Train
-            trainDataset = BaselineDataset(
-                imagePathArr=train_absoluteFileNames,
-                yTensor=train_classIndicesFinal,
-                keyArr=train_INRIndices,
-                transforms=baselineTransform
-            )
+            if useINRRecs:
+                trainDataset = INRRecBaselineDataset(
+                    imagePathArr=train_absoluteFileNames,
+                    recPathArr=train_recFileNames,
+                    yTensor=train_classIndicesFinal,
+                    keyArr=train_INRIndices,
+                    transforms=baselineTransform
+                )
+            else:
+                trainDataset = BaselineDataset(
+                    imagePathArr=train_absoluteFileNames,
+                    yTensor=train_classIndicesFinal,
+                    keyArr=train_INRIndices,
+                    transforms=baselineTransform
+                )
 
             # Test
-            testDataset = BaselineDataset(
-                imagePathArr=test_absoluteFileNames,
-                yTensor=test_classIndicesFinal,
-                keyArr=test_INRIndices,
-                transforms=baselineTransform
-            )
+            if useINRRecs:
+                testDataset = INRRecBaselineDataset(
+                    imagePathArr=test_absoluteFileNames,
+                    recPathArr = test_recFileNames,
+                    yTensor=test_classIndicesFinal,
+                    keyArr=test_INRIndices,
+                    transforms=baselineTransform
+                )
+            else:
+                testDataset = BaselineDataset(
+                    imagePathArr=test_absoluteFileNames,
+                    yTensor=test_classIndicesFinal,
+                    keyArr=test_INRIndices,
+                    transforms=baselineTransform
+                )
 
             # Val
-            valDataset = BaselineDataset(
-                imagePathArr=val_absoluteFileNames,
-                yTensor=val_classIndicesFinal,
-                keyArr=val_INRIndices,
-                transforms=baselineTransform
-            )
+            if useINRRecs:
+                valDataset = INRRecBaselineDataset(
+                    imagePathArr=val_absoluteFileNames,
+                    recPathArr = val_recFileNames,
+                    yTensor=val_classIndicesFinal,
+                    keyArr=val_INRIndices,
+                    transforms=baselineTransform
+                )
+            else:
+                valDataset = BaselineDataset(
+                    imagePathArr=val_absoluteFileNames,
+                    yTensor=val_classIndicesFinal,
+                    keyArr=val_INRIndices,
+                    transforms=baselineTransform
+                )
+
 
         else:
             trainDataset = EncClassDataset(
@@ -611,7 +648,7 @@ class EncClassDataset(Dataset):
 # Part 2c: Implement the Baselines data loader.
 class BaselineDataset(Dataset):
     """
-    Input to Dataset object:
+    Output from dataset object indexing:
     1) x: image (using transforms from filePath),
     2) y: ground truth label
     3) filePath: image file path
@@ -634,3 +671,25 @@ class BaselineDataset(Dataset):
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # _______________________________________________________________________________________________
+# Part 2d: Implement the INR reconstruction-classifier Baselines data loader.
+class INRRecBaselineDataset(BaselineDataset):
+    """
+    Output from dataset object indexing:
+    1) r: INR reconstruction (using transforms from file path)
+    3) y: ground truth label
+    4) filePath: image file path
+    5) ImageKey: INR image key
+    """
+
+    def __init__(self, imagePathArr: list[str], recPathArr: list[str], yTensor: torch.Tensor, keyArr: list[int], transforms):
+        # Transforms argument is compulsory
+        self.recPaths = recPathArr
+        super().__init__(imagePathArr, yTensor, keyArr, transforms)
+
+    def __getitem__(self, index):
+        thisR = self.transforms(self.recPaths[index])
+        thisY =  self.yTensor[index]
+        thisFilePath = f"Reconstruction: {self.recPaths[index]} | Original: {self.imagePaths[index]}"
+        thisImageKey = self.INRImageKeys[index]
+        return thisR, thisY, thisFilePath, thisImageKey
+

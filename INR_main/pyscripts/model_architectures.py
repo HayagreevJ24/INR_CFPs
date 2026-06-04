@@ -189,15 +189,27 @@ class DeepSetEncoder(nn.Module):
         # Feature count follows (intermEmbeddingDim, lcrossHiddenDims[0], ..., lcrossHiddenDims[-1], finalEmbeddingDim)
         # If we are using dual pool, then the intermediate embedding dimension is twice that of specified.
         # eg: 1024 from attention, 1024 from max, so 2048 => allPooled.shape = (B, 2048)
-        for i in range(len(lcrossHiddenDims)):
-            if i == 0:
-                crossLayerConv.append(nn.Conv1d(intermEmbedDim * 2 if pool[0:4] == "Dual" else intermEmbedDim, lcrossHiddenDims[0], 2))
-                crossLayerConv.append(nn.ReLU())
-            else:
-                crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[i - 1], lcrossHiddenDims[i], 2))
-                crossLayerConv.append(nn.ReLU())
-            crossLayerConv.append(nn.BatchNorm1d(lcrossHiddenDims[i])) # BatchNorm over output dims, regardless of whether the input is intermEmbed or a hidden dim
-        crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[-1], finalEmbeddingDim, 2))
+        if len(lcrossHiddenDims)  == 0:
+            # If hidden layers == 2, then the entire crossConv idea breaks down, since only one conv step is needed to go from intermEmbedDim to finalEmbedding dim.
+            # Result of this is the below for loop and last append head are invalid.
+            # Instead:
+            # 1) Conv1D
+            # 2) relu
+            # 3) batchNorm over finalEmbedding dimensions
+            crossLayerConv.append(nn.Conv1d(intermEmbedDim * 2 if pool[0:4] == "Dual" else intermEmbedDim, finalEmbeddingDim, 2))
+            crossLayerConv.append(nn.ReLU())
+            crossLayerConv.append(nn.BatchNorm1d(finalEmbeddingDim))
+        else:
+            for i in range(len(lcrossHiddenDims)):
+                if i == 0:
+                    crossLayerConv.append(nn.Conv1d(intermEmbedDim * 2 if pool[0:4] == "Dual" else intermEmbedDim, lcrossHiddenDims[0], 2))
+                    crossLayerConv.append(nn.ReLU())
+                else:
+                    crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[i - 1], lcrossHiddenDims[i], 2))
+                    crossLayerConv.append(nn.ReLU())
+                crossLayerConv.append(nn.BatchNorm1d(lcrossHiddenDims[i])) # BatchNorm over output dims, regardless of whether the input is intermEmbed or a hidden dim
+
+            crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[-1], finalEmbeddingDim, 2))
         self.contractingNetworkFinal = nn.ModuleList(self.contractingNetwork)
         self.expandingNetwork = nn.Sequential(*crossLayerConv)
         # option 1
@@ -252,7 +264,7 @@ class DeepSetEncoder(nn.Module):
         # Now, the embedding has shape (b, 512, 1)
         # Instance normalize it. The input to instance norm is (b, 1, 512). It will calculate the mean and variance for each sample across the 512 latent features.
         # DO not use layer norm, we want to keep track of the global mean and variance across the training data.
-        # EITHER (32, 1, 512) option 1 in notebook or (32, 512, 1) option 2 LayerNorm in notebook. TODO: Check with Agam which format she used.
+        # EITHER (32, 1, 512) option 1 in notebook or (32, 512, 1) option 2 LayerNorm in notebook.
         # For both layerNorm and instance norm the 512 dimension is the last one
         embed = embed.permute(0, 2, 1)
         # option 1
