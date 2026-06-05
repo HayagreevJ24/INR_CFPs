@@ -9,9 +9,11 @@ This file also implements baseline classifier architecutres, because much of the
 import os
 import pickle
 from pathlib import Path
+from sched import scheduler
 
 import numpy.random
 from networkx.algorithms.shortest_paths import weighted
+from plotly.graph_objs.layout import scene
 from sympy import true
 from tqdm import tqdm
 import matplotlib
@@ -60,7 +62,7 @@ torch.device(device)
 DATASETTYPE = "low"
 # Dataset configurations
 baselines = True
-baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
+baselineOption = "recTensors" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
@@ -194,70 +196,76 @@ class CrossEntropyFocalLoss(nn.Module):
         else:
             return focalLoss
 
-if baselines:
-    if baselineType == "efficientNet_b0":
-        baselineModel = models.efficientnet_b0(weights="DEFAULT")
-        for weight in baselineModel.parameters():
-            weight.requires_grad = False
-        # Unfreeze the top layers
-        for name, weight in baselineModel.named_parameters():
-            if "features.7" in name or "features.8" in name:
-                weight.requires_grad = True
-        # Set num_classes to what we need
-        baselineModel.classifier[1] = nn.Linear(baselineModel.classifier[1].in_features, numClasses)
-        # Define and unfreeze layers in model here
-        baselineModel = baselineModel.to(device)
-        optimizer = torch.optim.AdamW(list(baselineModel.parameters()), lr=lr, weight_decay=weightDecay)
-    elif baselineType == "retFound":
-        login(token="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") # hf access token
-        print("Downloading/Loading RETFound weights from HuggingFace...")
-        # 2. Automatically download the weights from the official repository
-        retfound_weights_path = hf_hub_download(
-            repo_id="YukunZhou/RETFound_mae_natureCFP",
-            filename="RETFound_mae_natureCFP.pth"
-        )
+def setupModel():
+    if baselines:
+        if baselineType == "efficientNet_b0":
+            model = models.efficientnet_b0(weights="DEFAULT")
+            for weight in model.parameters():
+                weight.requires_grad = False
+            # Unfreeze the top layers
+            for name, weight in model.named_parameters():
+                if "features.7" in name or "features.8" in name:
+                    weight.requires_grad = True
+            # Set num_classes to what we need
+            model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
+            # Define and unfreeze layers in model here
+            model = [model.to(device)]
+            optimizer = torch.optim.AdamW(list(model[0].parameters()), lr=lr, weight_decay=weightDecay)
+            LRScheduler = None
+        elif baselineType == "retFound":
+            login(token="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") # hf access token
+            print("Downloading/Loading RETFound weights from HuggingFace...")
+            # 2. Automatically download the weights from the official repository
+            retfound_weights_path = hf_hub_download(
+                repo_id="YukunZhou/RETFound_mae_natureCFP",
+                filename="RETFound_mae_natureCFP.pth"
+            )
 
-        # 3. Load the weights into the timm model
-        checkpoint = torch.load(retfound_weights_path, map_location=device, weights_only=False)
-        if 'model' in checkpoint:
-            checkpoint = checkpoint['model']
-        baselineModel = timm.create_model('vit_large_patch16_224', pretrained=False, num_classes=numClasses)
-        baselineModel.load_state_dict(checkpoint, strict=False)
-        print("Successfully loaded RETFound Foundation Weights!")
+            # 3. Load the weights into the timm model
+            checkpoint = torch.load(retfound_weights_path, map_location=device, weights_only=False)
+            if 'model' in checkpoint:
+                checkpoint = checkpoint['model']
+            model = timm.create_model('vit_large_patch16_224', pretrained=False, num_classes=numClasses)
+            model.load_state_dict(checkpoint, strict=False)
+            print("Successfully loaded RETFound Foundation Weights!")
 
-        # LINEAR PROBE: Freeze the entire ViT backbone
-        for param in baselineModel.parameters():
-            param.requires_grad = False
+            # LINEAR PROBE: Freeze the entire ViT backbone
+            for param in model.parameters():
+                param.requires_grad = False
 
-        # 5. Unfreeze ONLY the new classification head
-        for param in baselineModel.head.parameters():
-            param.requires_grad = True
+            # 5. Unfreeze ONLY the new classification head
+            for param in model.head.parameters():
+                param.requires_grad = True
 
-        baselineModel = baselineModel.to(device)
-        # Optimizer operates according to custom lambda for retFound
-        optimizer = torch.optim.AdamW(baselineModel.head.parameters(), lr=lr, weight_decay=weightDecay)
-        scheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
-else:
-    encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
-    # encoder = Encoder(inputDim=INRDims, hiddenDims=EncoderHiddenDims, outputDim=EmbeddingDims).to(device)
-    # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
-    classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
-    # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
-    optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
+            model = [model.to(device)]
+            # Optimizer operates according to custom lambda for retFound
+            optimizer = torch.optim.AdamW(model[0].head.parameters(), lr=lr, weight_decay=weightDecay)
+            LRScheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
+    else:
+        encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
+        # encoder = Encoder(inputDim=INRDims, hiddenDims=EncoderHiddenDims, outputDim=EmbeddingDims).to(device)
+        # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
+        classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
+        model = [encoder, classifier]
+        # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
+        optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
+        LRScheduler = None # TODO: Implement later
 
-# criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
-weights = torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
-# TODO: Change the weight tensor for the focal loss when working with different classifier configurations
-# AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
-# DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
-# Cataracts against normal: torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
-# Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 450)])
-# Softmax multiclass with undersampling: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
-# Softmax multiclass with all images: torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
-criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
+    weights = torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
+    # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
+    # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
+    # DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
+    # Cataracts against normal: torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
+    # Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 450)])
+    # Softmax multiclass with undersampling: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
+    # Softmax multiclass with all images: torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
+    criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
+
+    # Return the setup
+    return model, optimizer, LRScheduler, criterion
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
-def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
+def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
     trainLossArr = []
 
     if plotLossEMAS:
@@ -272,7 +280,11 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
 
     # Define training parameters here to avoid if (baseline)... inside the loop.
     epochArr = [i for i in range(epochs)]
-    trainModel = [baselineModel] if baselines else [encoder, classifier]
+    if baselines:
+        baselineModel = trainModel[0]
+    else:
+        encoder = trainModel[0]
+        classifier = trainModel[1]
 
     # Early stopping Mechanism for Encoder & Classifier (not for baseline)
     # Checkpointing metric: Validation Accuracy
@@ -315,7 +327,7 @@ def train(trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoade
         # print(f"\nTRAINING SET EPOCH {epoch} | Last Batch image {0} | preds {thisYHatProbs[0].numpy(force=True)} | gt {thisY[0]}")
         # If a scheduler is available for the given global model setting, use it here.
         if baselines and baselineType == "retFound":
-            scheduler.step()
+            LRScheduler.step()
         # Forward propagation and loss computation validation set
         # Compute the validation loss over the ENTIRE VALIDATION SET
         totalValLoss = 0
@@ -616,44 +628,41 @@ def plotLatent(encoderModel, dataLoader, nBatches, outputDims, assetsDir, method
 # STEP 8: Main function
 
 def main():
-    # OUTPUT LOGGING (please run the program only from terminal)
     start = datetime.now()
-    # print(f"\n\n-----------------------------------------------------------\nFILE: {sys.argv[0]} \nExperiment/Trial Name: {sys.argv[1]}")
-    # print(f"Short description of purpose: {sys.argv[2]}")
-    # print(f"START DATE AND TIME: {start}")
 
+    # Process the data
     trainDataloader, testDataLoader, valDataLoader, assetsDir = processDatasets()
 
-    # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    if baselines:
-        baselineModel = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    else:
-        classifier, encoder = train(trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    # TODO: Stop uncommenting here
-    
-    # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # Set up the model
+    trainModel, optimizer, LRScheduler, criterion = setupModel()
+
+    #
+    # # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
     # if baselines:
-    #     if baselineType == "efficientNet_b0":
-    #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
-    #     elif baselineType == "retFound":
-    #         os.chdir(os.path.join(assetsDir, "retFound"))
-    #     baselineDict = torch.load("baseline.pth")
-    #     baselineModel.load_state_dict(baselineDict)
+    #     baselineModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # else:
-    #     os.chdir(assetsDir)
-    #     encoderDict = torch.load("encoder_499.pth")
-    #     encoder.load_state_dict(encoderDict)
-    #     classifierDict = torch.load("classifier_499.pth")
-    #     classifier.load_state_dict(classifierDict)
-    # # # # TODO: stop commenting here
+    #     classifier, encoder = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    # # TODO: Stop uncommenting here
     
+    # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
     if baselines:
-        evalSuite = [baselineModel]
+        if baselineType == "efficientNet_b0":
+            os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
+        elif baselineType == "retFound":
+            os.chdir(os.path.join(assetsDir, "retFound"))
+        baselineDict = torch.load("baseline.pth", map_location=device)
+        trainModel[0].load_state_dict(baselineDict) # Just one model in the model suite
     else:
-        evalSuite = [encoder, classifier]
-    trainMetrics = eval(evalSuite, trainDataloader, device)
-    testMetrics = eval(evalSuite, testDataLoader, device)
-    valMetrics = eval(evalSuite, valDataLoader, device)
+        os.chdir(assetsDir)
+        encoderDict = torch.load("encoder_499.pth", map_location=device)
+        trainModel[0].load_state_dict(encoderDict)
+        classifierDict = torch.load("classifier_499.pth", map_location=device)
+        trainModel[1].load_state_dict(classifierDict)
+    # # # TODO: stop commenting here
+
+    trainMetrics = eval(trainModel, trainDataloader, device)
+    testMetrics = eval(trainModel, testDataLoader, device)
+    valMetrics = eval(trainModel, valDataLoader, device)
 
     log_metrics(trainMetrics, "train", assetsDir)
     log_metrics(testMetrics, "test", assetsDir)

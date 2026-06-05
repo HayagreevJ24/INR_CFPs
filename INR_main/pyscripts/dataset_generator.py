@@ -24,6 +24,7 @@ import pickle as pkl
 from PIL import Image
 # PyTorch API
 import torch
+from datasets.utils import tqdm
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
@@ -558,12 +559,12 @@ class DatasetDB:
                 )
 
         # Instantiate dataloader objects
-        trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=4, pin_memory=False,
-                                         prefetch_factor=2)
-        testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=4, pin_memory=False,
-                                        prefetch_factor=2)
-        valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=4, pin_memory=False,
-                                       prefetch_factor=2)
+        trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                         prefetch_factor=None)
+        testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                        prefetch_factor=None)
+        valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                       prefetch_factor=None)
 
         return trainDataLoader, testDataLoader, valDataLoader
 
@@ -630,16 +631,31 @@ class EncClassDataset(Dataset):
         # Unlike baseline, single step processing can be done using function call, don't need transforms and functors.
         # ["weights", "activations"]
 
+        # TODO: Solve CUDA multiprocessing issue and change loading scheme to lazy loading.
+
+        # Eager loading:
+        if self.nonBaselineOption == "weights":
+            INRTensorArr = list(map(self.processWeights, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing weights on {self.device}.")))
+        elif self.nonBaselineOption == "activations":
+            INRTensorArr = list(map(self.processActivations, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing activations on {self.device}")))
+        else:
+            raise ValueError(
+                f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
+        self.INRTensors = torch.stack(INRTensorArr, dim=0)
+
+
     def __len__(self):
         return len(self.yTensor)
 
     def __getitem__(self, index: int):
-        if self.nonBaselineOption == "weights":
-            thisX = self.processWeights(self.INRWeightPathArr[index])
-        elif self.nonBaselineOption == "ativations":
-            thisX = self.processActivations(self.INRWeightPathArr[index])
-        else:
-            raise ValueError(f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
+        # if self.nonBaselineOption == "weights":
+        #     thisX = self.processWeights(self.INRWeightPathArr[index])
+        # elif self.nonBaselineOption == "activations":
+        #     thisX = self.processActivations(self.INRWeightPathArr[index])
+        # else:
+        #     raise ValueError(f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
+
+        thisX = self.INRTensors[index]
         thisY = self.yTensor[index]
         thisPath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]
@@ -676,7 +692,7 @@ class BaselineDataset(Dataset):
         self.InfTensorPathArr = InfTensorPathArr
         self.yTensor = yTensor
         self.INRImageKeys = keyArr
-        self.device = "cpu"
+        self.device = device
         self.baselineOption = baselineOption
 
         # Construct the appropriate transforms depending on the data modality being used.
@@ -688,26 +704,51 @@ class BaselineDataset(Dataset):
             # Transform 3: explicitly cast the image to float32
             self.transforms = v2.Compose([
                 LoadAndResizeImage((224, 224)),
-                v2.ToImage(), # tv_Image tensor class
+                v2.ToImage().to(self.device), # tv_Image tensor class that lives on device
                 v2.ToDtype(torch.float32, scale=True)])
+
+        # Eager loading
+        # TODO: Change the loading scheme to lazy loading once you figure out CUDA multiprocessing.
+
+        if self.baselineOption == "images":
+            # xArr is the array of file descriptors for either images, recs, infr, recTensors, or InfrTensors.
+            xArr = list(map(self.transforms, tqdm(self.imagePaths, unit="images", desc=f"Processing and loading original images on {self.device}")))
+        elif self.baselineOption == "reconstructions":
+            xArr = list(map(self.transforms, tqdm(self.recImagePathArr, unit="images",
+                                                  desc=f"Processing and loading reconstruction images on {self.device}")))
+        elif self.baselineOption == "inference":
+            xArr = list(map(self.transforms, tqdm(self.InfImagePathArr, unit="images",
+                                                  desc=f"Processing and loading inference images on {self.device}")))
+        elif self.baselineOption == "recTensors":
+            xArr = list(torch.load(thisRecTensorPath, map_location=self.device).permute(2, 0, 1) for thisRecTensorPath in tqdm(self.recTensorPathArr, unit="tensors", desc=f"Loading and processing reconstruction tensors on {self.device}"))
+        elif self.baselineOption == "infrTensors":
+            xArr = list(torch.load(thisInfTensorPath, map_location=self.device).permute(2, 0, 1) for thisInfTensorPath in
+                        tqdm(self.InfTensorPathArr, unit="tensors",
+                             desc=f"Loading and processing inference tensors on {self.device}"))
+        else:
+            raise ValueError(
+                f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
+        self.xTensor = torch.stack(xArr, dim=0)
+
 
     def __len__(self):
         return len(self.imagePaths)
 
     def __getitem__(self, index: int):
-        if self.baselineOption == "images":
-            thisX = self.transforms(self.imagePaths[index]).to(self.device)
-        elif self.baselineOption == "reconstructions":
-            thisX = self.transforms(self.recImagePathArr[index]).to(self.device)
-        elif self.baselineOption == "inference":
-            thisX = self.transforms(self.InfImagePathArr[index]).to(self.device)
-        elif self.baselineOption == "recTensors":
-            thisX = torch.load(self.recTensorPathArr[index], map_location=self.device)
-        elif self.baselineOption == "infrTensors":
-            thisX = torch.load(self.InfTensorPathArr[index], map_location=self.device)
-        else:
-            raise ValueError(f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
+        # if self.baselineOption == "images":
+        #     thisX = self.transforms(self.imagePaths[index]).to(self.device)
+        # elif self.baselineOption == "reconstructions":
+        #     thisX = self.transforms(self.recImagePathArr[index]).to(self.device)
+        # elif self.baselineOption == "inference":
+        #     thisX = self.transforms(self.InfImagePathArr[index]).to(self.device)
+        # elif self.baselineOption == "recTensors":
+        #     thisX = torch.load(self.recTensorPathArr[index], map_location=self.device)
+        # elif self.baselineOption == "infrTensors":
+        #     thisX = torch.load(self.InfTensorPathArr[index], map_location=self.device)
+        # else:
+        #     raise ValueError(f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
 
+        thisX = self.xTensor[index]
         thisY = self.yTensor[index]
         thisFilePath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]

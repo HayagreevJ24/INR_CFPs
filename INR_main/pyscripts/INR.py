@@ -44,12 +44,12 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
-saveTest = False
-saveVal = False
+saveTest = True
+saveVal = True
 # Generic INR generation - multiple images
 DATASETTYPE = "low"
 rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr") # directs to
@@ -443,7 +443,7 @@ def logINRs(verbose=False):
                 os.chdir(modelDir)
                 torch.save(stateDictSave, f"{index}_model.pth")
                 os.chdir(imageTensorDir)
-                # Images are received as float32 tensors, unclipped (i.e., values can be slightly outside [0, 1]).
+                # Images are received as float32 tensors of shape (H, W, C), unclipped (i.e., values can be slightly outside [0, 1]).
                 # File 1: Save the unclipped, float32 image tensors
                 torch.save(bestReconstruction, f"{index}_rec_tensor_unclipped.pt")
                 torch.save(finalYHat, f"{index}_inference_tensor_unclipped.pt")
