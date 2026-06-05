@@ -26,7 +26,6 @@ from model_architectures import FCClassifier, Encoder, DeepSetEncoder
 import utils_local
 import numpy as np
 from datetime import datetime
-from PIL import Image
 import copy 
 
 # Configure matplotlib settings
@@ -36,7 +35,6 @@ plt.gray()
 import torch
 import torch.nn, torch.optim
 import torch.nn as nn
-import torchvision.transforms as transforms
 import torchvision.models as models
 from torch.utils.data import DataLoader, Dataset
 # For retFound fine-tuning
@@ -60,8 +58,11 @@ torch.device(device)
 
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "low"
-baselines = False
-useINRReconstructions = False
+# Dataset configurations
+baselines = True
+baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
+nonBaselineOption = "weights" # One from weights, activations.
+
 checkpoint = True
 baselineType = "efficientNet_b0"
 numClasses = 6
@@ -126,12 +127,6 @@ def processDatasets() -> tuple:
     Processes and returns dataloaders for train, test, and val, given global flags
     like isVisualizer and baselines.
     """
-    # Define any baseline image transforms to pass into dataset API here:
-    baselineTransform = transforms.Compose([
-        transforms.Lambda(lambda path: Image.open(path).convert('RGB')),
-        transforms.ToTensor(),
-        transforms.Resize((224, 224))
-    ])
 
     # Metrics
     assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer,
@@ -152,8 +147,8 @@ def processDatasets() -> tuple:
     dataloaders = datasetDBObject.getDataLoaders(baselines,
                                                  batchSize,
                                                  device,
-                                                 baselineTransform if baselines else None,
-                                                 useINRRecs=True if useINRReconstructions else None)
+                                                 nonBaselineOption=nonBaselineOption,
+                                                 baselineOption=baselineOption)
 
     return *dataloaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
@@ -208,7 +203,7 @@ if baselines:
         for name, weight in baselineModel.named_parameters():
             if "features.7" in name or "features.8" in name:
                 weight.requires_grad = True
-        # Set num_classes to what we need 
+        # Set num_classes to what we need
         baselineModel.classifier[1] = nn.Linear(baselineModel.classifier[1].in_features, numClasses)
         # Define and unfreeze layers in model here
         baselineModel = baselineModel.to(device)
@@ -218,10 +213,10 @@ if baselines:
         print("Downloading/Loading RETFound weights from HuggingFace...")
         # 2. Automatically download the weights from the official repository
         retfound_weights_path = hf_hub_download(
-            repo_id="YukunZhou/RETFound_mae_natureCFP", 
+            repo_id="YukunZhou/RETFound_mae_natureCFP",
             filename="RETFound_mae_natureCFP.pth"
         )
-        
+
         # 3. Load the weights into the timm model
         checkpoint = torch.load(retfound_weights_path, map_location=device, weights_only=False)
         if 'model' in checkpoint:
@@ -247,7 +242,7 @@ else:
     # encoder = Encoder(inputDim=INRDims, hiddenDims=EncoderHiddenDims, outputDim=EmbeddingDims).to(device)
     # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
     classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
-    # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL 
+    # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
     optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
 
 # criterion = torch.nn.CrossEntropyLoss() # A weighted loss is not required any more, because the dataset is balanced. Use unweighted loss.
@@ -517,7 +512,9 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
 
     # Build the formatted string
     metrics_string = f"""
-    ---{dataset_name}--- Binary Classification Metrics:\n
+    ---{dataset_name}--- INR Classification Metrics:\n
+    Model: {"baselines" if baselines else "INR classifier"}
+    Data Modality for Evaluation: {baselineOption if baselines else nonBaselineOption}
     Average Loss: {averageLoss:.4f}
     Total Samples: {len(allPreds)}
     ----------------------------------------------------

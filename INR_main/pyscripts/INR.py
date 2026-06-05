@@ -5,7 +5,7 @@ This file implements the class INR for implementing stage 2 of the INR UROP Proj
 """
 # Auxiliary Imports
 import os
-import pickle
+import tiffile
 from fontTools.misc.bezierTools import epsilon
 import numpy as np
 import matplotlib
@@ -44,12 +44,12 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = False
+visualizer = True
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
-saveTest = True
-saveVal = True
+saveTest = False
+saveVal = False
 # Generic INR generation - multiple images
 DATASETTYPE = "low"
 rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr") # directs to
@@ -108,7 +108,7 @@ def genCoordinates(W, H) -> torch.Tensor:
 # 2c: Helper function: Produce Logging directories for logger function
 def getDirs(mode:str) -> tuple:
     if visualizer:
-        modelDir = reconstructionDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR")
+        modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR")
         if mode == "test" or mode == "val":
             print("Note: You can only run sample INRs on training images. If you have turned on the visualizer, please ensure that the mode selected is train.")
             exit(1)
@@ -118,13 +118,14 @@ def getDirs(mode:str) -> tuple:
         if mode in ["train", "test", "val"]:
             modelDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models")
             reconstructionDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="rec")
+            imageTensorDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="imageTensors")
         else:
             print("Invalid mode - please try again.")
             exit(1)
-    return modelDir, reconstructionDir, DBDir, metricsDir   
+    return modelDir, reconstructionDir, imageTensorDir, DBDir, metricsDir
 
 # 2d: Load the saved databases - fixed for reproducibility
-_, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
+_, _, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
 
 INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 
@@ -242,7 +243,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 uH = 224
                 uW = 224
             maxEpochs = 10  # Avoid landing in a valley for prior init.
-            # Loading configured: TODO - Look at June 3rd NB and research task list on calendar
+            # Loading configured into normalized float32 image.
             
         # Step 3: Instantiate a model for each image and move it to the device
         model = models.get_INR(
@@ -256,7 +257,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_256_2.pth" # TODO: 224 x 224 prior specification
+                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_256_2.pth"
             )
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
@@ -355,7 +356,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         # Step 9: Compute the final inference, its PSNR, and MSE
         model.eval()
         output_chunks = []
-        limit = 200000
+        limit = 200000 # Cannot process the entire H * W tensor in memory at once.
         with torch.no_grad():
             for k in range(0, fullCoords.shape[1], limit):
                 chunk = fullCoords[:, k:k+limit, :]
@@ -369,7 +370,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         torch.cuda.synchronize() # Prevent CPU from reading garbage GPU VRAM data
         # 10(a) Prepare tensors to be stored by moving them to the CPU using the non-blocking operator
         with torch.no_grad():
-            # Reshape and move the reconstructions
+            # Reshape and move the reconstructions - float32 tensors, unclipped.
             bestReconstruction = activeReconstruction.reshape(H, W, C).to("cpu", non_blocking=True)
             finalYHat = finalYHat.reshape(H, W, C).to("cpu", non_blocking=True)  # Remains asynchronous - GPU doesn't wait for data to move through PcIe bus.
             # Model state dict also has to be moved to GPU to prevent VRAM explosions, if saving takes too long and by then next set of images need it.
@@ -423,7 +424,7 @@ def logINRs(verbose=False):
             # Generate Paths (DBDir is not read here since only the pickle files are dumped there from the driver function.
             if len(INRImageDump) == 4:
                 # Fitting failed
-                _, _, _, metricsDir = getDirs("train")
+                _, _, _, _, metricsDir = getDirs("train")
                 # Whichever image dumped into the queue did not succeed in INR fitting. FAIL template.
                 e, imagePath, index, mode = INRImageDump
                 estr = f"\nFATAL! Error occurred while attempting to process INRs for {mode} image {index}, {imagePath}: {e}. Please re-run the script after fixing the error."
@@ -437,13 +438,26 @@ def logINRs(verbose=False):
                 # Fitting was a success
                 # MSE and PSNR histories are not being read from the dump because we are not plotting per-image INR loss curves. Too much CPU overhead, but could be done in the future.
                 bestReconstruction, finalYHat, stateDictSave, _, bestMSE, finalMSE, _, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, uncroppedRes, croppedRes, batchSize = INRImageDump
-                modelDir, reconstructionDir, _, metricsDir = getDirs(mode)
+                modelDir, reconstructionDir, imageTensorDir, _, metricsDir = getDirs(mode)
                 # Save the data
                 os.chdir(modelDir)
                 torch.save(stateDictSave, f"{index}_model.pth")
+                os.chdir(imageTensorDir)
+                # Images are received as float32 tensors, unclipped (i.e., values can be slightly outside [0, 1]).
+                # File 1: Save the unclipped, float32 image tensors
+                torch.save(bestReconstruction, f"{index}_rec_tensor_unclipped.pt")
+                torch.save(finalYHat, f"{index}_inference_tensor_unclipped.pt")
                 os.chdir(reconstructionDir)
-                plt.imsave(f"{index}_inference.png", np.clip(finalYHat.numpy(), 0, 1))
-                plt.imsave(f"{index}_reconstruction.png", np.clip(bestReconstruction.numpy(), 0, 1))
+                # Save the images as PNG for visualization and ConvNet training
+                # NEED TO MANUALLY QUANTIZE IT
+                bestRecClippedNP = np.clip(bestReconstruction.numpy(), 0, 1)
+                finalYHatClippedNP = np.clip(finalYHat.numpy(), 0, 1)
+                bestRecImage = Image.fromarray((bestRecClippedNP * 255).astype(np.uint8))
+                bestRecImage.save(f"{index}_reconstruction.png", format="png")
+                finalYHatImage = Image.fromarray((finalYHatClippedNP * 255).astype(np.uint8))
+                finalYHatImage.save(f"{index}_inference.png", format="png")
+                # The images are quantized in uint8 before being saved.
+
                 os.chdir(metricsDir)
                 logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | Batch Size: {batchSize} | Resolution: {uncroppedRes} -> {croppedRes}.\n"
                 with open(f"{mode}INRmetrics.txt", "a") as f:
@@ -484,7 +498,7 @@ def logINRs(verbose=False):
 # FINAL WORKFLOW - MAIN FUNCTION
 def main(startIdx, endIdx, batchImages:bool=False): 
     # Step 0: Dump the arrays into the database
-    _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models are separated by directory, not the DB and metrics.
+    _, _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models are separated by directory, not the DB and metrics.
 
 
     # Write metadata to previous logs to deliniate start of new training session
