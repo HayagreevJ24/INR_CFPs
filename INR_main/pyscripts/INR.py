@@ -44,7 +44,7 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = False
+visualizer = True
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
@@ -76,12 +76,12 @@ epsilon = 0               # Tolerance for early stopping
 epsilonESWindow = 15           # Epoch window for determining relative change in epsilon
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
-omega0 = 20  # Frequency of sinusoid (if using non linearity = 'siren')
+omega0 = 40  # Frequency of sinusoid (if using non linearity = 'siren')
 sigma0 = 30  # Sigma of Gaussian (if using non linearity = 'gaussian')
 parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
 # Network parameters
-hiddenLayers = 2   # Number of Hidden Layers in the MLP
-hiddenFeatures = 256   # Number of perceptron units per Hidden Layer
+hiddenLayers = 4   # Number of Hidden Layers in the MLP
+hiddenFeatures = 128   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -109,9 +109,9 @@ def genCoordinates(W, H) -> torch.Tensor:
 def getDirs(mode:str) -> tuple:
     if visualizer:
         modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR")
+        # TODO: Should be allowed to run without this restriction. Revamp over the weekend
         if mode == "test" or mode == "val":
-            print("Note: You can only run sample INRs on training images. If you have turned on the visualizer, please ensure that the mode selected is train.")
-            exit(1)
+            print("Note: With visualizer enabled, all files will be saved to the same directory without distinguishing between train, test, and cross-validation. Ensure your filenames are unique.")
     else:
         metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="metrics")
         DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB")  # The pickle database is sourced from here
@@ -203,7 +203,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 cropped = torch.from_numpy(original).to(device).permute(2, 0, 1)/255.0
                 # Need to convert the array into C, H, W format manually.
                 C, H, W = cropped.shape
-                maxEpochs = 100 # once the bug in the training loop was fixed, we didn't need 200 epochs any more.
+                maxEpochs = 4000
         else:
             # Batch processing
             # Read image paths and determine the lowest resolution
@@ -242,7 +242,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 T, C, H, W = cropped.shape
                 uH = 224
                 uW = 224
-            maxEpochs = 10  # Avoid landing in a valley for prior init.
+            maxEpochs = 20   # Avoid landing in a valley for prior init.
             # Loading configured into normalized float32 image.
             
         # Step 3: Instantiate a model for each image and move it to the device
@@ -257,7 +257,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_256_2.pth"
+                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth"
             )
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
@@ -266,7 +266,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = 5e-3
+        learningRate = 1e-3
         # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
         # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
         maxPoints = utils_local.getBatchSize(H, W)
@@ -528,6 +528,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
     print(INRDBObject)
     # Create one giant dataset for fitting all the pending INRs. Warn the user if some part of the database has already been fitted.
     # 1. TRAINING set Images
+
     trainImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.trainArr if not imageTuple[3])
     if len(trainImageRelativePaths) > 0:
         trainImageLabels = torch.tensor(list(imageTuple[2] for imageTuple in INRDBObject.trainArr if not imageTuple[3]))
@@ -536,6 +537,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
         trainModes = ["train"] * len(trainImagePaths)
     else:
         trainImagePaths, trainIndices, trainModes = [], [], []
+
 
     # 2. TEST: Append the test indices if saveTest is True
     testImageRelativePaths = list(imageTuple[1] for imageTuple in INRDBObject.testArr if not imageTuple[3])
@@ -561,6 +563,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
     allImagePaths = trainImagePaths.copy()
     allIndices = trainIndices.copy()
     allModes = trainModes.copy()
+
     if saveTest:
         allImagePaths.extend(testImagePaths)
         allIndices.extend(testIndices)
@@ -569,6 +572,12 @@ def main(startIdx, endIdx, batchImages:bool=False):
         allImagePaths.extend(valImagePaths)
         allIndices.extend(valIndices)
         allModes.extend(valModes)
+
+    # TODO: Refine this so you can train on any custom image.
+    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png']
+    allIndices = [1773]
+    allModes = ['test']
+    print(allImagePaths, allModes, allIndices)
 
     # Sharding logic for distributed training between 5090 and 6000
     if endIdx is None:
@@ -579,12 +588,12 @@ def main(startIdx, endIdx, batchImages:bool=False):
     allIndices = allIndices[startIdx:endIdx]
 
     # Fitting summary: print out all the information to user
-    print(f"INR FITTING: Summary\n"
-          f"Train: {INRDBObject.numTrain} \n Already fit: {INRDBObject.trainFitted} \n Pending: {len(trainImagePaths)}\n"
-          f"Test: {INRDBObject.numTest} \n Already fit: {INRDBObject.testFitted} \n Pending: {len(testImagePaths)}\n"
-          f"Validation: {INRDBObject.numVal} \n Already fit: {INRDBObject.valFitted} \n Pending: {len(valImagePaths)}\n"
-          f"Total pending: {len(allImagePaths)}\n"
-          f"Machine has been assigned indices: {f"from {startIdx} to {endIdx}" if endIdx != len(allImagePaths) - 1 else f"all"}.")
+    # print(f"INR FITTING: Summary\n"
+    #       f"Train: {INRDBObject.numTrain} \n Already fit: {INRDBObject.trainFitted} \n Pending: {len(trainImagePaths)}\n"
+    #       f"Test: {INRDBObject.numTest} \n Already fit: {INRDBObject.testFitted} \n Pending: {len(testImagePaths)}\n"
+    #       f"Validation: {INRDBObject.numVal} \n Already fit: {INRDBObject.valFitted} \n Pending: {len(valImagePaths)}\n"
+    #       f"Total pending: {len(allImagePaths)}\n"
+    #       f"Machine has been assigned indices: {f"from {startIdx} to {endIdx}" if endIdx != len(allImagePaths) - 1 else f"all"}.")
 
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelProcessingCount) as executor:

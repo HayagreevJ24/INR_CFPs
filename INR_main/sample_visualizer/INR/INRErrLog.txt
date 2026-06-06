@@ -1,0 +1,75 @@
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 250, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<9 lines>...
+            prior_path= None # TODO
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<9 lines>...
+                        use_nyquist,
+                        prior_path=prior_path)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 74, in __init__
+    self.net.append(self.nonlin(hidden_features, hidden_features,
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              is_first=False, omega_0=hidden_omega_0,
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                              scale=scale))
+                              ^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 37, in __init__
+    self.init_weights()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 51, in init_weights
+    self.linear.weight.uniform_(-np.sqrt(6 / self.in_features) / self.omega_0,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                 np.sqrt(6 / self.in_features) / self.omega_0)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: uniform_ expects to return a [from, to) range, but found from=0.0433013 > to=-0.0433013
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 314, in processImageINR
+    batchYhat = model(batchX)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 106, in forward
+    coords = self.positional_encoding(coords)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1965, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'INR' object has no attribute 'positional_encoding'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 0, ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/normal/21014_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/myopia/T0321.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/glaucoma/TRAIN044818.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/467.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/glaucoma/TRAIN056158.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/normal/21273_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/glaucoma/TRAIN012526.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/1034_right.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/glaucoma/TRAIN058051.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/train/dr/4769_right.png']: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 274, in processImageINR
+    scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 395, in __init__
+    super().__init__(optimizer, last_epoch)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 174, in __init__
+    self._initial_step()
+    ~~~~~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 180, in _initial_step
+    self.step()
+    ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 282, in step
+    self._update_lr(epoch)
+    ~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 288, in _update_lr
+    values = self.get_lr()
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/optim/lr_scheduler.py", line 465, in get_lr
+    base_lr * lmbda(self.last_epoch)
+              ~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 274, in <lambda>
+    scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
+                                                     ~~^~~~~~~~~~~
+ZeroDivisionError: division by zero
+. Please re-run the script after fixing the error.
