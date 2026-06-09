@@ -1,0 +1,8 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: gl
+Node Number: 6
+Pooled Start Index: 14641
+Pooled End Index: 17080
+-----------------------------------------------------------------

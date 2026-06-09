@@ -86,7 +86,7 @@ def setDevice(device:str, deviceUnavailFail:bool, verbose=True) -> torch.device:
             exit(1)
     return device
 
-def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=None, DBsub=None) -> str: 
+def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=None, DBsub=None, nodeType="local") -> str: 
     # Abstracts away the directory structure logic from the main program. This function is called with the appropriate parameters, and it returns the relevant path.
     # REQUIRES: VALID PARAMETER OPTIONS. THIS FUNCTION DOES NOT VALIDATE THEM, AND INVALID PARAMETERS WILL CAUSE EXCEPTIONS IN THE SCRIPT.
     """
@@ -100,6 +100,16 @@ def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=No
         4. hyperparams - path to the hyperparam optimization directory
         ... more options will be added and control flows configured as the need arises in the program. 
     """
+
+    # Assign root path depending on node type
+    if nodeType == "local":
+        masterPath = os.path.join(os.path.dirname(__file__), '..', '..', "INR_storage")
+    elif nodeType == "gl":
+        masterPath = "/nfs/turbo/umms-wilms1/INR_CFPs/INR_storage"
+    else:
+        raise ValueError(f"Invalid argument for nodeType. Expected one of \"local\" or \"gl\", instead got {nodeType}.")
+
+
     # TODO: The directory structure is enforced by DatasetDB, getFilePath can be cleaned up.
     if visualizer:
         # NOTE: Visualizers are one-time, and it is expected that the user moves any demonstrations he/she wants to save outside the two folders below. 
@@ -115,13 +125,13 @@ def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=No
         case "root": 
             # This returns the path to the top-level folder of the dataset containing all the train, test, and val subfolders. 
             if dataset.lower() == "high":
-                return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', "INR_storage", "high_res_data")
+                return os.path.join(masterPath, "high_res_data")
             elif dataset.lower() == "low":
-                return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', "INR_storage", "low_res_data")
+                return os.path.join(masterPath, "low_res_data")
         case "DB":
             # Returns the database (and related model and rec subdirectories, by means of positional arguments)
             if stage.lower() == "inr":
-                baseDbDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "..", "INR_storage", f"{dataset.lower()}_res_INR_db")
+                baseDbDir = os.path.join(masterPath, f"{dataset.lower()}_res_INR_db")
                 if  DBsub == None:
                     # The user only wants the base DB directory with the arrays, not the models or recs subdirectories.
                     return baseDbDir
@@ -129,7 +139,7 @@ def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=No
                     # DBsub contains whether they want the model path or the (rec)construction path, splitType has the train/test/val split.
                     return os.path.join(baseDbDir, f"{splitType}_INR_{DBsub}")
             if stage.lower() == "baseline":
-                baseDbDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "..", "INR_storage", "baseline_db")
+                baseDbDir = os.path.join(masterPath, "INR_storage", "baseline_db")
                 return baseDbDir
                 # Database only exists for INR and baseline which store pickle files to the same images (but high and low respectively), not for the classifier or baselines. 
                 # In the INR file, it is called DBDir/modelDir/recDir depending on DBsub. In the classifier script, the models folder is named DBDir. 

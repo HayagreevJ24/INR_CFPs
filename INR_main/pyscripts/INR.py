@@ -43,8 +43,11 @@ deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
+# Device being trained on for directory specifications: "gl" (greatlakes) or "local"
+nodeType = "gl"
+
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
@@ -52,7 +55,7 @@ saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
 DATASETTYPE = "low"
-rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr") # directs to
+rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr", nodeType=nodeType) # directs to the main storage db
 numClasses = 6 # CHANGE THIS as needed
 pixelsPerEpoch = 2578987 # Only for high resolution images, otherwise equals their resolution.
 # TODO: TODO: Might have to re-do the dynamic learning rate for high_res images. For low_res images, it is fine.
@@ -108,17 +111,17 @@ def genCoordinates(W, H) -> torch.Tensor:
 # 2c: Helper function: Produce Logging directories for logger function
 def getDirs(mode:str) -> tuple:
     if visualizer:
-        modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR")
+        modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR", nodeType=nodeType)
         # TODO: Should be allowed to run without this restriction. Revamp over the weekend
         if mode == "test" or mode == "val":
             print("Note: With visualizer enabled, all files will be saved to the same directory without distinguishing between train, test, and cross-validation. Ensure your filenames are unique.")
     else:
-        metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="metrics")
-        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB")  # The pickle database is sourced from here
+        metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="metrics", nodeType=nodeType)
+        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", nodeType=nodeType)  # The pickle database is sourced from here
         if mode in ["train", "test", "val"]:
-            modelDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models")
-            reconstructionDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="rec")
-            imageTensorDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="imageTensors")
+            modelDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models", nodeType=nodeType)
+            reconstructionDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="rec", nodeType=nodeType)
+            imageTensorDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="imageTensors", nodeType=nodeType)
         else:
             print("Invalid mode - please try again.")
             exit(1)
@@ -257,7 +260,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
+                prior_path= "/home/hayagjey/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
                 omega0_trainable=False
             )
         model.to(device)
@@ -368,7 +371,8 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         model.train() 
         
         # Step 10: Enqueue for saving on logging thread
-        torch.cuda.synchronize() # Prevent CPU from reading garbage GPU VRAM data
+        if device == "cuda":
+            torch.cuda.synchronize() # Prevent CPU from reading garbage GPU VRAM data
         # 10(a) Prepare tensors to be stored by moving them to the CPU using the non-blocking operator
         with torch.no_grad():
             # Reshape and move the reconstructions - float32 tensors, unclipped.
@@ -398,7 +402,8 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                         maxPoints))
 
         # Step 11: return IMMEDIATELY (so all tensors are cleared for the next image to occupy VRAM)
-        torch.cuda.empty_cache() # https://stackoverflow.com/questions/59129812/how-to-avoid-cuda-out-of-memory-in-pytorch (results in fragmentation and watchdog kills CUDA process after several thousand images being fit perfectly)
+        if device == "cuda":
+            torch.cuda.empty_cache() # https://stackoverflow.com/questions/59129812/how-to-avoid-cuda-out-of-memory-in-pytorch (results in fragmentation and watchdog kills CUDA process after several thousand images being fit perfectly)
         # For synchronous training (using processINRs from outside the script), return metrics in a blocking fashion to be read normally
         if synchronous: 
             return bestReconstruction, finalYHat, stateDictSave, MSEHistory[:thisEpochs],bestMSE, finalMSE, PSNRHistory[:thisEpochs], bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode,(uW, uH), (W, H), maxPoints
@@ -415,12 +420,12 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
 #------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 # Wrapper of above parallelizable function that produces and saves an INR for a single image.
 # Logger function for queue that runs on the CPU thread
-def logINRs(verbose=False):
+def logINRs(nodeNumber=0, verbose=False):
     while True:
         # Attempt to receive data from queue
         INRImageDump = saveQueue.get()
         if INRImageDump is None:
-            break    # Exit, activated during thread
+            break    # Exit, activated during threadff
         else:
             # Generate Paths (DBDir is not read here since only the pickle files are dumped there from the driver function.
             if len(INRImageDump) == 4:
@@ -461,7 +466,7 @@ def logINRs(verbose=False):
 
                 os.chdir(metricsDir)
                 logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | Batch Size: {batchSize} | Resolution: {uncroppedRes} -> {croppedRes}.\n"
-                with open(f"{mode}INRmetrics.txt", "a") as f:
+                with open(f"{mode}INRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
                     f.write(logString)
                 if verbose:
                     print(f"INR SUCCESSFUL: {logString}")
@@ -497,28 +502,31 @@ def logINRs(verbose=False):
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
-def main(startIdx, endIdx, batchImages:bool=False): 
+def main(startIdx, endIdx, nodeNumber, batchImages:bool=False): 
     # Step 0: Dump the arrays into the database
-    _, _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models are separated by directory, not the DB and metrics.
+    _, _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models and tensors are separated by mode, not the DB and metrics.
 
-
-    # Write metadata to previous logs to deliniate start of new training session
-    # Reason: INRs might be fit over multiple runs.
     os.chdir(metricsDir)
+    # Initialize the metrics file
+    with open(f"trainINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
+        f.write("\n\n" + "-" * 12 + "INR FITTING RUN TRAINING SPLIT METRICS LOG" + "-" * 12)
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
+    
+    with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
+        f.write("\n\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
 
+    with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
+        f.write("\n\n" + "-" * 12 + "INR FITTING RUN VALIDATION SPLIT METRICS LOG" + "-" * 12)
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
 
-    open("trainINRmetrics.txt", "w").close()
-    if saveTest:
-        open("testINRmetrics.txt", "w").close()
-    if saveVal:
-        open("valINRmetrics.txt", "w").close()
     # Index corresponds to prefix of number on the model.
-
     # Step 1: Launch the background thread
     # We set daemon=True so this thread automatically dies when your main program finishes
     logger_thread = threading.Thread(
         target=logINRs, 
-        kwargs={'verbose': True},
+        kwargs={'nodeNumber': nodeNumber,
+                'verbose': True},
         daemon=True
         )
     logger_thread.start()
@@ -586,9 +594,9 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # allIndices = [1773, 1337, 923, 357, 795, 1963, 404, 1128]
     # allModes = ['test'] * 8
 
-    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png"]
-    allIndices = [1478]
-    allModes = ['test']
+    # allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png"]
+    # allIndices = [1478]
+    # allModes = ['test']
 
     # # Image paths of all images
     # allImagePaths = [
@@ -617,21 +625,25 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # ]
     # allModes = ['test'] * 17
 
-    # Sharding logic for distributed training between 5090 and 6000
+    # Sharding logic for distributed training between 5090 and 6000 and on greatlakes nodes.
+    print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
+    # endIdx is inclusive i
+    # eg: if len(allImagePaths) = 100, endIdx = 99, not 100. 
+
     if endIdx is None:
-        endIdx = len(allImagePaths) # No distribution of training
+        endIdx = len(allImagePaths) - 1 # No distribution of training
     
-    allImagePaths = allImagePaths[startIdx: endIdx]
-    allModes = allModes[startIdx:endIdx]
-    allIndices = allIndices[startIdx:endIdx]
+    allImagePaths = allImagePaths[startIdx: endIdx + 1]
+    allModes = allModes[startIdx:endIdx + 1]
+    allIndices = allIndices[startIdx:endIdx + 1]
 
     # Fitting summary: print out all the information to user
-    # print(f"INR FITTING: Summary\n"
-    #       f"Train: {INRDBObject.numTrain} \n Already fit: {INRDBObject.trainFitted} \n Pending: {len(trainImagePaths)}\n"
-    #       f"Test: {INRDBObject.numTest} \n Already fit: {INRDBObject.testFitted} \n Pending: {len(testImagePaths)}\n"
-    #       f"Validation: {INRDBObject.numVal} \n Already fit: {INRDBObject.valFitted} \n Pending: {len(valImagePaths)}\n"
-    #       f"Total pending: {len(allImagePaths)}\n"
-    #       f"Machine has been assigned indices: {f"from {startIdx} to {endIdx}" if endIdx != len(allImagePaths) - 1 else f"all"}.")
+    print(f"INR FITTING: Summary\n"
+          f"Train: {INRDBObject.numTrain} \n Already fit: {INRDBObject.trainFitted} \n Pending: {len(trainImagePaths)}\n"
+          f"Test: {INRDBObject.numTest} \n Already fit: {INRDBObject.testFitted} \n Pending: {len(testImagePaths)}\n"
+          f"Validation: {INRDBObject.numVal} \n Already fit: {INRDBObject.valFitted} \n Pending: {len(valImagePaths)}\n"
+          f"Total pending: {len(allImagePaths)}\n"
+          f"Machine has been assigned indices: from {startIdx} to {endIdx} inclusive.\n")
 
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelProcessingCount) as executor:
@@ -660,7 +672,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
     # Step 4: Save average metrics to file
     os.chdir(metricsDir)
     if trainDict['numImages'] > 0:
-        with open("trainINRmetrics.txt", "a") as f:
+        with open(f"trainINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TRAIN Dataset\n")
             f.write(f"-------------------------------------\n")
             f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
@@ -673,7 +685,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
             f.write(f"Mean number of epochs trained for: {trainDict['epochsSum']/trainDict['numImages']}\n")
 
     if saveTest and testDict["numImages"] > 0:
-        with open("testINRmetrics.txt", "a") as f:
+        with open(f"testINRmetrics.txt_{nodeType}node{nodeNumber}", "a") as f:
             f.write(f"SUMMARY METRICS for TEST Dataset\n")
             f.write(f"-------------------------------------\n")
             f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
@@ -686,7 +698,7 @@ def main(startIdx, endIdx, batchImages:bool=False):
             f.write(f"Mean number of epochs trained for: {testDict['epochsSum']/testDict['numImages']}\n")
     
     if saveVal and valDict['numImages'] > 0:
-        with open("valINRmetrics.txt", "a") as f:
+        with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for VAL Dataset\n")
             f.write(f"-------------------------------------\n")
             f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
@@ -699,19 +711,21 @@ def main(startIdx, endIdx, batchImages:bool=False):
             f.write(f"Mean number of epochs trained for: {valDict['epochsSum']/valDict['numImages']}\n")
 
     # After all training is done, re-save the database to a new pickle object
-    INRDBObject.to_pkl(visualizer) 
+    # INRDBObject.to_pkl(visualizer) 
+    # TODO: This has been removed for multinode training to prevent race conditions. Write an auxiliary script or view the metrics to see which INRs need to be refitted.
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------      
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run INR Training on a specific chunk of data.")
     parser.add_argument("--start_idx", type=int, default=0, help="Starting index")
-    parser.add_argument("--end_idx", type=int, default=None, help="Ending index")
+    parser.add_argument("--end_idx", type=int, default=None, help="Ending index (inclusive)")
+    parser.add_argument("--node_number", type=int, default=0, help="Node number to store logs for distributed training.")
     args = parser.parse_args()
     start = datetime.now()
     # print(f"\n\n-----------------------------------------------------------\nFILE: {sys.argv[0]} \nExperiment/Trial Name: {sys.argv[1]}")
     # print(f"Short description of purpose: {sys.argv[2]}")
     # print(f"START DATE AND TIME: {start}")
-    main(startIdx=args.start_idx, endIdx=args.end_idx, batchImages=False)  # Start and end index have been passed in for distributed INR fitting
+    main(startIdx=args.start_idx, endIdx=args.end_idx, nodeNumber=args.node_number, batchImages=False)  # Start and end index have been passed in for distributed INR fitting
     # OUTPUT LOGGING
     end = datetime.now()
     print(f"END DATE AND TIME: {end}")

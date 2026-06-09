@@ -182,7 +182,7 @@ class DatasetDB:
 
     # Softmax to binary database converter
     @classmethod
-    def softmaxToBinary(cls, softmaxDB:DatasetDB, positiveClassName:str):
+    def softmaxToBinary(cls, softmaxDB, positiveClassName:str):
         """
         Converts a softmaxDB into a new DatasetDB containing the images of a positive class and the normal images.
         REQUIRES: softmaxDB is an alias for a healthy DatasetDB object. Normal and stated disease class must be present in softmaxDB.
