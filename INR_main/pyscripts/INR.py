@@ -257,7 +257,8 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth"
+                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
+                omega0_trainable=False
             )
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
@@ -574,10 +575,47 @@ def main(startIdx, endIdx, batchImages:bool=False):
         allModes.extend(valModes)
 
     # TODO: Refine this so you can train on any custom image.
-    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png']
-    allIndices = [1773]
+    # allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39391_left.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39457_right.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38882_right.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38375_right.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4185_left.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39370_left.png',
+    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40049_left.png']
+    # allIndices = [1773, 1337, 923, 357, 795, 1963, 404, 1128]
+    # allModes = ['test'] * 8
+
+    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png"]
+    allIndices = [1478]
     allModes = ['test']
-    print(allImagePaths, allModes, allIndices)
+
+    # # Image paths of all images
+    # allImagePaths = [
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39457_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38408_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39145_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39577_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39033_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41311_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41845_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/37947_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/IDRiD_060.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41845_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41076_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38714_left.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39033_right.png",
+    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39051_right.png"
+    # ]
+    #
+    # allIndices = [
+    #     1033, 923, 1769, 666, 1478, 343, 202, 1744, 2141, 456, 125, 1951,
+    #     1132, 1351, 610, 189, 1269
+    # ]
+    # allModes = ['test'] * 17
 
     # Sharding logic for distributed training between 5090 and 6000
     if endIdx is None:

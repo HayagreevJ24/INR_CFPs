@@ -25,15 +25,22 @@ class SineLayer(nn.Module):
     '''
     
     def __init__(self, in_features, out_features, bias=True,
-                 is_first=False, omega_0=30, scale=10.0, init_weights=True):
+                 is_first=False, omega_0=30, scale=10.0, init_weights=True, omega0_trainable=False):
         super().__init__()
-        self.omega_0 = omega_0
+        # Make omega_0 a trainable parameter, it's value will be adjusted during gradient descent.
+        if omega0_trainable:
+            self.omega_0 = nn.Parameter(torch.tensor(float(omega_0), dtype=torch.float32))
+        else:
+            self.omega_0 = torch.tensor(float(omega_0), dtype=torch.float32)
+
+
         self.is_first = is_first
         
         self.in_features = in_features
         self.linear = nn.Linear(in_features, out_features, bias=bias)
         
         if init_weights:
+            # Weights initialized with the initial value of omega_0
             self.init_weights()
     
     def init_weights(self):
@@ -60,7 +67,7 @@ class INR(nn.Module):
                  out_features, outermost_linear=True,
                  first_omega_0=30, hidden_omega_0=30., scale=10.0,
                  pos_encode=False, sidelength=512, fn_samples=None,
-                 use_nyquist=True, prior_path=None):
+                 use_nyquist=True, prior_path=None, omega0_trainable=False):
         super().__init__()
         self.pos_encode = pos_encode
         self.nonlin = SineLayer
@@ -68,12 +75,12 @@ class INR(nn.Module):
         self.net = []
         self.net.append(self.nonlin(in_features, hidden_features, 
                                   is_first=True, omega_0=first_omega_0,
-                                  scale=scale))
+                                  scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
 
         for i in range(hidden_layers):
             self.net.append(self.nonlin(hidden_features, hidden_features, 
                                       is_first=False, omega_0=hidden_omega_0,
-                                      scale=scale))
+                                      scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
 
         if outermost_linear:
             dtype = torch.float
@@ -92,7 +99,7 @@ class INR(nn.Module):
         else:
             self.net.append(self.nonlin(hidden_features, out_features, 
                                       is_first=False, omega_0=hidden_omega_0,
-                                      scale=scale))
+                                      scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
         
         self.net = nn.Sequential(*self.net)
 

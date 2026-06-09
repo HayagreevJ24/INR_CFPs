@@ -2,12 +2,14 @@
 import numpy as np
 import torch
 from numpy.linalg import matrix_rank
-
-INRWeights = torch.load('1773_model.pth', map_location="cpu")
-
-print(INRWeights.keys())
+import os
 
 
+os.chdir(os.path.dirname(__file__))
+
+INRWeights = torch.load("1773_model.pth", map_location="cpu")
+
+print(INRWeights)
 
 W_1 = INRWeights["net.1.linear.weight"].numpy().astype(np.float32)
 b_1 = INRWeights["net.1.linear.bias"].numpy().astype(np.float32)
@@ -25,9 +27,15 @@ print(matrix_rank(W_3))
 W_4 = INRWeights["net.4.linear.weight"].numpy().astype(np.float32)
 print(matrix_rank(W_4))
 
-U, sigma, V = np.linalg.svd(W_1)
-
+sigma = np.linalg.svd(W_1, compute_uv=False)
+print(np.sum(sigma ** 2)/(np.max(sigma) ** 2))
+sigma = np.linalg.svd(W_2, compute_uv=False)
+print(np.sum(sigma ** 2)/(np.max(sigma) ** 2))
+sigma = np.linalg.svd(W_3, compute_uv=False)
+print(np.sum(sigma ** 2)/(np.max(sigma) ** 2))
+sigma = np.linalg.svd(W_4, compute_uv=False)
+print(np.sum(sigma ** 2)/(np.max(sigma) ** 2))
 # Compute the stable rank
-print(np.sum(sigma ** 2)/(sigma[np.argmax(sigma)] ** 2))
+
 
 print(sigma)

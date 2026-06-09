@@ -62,7 +62,7 @@ torch.device(device)
 DATASETTYPE = "low"
 # Dataset configurations
 baselines = True
-baselineOption = "recTensors" # One from images, reconstructions, inference, recTensors, infrTensors
+baselineOption = "reconstructions" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
