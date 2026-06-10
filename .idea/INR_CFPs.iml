@@ -5,7 +5,7 @@
       <sourceFolder url="file://$MODULE_DIR$/INR_main/venv/lib/python3.13/site-packages" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/INR_main/venv" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.13 (INR_CFPs)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.14 (INR_CFPs)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
   <component name="PyDocumentationSettings">

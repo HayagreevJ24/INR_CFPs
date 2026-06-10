@@ -44,10 +44,10 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Device being trained on for directory specifications: "gl" (greatlakes) or "local"
-nodeType = "gl"
+nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = False
+visualizer = True
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
@@ -79,11 +79,12 @@ epsilon = 0               # Tolerance for early stopping
 epsilonESWindow = 15           # Epoch window for determining relative change in epsilon
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
-omega0 = 40  # Frequency of sinusoid (if using non linearity = 'siren')
+firstOmega0 = 40 # Frequency of sinusoid (if using non linearity = 'siren')
+lastOmega0 = 40
 sigma0 = 30  # Sigma of Gaussian (if using non linearity = 'gaussian')
 parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
 # Network parameters
-hiddenLayers = 4   # Number of Hidden Layers in the MLP
+hiddenLayers = 15   # Number of Hidden Layers in the MLP
 hiddenFeatures = 128   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
@@ -255,12 +256,12 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 out_features=3,
                 hidden_features=hiddenFeatures,
                 hidden_layers=hiddenLayers,
-                first_omega_0=omega0,
-                hidden_omega_0=omega0,
+                first_omega_0=firstOmega0,
+                last_omega_0=lastOmega0,
                 scale=sigma0,
                 pos_encode=False,
                 sidelength=H,
-                prior_path= "/home/hayagjey/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
+                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
                 omega0_trainable=False
             )
         model.to(device)
@@ -270,12 +271,12 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = 1e-3
+        learningRate = 1e-8
         # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
         # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
         maxPoints = utils_local.getBatchSize(H, W)
         optim = torch.optim.Adam(lr=learningRate * min(1, maxPoints / (H * W)), params=model.parameters())
-        scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
+        # scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
 
         # Step 5: Generate INR targets and coordinates
         # CONTINUE FROM HERE - add on batch dimension
@@ -335,7 +336,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             # Arrays have been preserved because we may want to plot loss curves for INR fitting later
             
             # Step 7d: LR Scheduler
-            scheduler.step()
+            # scheduler.step()
 
             # Step 7e: Update high score (best) records
             if MSEHistory[epoch] < bestMSE:
@@ -594,9 +595,9 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # allIndices = [1773, 1337, 923, 357, 795, 1963, 404, 1128]
     # allModes = ['test'] * 8
 
-    # allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png"]
-    # allIndices = [1478]
-    # allModes = ['test']
+    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png']
+    allIndices = [1773]
+    allModes = ['test']
 
     # # Image paths of all images
     # allImagePaths = [

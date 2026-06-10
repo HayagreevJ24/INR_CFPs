@@ -1,0 +1,60 @@
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 5.335449714038987e-06
+Mean Best Reconstruction PSNR: 52.72829055786133
+Mean Final Reconstruction MSE: 5.31579371454427e-06
+Mean Final Reconstruction PSNR: 52.74431610107422
+Mean INR fitting time: 17.53699564933777
+Mean number of epochs trained for: 4000.0
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 5.335449714038987e-06
+Mean Best Reconstruction PSNR: 52.72829055786133
+Mean Final Reconstruction MSE: 5.31579371454427e-06
+Mean Final Reconstruction PSNR: 52.74431610107422
+Mean INR fitting time: 16.713530778884888
+Mean number of epochs trained for: 4000.0
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.05813257396221161
+Mean Best Reconstruction PSNR: 12.355804443359375
+Mean Final Reconstruction MSE: 0.05814526975154877
+Mean Final Reconstruction PSNR: 12.354856491088867
+Mean INR fitting time: 17.073330402374268
+Mean number of epochs trained for: 4000.0
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.1514570116996765
+Mean Best Reconstruction PSNR: 8.19710636138916
+Mean Final Reconstruction MSE: 0.1506945788860321
+Mean Final Reconstruction PSNR: 8.219023704528809
+Mean INR fitting time: 18.26134157180786
+Mean number of epochs trained for: 4000.0
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.14936880767345428
+Mean Best Reconstruction PSNR: 8.257400512695312
+Mean Final Reconstruction MSE: 0.1493658721446991
+Mean Final Reconstruction PSNR: 8.257486343383789
+Mean INR fitting time: 17.419119834899902
+Mean number of epochs trained for: 4000.0
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.05346750468015671
+Mean Best Reconstruction PSNR: 12.719101905822754
+Mean Final Reconstruction MSE: 0.05346608906984329
+Mean Final Reconstruction PSNR: 12.719216346740723
+Mean INR fitting time: 18.410593032836914
+Mean number of epochs trained for: 4000.0

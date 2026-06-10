@@ -1,8 +1,0 @@
-
-
-------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
-Node Type: gl
-Node Number: 7
-Pooled Start Index: 17081
-Pooled End Index: 19564
------------------------------------------------------------------

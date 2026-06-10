@@ -1,0 +1,83 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 5.335449714038987e-06 | MSE: final: 5.31579371454427e-06 | PSNR: best: 52.72829055786133 | PSNR: final: 52.74431610107422 | Time: 17.53699564933777 | Epochs: 4000 | Learning Rate: 0.001 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 5.335449714038987e-06 | MSE: final: 5.31579371454427e-06 | PSNR: best: 52.72829055786133 | PSNR: final: 52.74431610107422 | Time: 16.713530778884888 | Epochs: 4000 | Learning Rate: 0.001 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 0.05813257396221161 | MSE: final: 0.05814526975154877 | PSNR: best: 12.355804443359375 | PSNR: final: 12.354856491088867 | Time: 17.073330402374268 | Epochs: 4000 | Learning Rate: 0.001 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 0.1514570116996765 | MSE: final: 0.1506945788860321 | PSNR: best: 8.19710636138916 | PSNR: final: 8.219023704528809 | Time: 18.26134157180786 | Epochs: 4000 | Learning Rate: 1e-05 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 0.14936880767345428 | MSE: final: 0.1493658721446991 | PSNR: best: 8.257400512695312 | PSNR: final: 8.257486343383789 | Time: 17.419119834899902 | Epochs: 4000 | Learning Rate: 1e-08 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TEST IMAGE 1773: /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png | MSE: best: 0.05346750468015671 | MSE: final: 0.05346608906984329 | PSNR: best: 12.719101905822754 | PSNR: final: 12.719216346740723 | Time: 18.410593032836914 | Epochs: 4000 | Learning Rate: 1e-08 | Batch Size: 16384 | Resolution: (224, 224) -> (224, 224).

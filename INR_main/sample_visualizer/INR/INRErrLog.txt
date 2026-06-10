@@ -7,3 +7,124 @@ FATAL! Error occurred while attempting to process INRs for test image 1478, /hom
     fp = builtins.open(filename, "rb")
 FileNotFoundError: [Errno 2] No such file or directory: '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39384_left.png'
 . Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 252, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<10 lines>...
+            omega0_trainable=False
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<10 lines>...
+                        prior_path=prior_path,
+                        omega0_trainable=omega0_trainable)
+TypeError: INR.__init__() got an unexpected keyword argument 'omega0_trainable'. Did you mean 'omega_trainable'?
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 252, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<10 lines>...
+            omega0_trainable=False
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<10 lines>...
+                        prior_path=prior_path,
+                        omega_trainable=omega0_trainable)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 76, in __init__
+    self.net.append(self.nonlin(in_features, out_features, omega=self.inputAndHiddenOmegas[0], omega_trainable=omega_trainable))
+                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 43, in __init__
+    self.init_weights()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 53, in init_weights
+    if self.is_first:
+       ^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1965, in __getattr__
+    raise AttributeError(
+        f"'{type(self).__name__}' object has no attribute '{name}'"
+    )
+AttributeError: 'SineLayer' object has no attribute 'is_first'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 252, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<10 lines>...
+            omega0_trainable=False
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<10 lines>...
+                        prior_path=prior_path,
+                        omega_trainable=omega0_trainable)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 105, in __init__
+    prior = torch.load(prior_path)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/serialization.py", line 1500, in load
+    with _open_file_like(f, "rb") as opened_file:
+         ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/serialization.py", line 768, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/serialization.py", line 749, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+                     ~~~~^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/hayagjey/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 252, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<10 lines>...
+            omega0_trainable=False
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<10 lines>...
+                        prior_path=prior_path,
+                        omega_trainable=omega0_trainable)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 106, in __init__
+    self.load_state_dict(prior)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 2635, in load_state_dict
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Error(s) in loading state_dict for INR:
+	Missing key(s) in state_dict: "net.0.linearLayer.weight", "net.0.linearLayer.bias", "net.1.linearLayer.weight", "net.1.linearLayer.bias", "net.2.linearLayer.weight", "net.2.linearLayer.bias", "net.3.linearLayer.weight", "net.3.linearLayer.bias", "net.4.linearLayer.weight", "net.4.linearLayer.bias". 
+	Unexpected key(s) in state_dict: "net.0.linear.weight", "net.0.linear.bias", "net.1.linear.weight", "net.1.linear.bias", "net.2.linear.weight", "net.2.linear.bias", "net.3.linear.weight", "net.3.linear.bias", "net.4.linear.weight", "net.4.linear.bias". 
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1773, /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 252, in processImageINR
+    model = models.get_INR(
+            nonlin=nonLinearity,
+    ...<10 lines>...
+            omega0_trainable=False
+        )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/models.py", line 53, in get_INR
+    model = inr_mod.INR(in_features,
+                        hidden_features,
+    ...<10 lines>...
+                        prior_path=prior_path,
+                        omega_trainable=omega0_trainable)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/siren.py", line 106, in __init__
+    self.load_state_dict(prior)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 2635, in load_state_dict
+    raise RuntimeError(
+    ...<3 lines>...
+    )
+RuntimeError: Error(s) in loading state_dict for INR:
+	size mismatch for net.0.linear.weight: copying a param with shape torch.Size([128, 2]) from checkpoint, the shape in current model is torch.Size([3, 2]).
+	size mismatch for net.0.linear.bias: copying a param with shape torch.Size([128]) from checkpoint, the shape in current model is torch.Size([3]).
+. Please re-run the script after fixing the error.

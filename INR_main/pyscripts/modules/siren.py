@@ -22,23 +22,23 @@ class SineLayer(nn.Module):
         If is_first=False, then the weights will be divided by omega_0 so as to
         keep the magnitude of activations constant, but boost gradients to the
         weight matrix (see supplement Sec. 1.5)
+
+        Update: Using MedFuncta omega scheduling scheme.
     '''
-    
-    def __init__(self, in_features, out_features, bias=True,
-                 is_first=False, omega_0=30, scale=10.0, init_weights=True, omega0_trainable=False):
+
+    def __init__(self, in_features, out_features, bias=True, is_first=False, omega:torch.Tensor=torch.tensor(30.0), init_weights=True, omega_trainable=False):
         super().__init__()
         # Make omega_0 a trainable parameter, it's value will be adjusted during gradient descent.
-        if omega0_trainable:
-            self.omega_0 = nn.Parameter(torch.tensor(float(omega_0), dtype=torch.float32))
+        if omega_trainable:
+            self.omega = nn.Parameter(omega)
         else:
-            self.omega_0 = torch.tensor(float(omega_0), dtype=torch.float32)
-
+            self.omega = omega
 
         self.is_first = is_first
-        
-        self.in_features = in_features
         self.linear = nn.Linear(in_features, out_features, bias=bias)
-        
+        self.inFeatures = in_features
+        self.outFeatures = out_features
+
         if init_weights:
             # Weights initialized with the initial value of omega_0
             self.init_weights()
@@ -52,54 +52,51 @@ class SineLayer(nn.Module):
         np.random.seed(42)
         with torch.no_grad():
             if self.is_first:
-                self.linear.weight.uniform_(-1 / self.in_features, 
-                                             1 / self.in_features)      
+                self.linear.weight.uniform_(-1 / self.inFeatures,
+                                             1 / self.inFeatures)
             else:
-                self.linear.weight.uniform_(-np.sqrt(6 / self.in_features) / self.omega_0, 
-                                             np.sqrt(6 / self.in_features) / self.omega_0)
+                self.linear.weight.uniform_(-np.sqrt(6 / self.inFeatures) / self.omega,
+                                             np.sqrt(6 / self.inFeatures) / self.omega)
         
-    def forward(self, input):
-        return torch.sin(self.omega_0 * self.linear(input))
-    
+    def forward(self, inTensor):
+        return torch.sin(self.omega * self.linear(inTensor))
+
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 class INR(nn.Module):
     def __init__(self, in_features, hidden_features, 
                  hidden_layers, 
                  out_features, outermost_linear=True,
-                 first_omega_0=30, hidden_omega_0=30., scale=10.0,
+                 first_omega_0=30.0, last_omega_0=30.0, scale=10.0,
                  pos_encode=False, sidelength=512, fn_samples=None,
-                 use_nyquist=True, prior_path=None, omega0_trainable=False):
+                 use_nyquist=True, prior_path=None, omega_trainable=False):
         super().__init__()
-        self.pos_encode = pos_encode
         self.nonlin = SineLayer
-            
+        self.inputAndHiddenOmegas= torch.linspace(first_omega_0, last_omega_0, hidden_layers + 1) # +1 because L hidden_layers and one more input layer from (x, y) --> sinusoid output.
         self.net = []
-        self.net.append(self.nonlin(in_features, hidden_features, 
-                                  is_first=True, omega_0=first_omega_0,
-                                  scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
-
+        # Append First layer: coordinate to multidimensional sinusoidal wave in latent space
+        self.net.append(self.nonlin(in_features, hidden_features, is_first=True, omega=self.inputAndHiddenOmegas[0], omega_trainable=omega_trainable))
+        # Append the hidden layers
         for i in range(hidden_layers):
-            self.net.append(self.nonlin(hidden_features, hidden_features, 
-                                      is_first=False, omega_0=hidden_omega_0,
-                                      scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
-
+            self.net.append(self.nonlin(hidden_features, hidden_features, omega=self.inputAndHiddenOmegas[i + 1], omega_trainable=omega_trainable))
+        # Add the outermost later
         if outermost_linear:
             dtype = torch.float
             final_linear = nn.Linear(hidden_features,
                                      out_features,
                                      dtype=dtype)
-            
+            # Initialize weights for the output layer
             with torch.no_grad():
                 torch.manual_seed(42)
                 torch.cuda.manual_seed_all(42)
                 np.random.seed(42)
-                const = np.sqrt(6/hidden_features)/max(hidden_omega_0, 1e-12)
+                const = np.sqrt(6/hidden_features)/self.inputAndHiddenOmegas[-1].item()
                 final_linear.weight.uniform_(-const, const)
                     
             self.net.append(final_linear)
         else:
-            self.net.append(self.nonlin(hidden_features, out_features, 
-                                      is_first=False, omega_0=hidden_omega_0,
-                                      scale=scale, init_weights=True, omega0_trainable=omega0_trainable))
+            # If we're designating the last layer as a SIREN layer, we need to extrapolate and decide what the omega will be for that layer.
+            outputSIRENOmega = 2 * self.inputAndHiddenOmegas[-1] - self.inputAndHiddenOmegas[-2] # (diff + last omega = last omega - last_but_one omega + last_omega = 2 * last omega - last_but_one omega)
+            self.net.append(self.nonlin(hidden_features, out_features, omega=outputSIRENOmega, omega_trainable=omega_trainable))
         
         self.net = nn.Sequential(*self.net)
 
@@ -109,10 +106,6 @@ class INR(nn.Module):
             self.load_state_dict(prior)
     
     def forward(self, coords):
-        if self.pos_encode:
-            coords = self.positional_encoding(coords)
-            
         output = self.net(coords)
-                    
         return output
   
