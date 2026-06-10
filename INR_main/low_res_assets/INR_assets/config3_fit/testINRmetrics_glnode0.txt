@@ -1,0 +1,15 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: gl
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: 2440
+-----------------------------------------------------------------
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: gl
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: 2440
+-----------------------------------------------------------------

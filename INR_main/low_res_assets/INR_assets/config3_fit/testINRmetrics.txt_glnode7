@@ -1,0 +1,10 @@
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1079
+Mean Best Reconstruction MSE: 6.525378921651281e-06
+Mean Best Reconstruction PSNR: 52.10666275024414
+Mean Final Reconstruction MSE: 6.929992196091916e-06
+Mean Final Reconstruction PSNR: 51.91401672363281
+Mean INR fitting time: 32.56200928838304
+Mean number of epochs trained for: 4000.0

@@ -1,15 +1,16 @@
 What is this experiment for?
-- The baselines were originally trained on 2,430 low_res images that corresponded to the high_res images.
+- The baselines were originally trained on the entire low_res dataset.
 - The low_res INRs were then refitted with permutation invariance resolved, and the reconstructions were produced.
 - The reconstructions were run through the earlier baselines to determine if the quality of the INRs is good enough for the reconstructions to be classified well
 
 Results:
-INR architecture: L = 2, 256 neurons per layer.
+INR architecture: L = 2, 256 neurons per layer, fit for 100 epochs, and trained with a prior.
+
 
   Dataset          | On original images | On reconstructions | Difference
-Training Dataset       99.67                86.21              13.46
-Test set               90.64                85.93              4.71
-Val set                91.17                87.66              3.51
+Training Dataset       99.84                92.47             7.37
+Test set               95.19                90.21              4.98
+Val set                95.09                91.15              3.94
 
 Interpretation:
 - Lower accuracy on reconstructions is expected because they technically count as OOD.

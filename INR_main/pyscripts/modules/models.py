@@ -16,7 +16,7 @@ model_dict = {'gauss': gauss,
               'wire2d': wire2d}
 
 def get_INR(nonlin, in_features, hidden_features, hidden_layers,
-            out_features, outermost_linear=True, first_omega_0=30,
+            out_features, outermost_linear=True, first_omega_0=30, hidden_omega_0=30,
             last_omega_0=30, scale=10, pos_encode=False,
             sidelength=512, fn_samples=None, use_nyquist=True, prior_path=None, omega0_trainable=False):
     '''
@@ -38,6 +38,7 @@ def get_INR(nonlin, in_features, hidden_features, hidden_layers,
                 for first layer
             hidden_omega0 (30): For siren and wire only: Omega
                 for hidden layers
+            last_omega0 (30): For siren only: dynamic omega scheduling from medFuncta paper.
             scale (10): For wire and gauss only: Scale for
                 Gaussian window
             pos_encode (False): If True apply positional encoding
@@ -56,6 +57,7 @@ def get_INR(nonlin, in_features, hidden_features, hidden_layers,
                         out_features,
                         outermost_linear,
                         first_omega_0,
+                        hidden_omega_0,
                         last_omega_0,
                         scale,
                         pos_encode,
@@ -63,6 +65,6 @@ def get_INR(nonlin, in_features, hidden_features, hidden_layers,
                         fn_samples,
                         use_nyquist, 
                         prior_path=prior_path,
-                        omega_trainable=omega0_trainable)
+                        omega0_trainable=omega0_trainable)
     
     return model

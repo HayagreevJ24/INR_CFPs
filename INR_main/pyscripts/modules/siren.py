@@ -26,10 +26,10 @@ class SineLayer(nn.Module):
         Update: Using MedFuncta omega scheduling scheme.
     '''
 
-    def __init__(self, in_features, out_features, bias=True, is_first=False, omega:torch.Tensor=torch.tensor(30.0), init_weights=True, omega_trainable=False):
+    def __init__(self, in_features, out_features, bias=True, is_first=False, omega:torch.Tensor=torch.tensor(30.0), init_weights=True, omega0_trainable=False):
         super().__init__()
         # Make omega_0 a trainable parameter, it's value will be adjusted during gradient descent.
-        if omega_trainable:
+        if omega0_trainable:
             self.omega = nn.Parameter(omega)
         else:
             self.omega = omega
@@ -66,18 +66,18 @@ class INR(nn.Module):
     def __init__(self, in_features, hidden_features, 
                  hidden_layers, 
                  out_features, outermost_linear=True,
-                 first_omega_0=30.0, last_omega_0=30.0, scale=10.0,
+                 first_omega_0=30.0, hidden_omega0=30.0, last_omega_0=30.0, scale=10.0,
                  pos_encode=False, sidelength=512, fn_samples=None,
-                 use_nyquist=True, prior_path=None, omega_trainable=False):
+                 use_nyquist=True, prior_path=None, omega0_trainable=False):
         super().__init__()
         self.nonlin = SineLayer
         self.inputAndHiddenOmegas= torch.linspace(first_omega_0, last_omega_0, hidden_layers + 1) # +1 because L hidden_layers and one more input layer from (x, y) --> sinusoid output.
         self.net = []
         # Append First layer: coordinate to multidimensional sinusoidal wave in latent space
-        self.net.append(self.nonlin(in_features, hidden_features, is_first=True, omega=self.inputAndHiddenOmegas[0], omega_trainable=omega_trainable))
+        self.net.append(self.nonlin(in_features, hidden_features, is_first=True, omega=self.inputAndHiddenOmegas[0], omega0_trainable=omega0_trainable))
         # Append the hidden layers
         for i in range(hidden_layers):
-            self.net.append(self.nonlin(hidden_features, hidden_features, omega=self.inputAndHiddenOmegas[i + 1], omega_trainable=omega_trainable))
+            self.net.append(self.nonlin(hidden_features, hidden_features, omega=self.inputAndHiddenOmegas[i + 1], omega0_trainable=omega0_trainable))
         # Add the outermost later
         if outermost_linear:
             dtype = torch.float
@@ -96,7 +96,7 @@ class INR(nn.Module):
         else:
             # If we're designating the last layer as a SIREN layer, we need to extrapolate and decide what the omega will be for that layer.
             outputSIRENOmega = 2 * self.inputAndHiddenOmegas[-1] - self.inputAndHiddenOmegas[-2] # (diff + last omega = last omega - last_but_one omega + last_omega = 2 * last omega - last_but_one omega)
-            self.net.append(self.nonlin(hidden_features, out_features, omega=outputSIRENOmega, omega_trainable=omega_trainable))
+            self.net.append(self.nonlin(hidden_features, out_features, omega=outputSIRENOmega, omega0_trainable=omega0_trainable))
         
         self.net = nn.Sequential(*self.net)
 

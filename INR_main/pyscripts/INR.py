@@ -80,11 +80,12 @@ epsilonESWindow = 15           # Epoch window for determining relative change in
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
 firstOmega0 = 40 # Frequency of sinusoid (if using non linearity = 'siren')
-lastOmega0 = 40
+hiddenOmega0 = 40
+lastOmega0 = 80
 sigma0 = 30  # Sigma of Gaussian (if using non linearity = 'gaussian')
 parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
 # Network parameters
-hiddenLayers = 15   # Number of Hidden Layers in the MLP
+hiddenLayers = 4   # Number of Hidden Layers in the MLP
 hiddenFeatures = 128   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
@@ -207,7 +208,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 cropped = torch.from_numpy(original).to(device).permute(2, 0, 1)/255.0
                 # Need to convert the array into C, H, W format manually.
                 C, H, W = cropped.shape
-                maxEpochs = 4000
+                maxEpochs = 800
         else:
             # Batch processing
             # Read image paths and determine the lowest resolution
@@ -257,6 +258,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 hidden_features=hiddenFeatures,
                 hidden_layers=hiddenLayers,
                 first_omega_0=firstOmega0,
+                hidden_omega_0=hiddenOmega0,
                 last_omega_0=lastOmega0,
                 scale=sigma0,
                 pos_encode=False,
@@ -264,6 +266,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
                 omega0_trainable=False
             )
+
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
 
@@ -271,12 +274,12 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = 1e-8
+        learningRate = 9.93e-4
         # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
         # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
         maxPoints = utils_local.getBatchSize(H, W)
         optim = torch.optim.Adam(lr=learningRate * min(1, maxPoints / (H * W)), params=model.parameters())
-        # scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
+        scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
 
         # Step 5: Generate INR targets and coordinates
         # CONTINUE FROM HERE - add on batch dimension
@@ -336,7 +339,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             # Arrays have been preserved because we may want to plot loss curves for INR fitting later
             
             # Step 7d: LR Scheduler
-            # scheduler.step()
+            scheduler.step()
 
             # Step 7e: Update high score (best) records
             if MSEHistory[epoch] < bestMSE:
@@ -584,47 +587,46 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         allModes.extend(valModes)
 
     # TODO: Refine this so you can train on any custom image.
-    # allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39391_left.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39457_right.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38882_right.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38375_right.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4185_left.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39370_left.png',
-    #                  '/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40049_left.png']
-    # allIndices = [1773, 1337, 923, 357, 795, 1963, 404, 1128]
-    # allModes = ['test'] * 8
 
-    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39687_right.png']
-    allIndices = [1773]
-    allModes = ['test']
-
-    # # Image paths of all images
     # allImagePaths = [
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39457_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38408_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39145_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39834_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39577_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39033_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41311_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41845_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/37947_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/IDRiD_060.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41845_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41076_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38714_left.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39033_right.png",
-    #     "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39051_right.png"
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40752_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38256_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38016_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41079_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41733_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39224_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40972_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4138_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41621_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39409_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4139_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41717_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39826_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41591_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39429_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38215_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40354_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4202_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39402_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/37612_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40684_right.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41538_left.png",
+    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41379_right.png"
     # ]
     #
     # allIndices = [
-    #     1033, 923, 1769, 666, 1478, 343, 202, 1744, 2141, 456, 125, 1951,
-    #     1132, 1351, 610, 189, 1269
+    # 183, 393, 1096, 332, 688, 10, 435, 1646, 2260, 751, 1824, 1309, 1929, 677, 491,
+    # 842, 1196, 125, 550, 1756, 1033, 1748, 1559, 663, 1940
     # ]
-    # allModes = ['test'] * 17
+
+    # allModes = ['test'] * 25
+
+    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41079_right.png']
+    allIndices = [332]
+    allModes = ['test']
+
 
     # Sharding logic for distributed training between 5090 and 6000 and on greatlakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
