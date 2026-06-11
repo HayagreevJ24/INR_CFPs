@@ -4,13 +4,19 @@ What is this experiment for?
 - The reconstructions were run through the earlier baselines to determine if the quality of the INRs is good enough for the reconstructions to be classified well
 
 Results:
-INR architecture: L = 2, 256 neurons per layer, fit for 100 epochs, and trained with a prior.
+config1 INR architecture: L = 2, 256 neurons per layer, fit for 100 epochs, and trained with a prior. omega_0 = 20 for this run.
+config3 INR architecture: L = 4, 128 neurons per layer, fit for 4000 epochs, and trained with a prior. omega_0 = 40 for this run.
+
+  Dataset          | On original images | On reconstructions config 2| Difference
+Training Dataset       99.84                92.47                        7.37
+Test set               95.19                90.21                         4.98
+Val set                95.09                91.15                         3.94
 
 
-  Dataset          | On original images | On reconstructions | Difference
-Training Dataset       99.84                92.47             7.37
-Test set               95.19                90.21              4.98
-Val set                95.09                91.15              3.94
+  Dataset          | On original images | On reconstructions config 3| Difference
+Training Dataset       99.84                99.38                         0.46
+Test set               95.19                94.89                         0.30
+Val set                95.09                94.99                         0.10
 
 Interpretation:
 - Lower accuracy on reconstructions is expected because they technically count as OOD.

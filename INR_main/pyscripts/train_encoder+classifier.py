@@ -61,7 +61,7 @@ torch.device(device)
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "low"
 # Dataset configurations
-baselines = True
+baselines = False
 baselineOption = "reconstructions" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
@@ -79,8 +79,8 @@ if not baselines:
     epochs = 500
     # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
-    lr = 1e-5
-    weightDecay = 0
+    lr = 1e-4
+    weightDecay = 1e-4
 else:
     match baselineType:
             case "efficientNet_b0":
@@ -98,13 +98,13 @@ else:
 
 # Hyperparameters for encoder + classifier suite alone
 type = "SIREN_weighted"
-INRnumberOfNeurons = 256
-INRnumHidden = 2
-branchedPath = [512]
+INRnumberOfNeurons = 128
+INRnumHidden = 4
+branchedPath = [128, 256]
 intermEmbedDim = 512
-fusedPath = []
+fusedPath = [512, 512]
 embedDims = 512
-ClassifierHiddenDims = [embedDims]
+ClassifierHiddenDims = [256, 128, 64]
 
 numpy.random.seed(42)
 torch.manual_seed(42)
@@ -636,30 +636,30 @@ def main():
     # Set up the model
     trainModel, optimizer, LRScheduler, criterion = setupModel()
 
-    # # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    # if baselines:
-    #     baselineModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    #     trainModel = [baselineModel]
-    # else:
-    #     classifier, encoder = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-    #     trainModel = [encoder, classifier]
-    # # TODO: Stop uncommenting here
-    
-    # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
     if baselines:
-        if baselineType == "efficientNet_b0":
-            os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
-        elif baselineType == "retFound":
-            os.chdir(os.path.join(assetsDir, "retFound"))
-        baselineDict = torch.load("baseline.pth", map_location=device)
-        trainModel[0].load_state_dict(baselineDict) # Just one model in the model suite
+        baselineModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+        trainModel = [baselineModel]
     else:
-        os.chdir(assetsDir)
-        encoderDict = torch.load("encoder_499.pth", map_location=device)
-        trainModel[0].load_state_dict(encoderDict)
-        classifierDict = torch.load("classifier_499.pth", map_location=device)
-        trainModel[1].load_state_dict(classifierDict)
-    # # # TODO: stop commenting here
+        classifier, encoder = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+        trainModel = [encoder, classifier]
+    # TODO: Stop uncommenting here
+
+    # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # if baselines:
+    #     if baselineType == "efficientNet_b0":
+    #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
+    #     elif baselineType == "retFound":
+    #         os.chdir(os.path.join(assetsDir, "retFound"))
+    #     baselineDict = torch.load("baseline.pth", map_location=device)
+    #     trainModel[0].load_state_dict(baselineDict) # Just one model in the model suite
+    # else:
+    #     os.chdir(assetsDir)
+    #     encoderDict = torch.load("encoder_499.pth", map_location=device)
+    #     trainModel[0].load_state_dict(encoderDict)
+    #     classifierDict = torch.load("classifier_499.pth", map_location=device)
+    #     trainModel[1].load_state_dict(classifierDict)
+    # # # # TODO: stop commenting here
 
     trainMetrics = eval(trainModel, trainDataloader, device)
     testMetrics = eval(trainModel, testDataLoader, device)
