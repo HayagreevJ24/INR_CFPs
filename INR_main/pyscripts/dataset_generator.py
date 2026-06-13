@@ -14,6 +14,7 @@ The following dataloader generation capabilities are provided for the class:
 3) Baseline classifier
 
 """
+import os
 # Important Imports
 import warnings
 from pathlib import Path
@@ -754,3 +755,14 @@ class BaselineDataset(Dataset):
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # ____________________________________________________________________________________________________________________________________________________________________________________
+
+# config 3 INR db binary database generation
+
+softmaxDBObject = DatasetDB.from_pkl("dbConfig.pkl")
+
+binaryPositiveAMDDB = DatasetDB.softmaxToBinary(softmaxDBObject, "myopia")
+
+print(binaryPositiveAMDDB)
+
+binaryPositiveAMDDB.to_pkl(visualizer=False)
+

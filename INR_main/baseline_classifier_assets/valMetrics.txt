@@ -1,0 +1,787 @@
+---val--- INR Classification Metrics:
+
+    Model: baselines
+    Data Modality for Evaluation: images
+    Average Loss: 0.3023
+    Total Samples: 752
+    ----------------------------------------------------
+    Classes: ['Diabetic Retinopathy', 'Normal']
+    Class accuracies: tensor([0.9362, 0.9362])
+    Class sensitivities (TPR): tensor([0.9509, 0.8960])
+    Class precisions (PPV): tensor([0.9614, 0.8702])
+    Class specificities: tensor([0.8960, 0.9509])
+    Class F1 scores: tensor([0.9561, 0.8829])
+    Class AUC-ROC: tensor([0.9704, 0.9704], device='cuda:0')
+    ----------------------------------------------------
+    Micro-weighted metrics:
+
+    Accuracy: 0.9362
+    Sensitivity: 0.9362
+    Precision: 0.9362
+    Specificity: 0.9362
+    F1 score: 0.9362
+    ----------------------------------------------------
+    Macro-weighted metrics:
+
+    Accuracy: 0.9362
+    Sensitivity: 0.9235
+    Precision: 0.9158
+    Specificity: 0.9235
+    F1 score: 0.9195
+    AUC: 0.9704
+----------------------------------------------------
+Individual Prediction Data:
+INR Dataset Key | File Path                                                                                                 | Prediction                | Ground Truth             
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+996             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/321.png                               | Normal                    | Normal                   
+177             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/516.png                               | Normal                    | Normal                   
+1268            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9649-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+924             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d66b6f333dc7.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+381             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/620.png                               | Normal                    | Normal                   
+1039            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43894_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1252            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_407.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1309            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43047_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+138             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dbd062558b81.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+611             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/594.png                               | Normal                    | Normal                   
+1361            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/574.png                               | Normal                    | Normal                   
+918             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/576.png                               | Normal                    | Normal                   
+47              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0076.png                            | Diabetic Retinopathy      | Normal                   
+634             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42690_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+967             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42265_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+166             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44309_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+450             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9636-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+225             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_397.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+761             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42503_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+718             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43688_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1196            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/585.png                               | Normal                    | Normal                   
+603             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e06d3d4733f0.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+746             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43890_right.png                           | Normal                    | Diabetic Retinopathy     
+935             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dd19428c3d29.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1001            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/272.png                               | Normal                    | Normal                   
+69              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44214_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+560             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4130_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+160             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/db49cdf1ea64.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+304             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/380.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+738             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/398.png                                   | Normal                    | Diabetic Retinopathy     
+600             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/520.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+792             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/446.png                               | Normal                    | Normal                   
+496             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42392_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+536             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4119_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+265             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43902_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+723             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/276.png                               | Normal                    | Normal                   
+16              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0236.png                            | Normal                    | Normal                   
+492             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43975_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1371            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43158_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+665             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43291_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+841             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42498_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1101            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/575.png                               | Normal                    | Normal                   
+897             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43948_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+328             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/272.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+526             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/da44f80b422b.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1126            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43006_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1071            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/296.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+483             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44199_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1097            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4111_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+302             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42424_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+661             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/571.png                               | Normal                    | Normal                   
+986             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4116_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+252             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/463.png                               | Normal                    | Normal                   
+427             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42705_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+240             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/319.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+836             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/434.png                               | Normal                    | Normal                   
+1396            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43803_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1090            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43641_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1302            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43633_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+498             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/365.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1353            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42760_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+495             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0120.png                            | Normal                    | Normal                   
+497             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4117_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1065            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/572.png                               | Normal                    | Normal                   
+66              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/629.png                               | Normal                    | Normal                   
+648             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/593.png                               | Normal                    | Normal                   
+1219            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/284.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+758             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42199_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+407             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42265_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+947             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43525_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1321            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/563.png                               | Normal                    | Normal                   
+1280            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43732_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+379             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_380.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+903             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42207_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1372            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/476.png                               | Normal                    | Normal                   
+41              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44191_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1160            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42873_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+55              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/592.png                               | Normal                    | Normal                   
+405             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/552.png                               | Normal                    | Normal                   
+612             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9647-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+337             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/577.png                               | Normal                    | Normal                   
+57              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43561_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+416             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44199_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+128             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4116_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+49              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42386_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+321             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43063_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+538             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43539_left.png                            | Normal                    | Diabetic Retinopathy     
+1388            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa965a-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+11              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43539_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+149             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/11_h.png                              | Diabetic Retinopathy      | Normal                   
+218             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d85588ff2ebd.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+768             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43540_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+503             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44213_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+948             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43171_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+950             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/233.png                                   | Normal                    | Diabetic Retinopathy     
+1250            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/364.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+962             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44275_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+338             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43975_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+598             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43583_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+710             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9651-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+1257            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9659-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1149            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9642-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+122             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_379.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+319             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43440_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+818             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43511_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+583             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42452_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+175             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/250.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+391             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43526_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+377             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43921_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1092            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42442_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+323             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43161_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1249            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42168_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+724             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/161.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+531             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44146_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+870             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42333_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+908             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44165_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+708             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42560_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+769             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42621_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1329            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43609_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+459             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/357.png                               | Normal                    | Normal                   
+920             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43008_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+756             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d6228d951958.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1098            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/536.png                               | Normal                    | Normal                   
+1070            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d5a39339ff3d.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+268             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43637_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1142            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/da1fb35f5df9.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+548             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4112_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+899             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/583.png                               | Normal                    | Normal                   
+798             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9643-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+675             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/551.png                               | Normal                    | Normal                   
+904             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43836_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1107            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43753_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+223             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42420_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+790             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43399_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+765             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42753_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+227             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42702_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+374             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4128_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+715             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43552_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+296             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/253.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+417             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/512.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+202             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43552_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1271            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42700_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+711             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/622.png                               | Normal                    | Normal                   
+141             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42919_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+56              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43134_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1247            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42748_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1350            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_388.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+291             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44069_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+195             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/269.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1028            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/429.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1359            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/244.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+446             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/520.png                               | Normal                    | Normal                   
+95              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/519.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1290            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9640-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+1261            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/513.png                               | Normal                    | Normal                   
+193             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_384.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+906             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43836_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+196             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0082.png                            | Normal                    | Normal                   
+1122            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa965b-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+246             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_385.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+551             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43560_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1116            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44323_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+428             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42172_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+965             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4120_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+436             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/503.png                               | Normal                    | Normal                   
+741             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44069_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+76              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/561.png                               | Normal                    | Normal                   
+559             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44196_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+359             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43450_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+717             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_376.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1048            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e19936582c61.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1104            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43563_right.png                           | Normal                    | Diabetic Retinopathy     
+414             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/03_h.png                              | Diabetic Retinopathy      | Normal                   
+410             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/491.png                               | Normal                    | Normal                   
+571             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43668_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+303             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4110_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1279            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4102_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+453             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4121_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1340            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43077_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+744             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_404.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+778             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43024_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+294             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa963f-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+145             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43525_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1330            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/340.png                               | Normal                    | Normal                   
+445             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42194_right.png                           | Normal                    | Diabetic Retinopathy     
+1050            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/559.png                               | Normal                    | Normal                   
+1035            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9657-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+248             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/08_h.png                              | Diabetic Retinopathy      | Normal                   
+1255            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/327.png                               | Diabetic Retinopathy      | Normal                   
+298             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/537.png                               | Normal                    | Normal                   
+1285            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42020_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+348             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/337.png                                   | Normal                    | Diabetic Retinopathy     
+866             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_408.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+83              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d868acdccb5b.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+266             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/531.png                               | Normal                    | Normal                   
+170             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42560_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1197            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/615.png                               | Normal                    | Normal                   
+628             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43549_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+785             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9658-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1140            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/182.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1227            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44237_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+912             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/175.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1026            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43641_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+619             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/427.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+284             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4129_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1403            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42122_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1195            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43789_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+813             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/174.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+477             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0170.png                            | Normal                    | Normal                   
+596             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/236.png                                   | Normal                    | Diabetic Retinopathy     
+994             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44275_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+549             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43965_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+135             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/186.png                                   | Normal                    | Diabetic Retinopathy     
+751             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42428_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+345             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/380.png                               | Normal                    | Normal                   
+693             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/489.png                               | Normal                    | Normal                   
+659             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/283.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+23              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44236_right.png                           | Normal                    | Diabetic Retinopathy     
+936             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/441.png                               | Normal                    | Normal                   
+887             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43318_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+545             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42690_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+362             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44323_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1027            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d9311f7497cb.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+656             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44165_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+754             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4105_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+530             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e16fc934069f.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+103             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42471_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1390            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42448_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+408             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43143_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+365             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0119.png                            | Normal                    | Normal                   
+776             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43223_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1083            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/313.png                               | Normal                    | Normal                   
+151             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4099_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+234             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43441_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+164             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/499.png                               | Normal                    | Normal                   
+354             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43747_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+809             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/474.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1168            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42503_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+153             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/399.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+361             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/578.png                               | Normal                    | Normal                   
+700             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42787_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+172             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/270.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1132            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43583_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+795             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/300.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+357             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/526.png                               | Normal                    | Normal                   
+945             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/626.png                               | Normal                    | Normal                   
+1074            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43683_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1284            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42636_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+146             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43661_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1023            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42596_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+942             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9630-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+732             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43543_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1137            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9655-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1263            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_391.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1038            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42333_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+110             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42457_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1096            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/331.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1287            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43233_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+255             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4127_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1017            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_383.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+158             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/488.png                               | Normal                    | Normal                   
+991             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42022_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1251            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43892_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+52              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43732_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+989             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/562.png                               | Normal                    | Normal                   
+372             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/242.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+810             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/556.png                               | Normal                    | Normal                   
+913             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/535.png                               | Normal                    | Normal                   
+476             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4125_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1383            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d81b6ed83bc2.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+796             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43753_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+292             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_411.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+771             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42873_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+678             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42676_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+543             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42780_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+833             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42701_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+390             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/619.png                               | Normal                    | Normal                   
+655             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42168_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+993             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4121_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+651             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/555.png                               | Normal                    | Normal                   
+1040            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43683_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+438             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44309_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+201             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/462.png                               | Normal                    | Normal                   
+93              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/da8900ac7f29.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+422             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/336.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+719             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d83d0695e215.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+702             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43511_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+46              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/511.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+832             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/521.png                               | Normal                    | Normal                   
+1007            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42748_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+546             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dd110d2b8c21.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+552             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0081.png                            | Diabetic Retinopathy      | Normal                   
+1105            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4100_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1002            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/461.png                               | Normal                    | Normal                   
+251             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0245.png                            | Diabetic Retinopathy      | Normal                   
+846             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4115_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1376            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/614.png                               | Normal                    | Normal                   
+557             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/348.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1341            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44012_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1335            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42949_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+89              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/183.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+850             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/580.png                               | Normal                    | Normal                   
+403             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/547.png                               | Normal                    | Normal                   
+324             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43985_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+944             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/13_h.png                              | Diabetic Retinopathy      | Normal                   
+1119            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43457_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1146            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43169_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1115            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/daeaa5d8cf70.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+178             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/41957_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1012            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43475_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+923             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_410.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1293            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/41979_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1139            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43813_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1180            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43077_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+642             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/467.png                               | Normal                    | Normal                   
+1143            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43475_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+487             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/621.png                               | Normal                    | Normal                   
+581             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e0863b353093.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+155             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/298.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+520             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44242_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+736             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42264_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+380             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42473_right.png                           | Normal                    | Diabetic Retinopathy     
+82              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/14_h.png                              | Normal                    | Normal                   
+868             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42194_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+373             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42486_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1375            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/362.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1276            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44145_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1237            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/379.png                               | Normal                    | Normal                   
+171             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43639_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+241             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43929_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1191            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e23add229074.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+59              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d94e10f42861.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1368            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/294.png                               | Normal                    | Normal                   
+188             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/158.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+541             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43139_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1278            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/422.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+435             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/df8365d6ac33.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+279             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/391.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+309             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/519.png                               | Normal                    | Normal                   
+1289            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42715_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+91              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43235_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1182            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9631-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+801             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0162.png                            | Diabetic Retinopathy      | Normal                   
+760             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4107_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+148             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/454.png                               | Normal                    | Normal                   
+506             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/628.png                               | Normal                    | Normal                   
+102             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4126_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1004            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/378.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+275             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/517.png                               | Normal                    | Normal                   
+1129            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/430.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+703             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0238.png                            | Normal                    | Normal                   
+588             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44146_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1162            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44093_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+705             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_392.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+62              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0239.png                            | Normal                    | Normal                   
+99              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43441_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1110            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/278.png                               | Normal                    | Normal                   
+238             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/411.png                               | Normal                    | Normal                   
+905             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0190.png                            | Normal                    | Normal                   
+781             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42416_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+527             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43626_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+851             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_389.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1089            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/420.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+569             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/565.png                               | Normal                    | Normal                   
+1009            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0255.png                            | Diabetic Retinopathy      | Normal                   
+1236            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/241.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+563             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/359.png                               | Normal                    | Normal                   
+1046            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4125_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1273            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43822_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1320            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42087_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1221            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42965_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1213            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4122_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+425             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/212.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+192             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43210_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+70              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/372.png                               | Normal                    | Normal                   
+958             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/295.png                               | Normal                    | Normal                   
+990             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42457_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1204            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42633_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1186            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43182_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1397            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d4be0403e6ab.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+804             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42387_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+112             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/376.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1124            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/12.png                                    | Diabetic Retinopathy      | Diabetic Retinopathy     
+260             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43898_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+449             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44236_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+615             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d9a475dfe59a.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+550             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d659d7fd5ccf.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1036            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e07045d7c5f7.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+285             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42210_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+620             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0032.png                            | Normal                    | Normal                   
+889             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/df5ce3ea7820.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+925             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42408_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+288             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42408_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+730             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4131_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+335             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42633_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1288            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d9ba044671e1.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+614             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42059_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1158            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/12_h.png                              | Diabetic Retinopathy      | Normal                   
+1354            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d801c0a66738.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1133            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43626_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1294            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44029_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+305             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/RET045OD.png                          | Diabetic Retinopathy      | Normal                   
+206             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42653_right.png                           | Normal                    | Diabetic Retinopathy     
+310             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/588.png                               | Normal                    | Normal                   
+943             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d67374d3fa2a.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+865             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dc3c0d8ee20b.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+806             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42537_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+442             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42537_left.png                            | Normal                    | Diabetic Retinopathy     
+554             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa964c-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+946             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/281.png                               | Normal                    | Normal                   
+1152            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/523.png                               | Normal                    | Normal                   
+1095            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43789_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+877             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43148_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+663             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/569.png                               | Normal                    | Normal                   
+423             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43359_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1069            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/419.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+533             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/41986_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1135            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44349_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1187            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/232.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1006            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9639-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1387            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/494.png                               | Normal                    | Normal                   
+599             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0244.png                            | Normal                    | Normal                   
+72              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/162.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+398             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/477.png                               | Normal                    | Normal                   
+507             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/07_h.png                              | Normal                    | Normal                   
+1360            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/442.png                               | Normal                    | Normal                   
+1041            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44022_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+98              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42665_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+96              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d85d052900b4.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1082            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43571_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1010            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43291_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1163            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e1e490773462.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1267            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d91273efb92a.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+713             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4119_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+786             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43233_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1033            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43243_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1210            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0243.png                            | Normal                    | Normal                   
+727             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43816_right.png                           | Normal                    | Diabetic Retinopathy     
+463             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/557.png                               | Normal                    | Normal                   
+1130            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/522.png                               | Normal                    | Normal                   
+490             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/05_h.png                              | Normal                    | Normal                   
+1244            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa963a-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+997             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43894_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+522             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43805_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+878             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43998_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+766             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/502.png                               | Normal                    | Normal                   
+1118            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/11.png                                    | Diabetic Retinopathy      | Diabetic Retinopathy     
+1314            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/475.png                               | Normal                    | Normal                   
+143             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/322.png                               | Normal                    | Normal                   
+290             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43973_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+411             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/09_h.png                              | Normal                    | Normal                   
+590             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/355.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+508             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/568.png                               | Normal                    | Normal                   
+952             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44022_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1193            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43831_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1311            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/389.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1384            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/271.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+489             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43311_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+204             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42022_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+969             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e26d8718ca58.png                          | Normal                    | Diabetic Retinopathy     
+239             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/527.png                               | Normal                    | Normal                   
+501             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43805_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1317            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/471.png                               | Normal                    | Normal                   
+610             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43826_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+759             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9627-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+593             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/245.png                               | Normal                    | Normal                   
+982             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/20.png                                    | Normal                    | Diabetic Retinopathy     
+399             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e12d41e7b221.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+977             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43143_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1014            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42368_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+830             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d4f32b9c07df.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+344             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42473_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+65              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43873_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1030            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/df841a0440d8.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1399            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42788_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+256             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42371_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+480             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/532.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+395             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43196_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1239            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9629-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1345            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44200_right.png                           | Normal                    | Diabetic Retinopathy     
+1178            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/584.png                               | Normal                    | Normal                   
+745             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e150935f66a6.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+456             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d6e26fe51dce.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1295            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d994203deb64.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+116             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/159.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1228            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43030_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+473             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43171_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+13              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43803_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1225            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42020_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+20              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/330.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+300             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42364_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+468             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d9bbdc33db83.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1275            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42651_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+960             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43416_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+772             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43491_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+633             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4106_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1398            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43560_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+90              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/291.png                               | Normal                    | Normal                   
+872             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9628-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+1047            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d66ccb75ada1.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+558             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dde43aa22ae6.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1274            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/447.png                               | Normal                    | Normal                   
+142             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d5b4705ac2ee.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1175            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/295.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+156             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d83c3efade75.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+874             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/363.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+890             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0252.png                            | Diabetic Retinopathy      | Normal                   
+608             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/04_h.png                              | Normal                    | Normal                   
+1061            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/435.png                               | Normal                    | Normal                   
+1349            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42846_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+165             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43609_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+774             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4112_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+233             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/417.png                               | Normal                    | Normal                   
+77              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/104.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+974             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42618_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+137             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/06_h.png                              | Diabetic Retinopathy      | Normal                   
+1169            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_405.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+914             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0240.png                            | Normal                    | Normal                   
+332             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43063_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+574             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42700_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+793             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42486_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1091            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/524.png                               | Normal                    | Normal                   
+1283            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43307_right.png                           | Normal                    | Diabetic Retinopathy     
+900             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4099_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+454             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42799_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+518             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43489_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1202            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9641-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+457             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/558.png                               | Normal                    | Normal                   
+186             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/617.png                               | Normal                    | Normal                   
+589             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9656-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1394            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42260_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1042            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/448.png                               | Normal                    | Normal                   
+567             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43105_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1346            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44196_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1148            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42284_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+394             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4110_left.png                             | Normal                    | Diabetic Retinopathy     
+767             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42617_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+190             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44223_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+39              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/627.png                               | Normal                    | Normal                   
+1166            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43223_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+921             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42732_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+184             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42665_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1401            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42370_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1136            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dee687c6e88a.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1242            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_412.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1131            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42420_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+129             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/279.png                               | Normal                    | Normal                   
+910             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43040_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+939             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44025_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1100            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/412.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+191             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_409.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+847             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43898_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+343             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42728_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+641             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dbb2c63f6f08.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+187             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43491_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1084            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/504.png                               | Normal                    | Normal                   
+825             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/530.png                               | Normal                    | Normal                   
+339             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42815_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+451             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d567a1a22d33.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1234            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/526.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+228             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e10190a9d52f.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1378            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42068_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+22              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42072_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+38              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4098_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+278             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4097_left.png                             | Normal                    | Diabetic Retinopathy     
+720             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42428_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1351            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43573_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+722             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42678_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+524             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa962e-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+834             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44117_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+215             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/564.png                               | Normal                    | Normal                   
+418             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43210_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+976             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42834_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+516             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42510_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+712             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/495.png                               | Normal                    | Normal                   
+124             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42981_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1063            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/297.png                                   | Normal                    | Diabetic Retinopathy     
+1333            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/532.png                               | Normal                    | Normal                   
+363             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4109_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+915             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/616.png                               | Normal                    | Normal                   
+210             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/587.png                               | Normal                    | Normal                   
+658             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42772_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+97              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42392_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1240            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4098_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+92              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/326.png                               | Normal                    | Normal                   
+1266            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42237_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+330             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa964a-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+320             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42368_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1324            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d8cdb7d7283a.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+84              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43633_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+29              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_403.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+104             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9633-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+775             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4105_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+755             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e229aca862c7.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1315            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9638-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+540             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42510_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+873             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/481.png                               | Normal                    | Normal                   
+1177            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43363_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+10              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43307_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1226            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42244_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1374            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e13412678eff.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+845             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43558_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+336             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42683_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+14              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44100_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1214            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42651_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+441             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_377.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1025            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43399_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1011            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/db4ed1e07aa3.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+662             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4127_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+327             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42072_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+18              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa962d-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+529             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42586_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1103            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43903_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1298            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4109_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+951             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4102_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+644             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/dbee04ae6426.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+853             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44148_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+780             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e25ccfe38e44.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+493             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/427.png                               | Normal                    | Normal                   
+725             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42954_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+988             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/df84e7113003.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+895             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e265c870f9b3.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+254             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0235.png                            | Normal                    | Normal                   
+733             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42207_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+199             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42784_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+815             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/517.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1043            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43363_left.png                            | Normal                    | Diabetic Retinopathy     
+499             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43486_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+827             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/df4aec4a0eaf.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1306            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42244_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+525             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43169_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+622             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42676_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+654             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42448_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+2               | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4097_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+927             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/db690e2d02f8.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1222            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44237_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+331             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/515.png                               | Normal                    | Normal                   
+959             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e037643244b7.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+452             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/354.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+606             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44337_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+130             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/548.png                               | Normal                    | Normal                   
+544             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4114_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1189            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44214_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+73              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e17507a4a1f5.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1094            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42416_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1208            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/305.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+842             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43831_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1088            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43440_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+37              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/348.png                               | Normal                    | Normal                   
+1246            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/396.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1141            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42715_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+985             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e12b67835e03.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+698             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/456.png                               | Normal                    | Normal                   
+667             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/591.png                               | Normal                    | Normal                   
+811             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/280.png                               | Normal                    | Normal                   
+75              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42732_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+572             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/41986_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+638             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43903_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+926             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/41979_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1056            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/26.png                                    | Normal                    | Diabetic Retinopathy     
+494             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/501.png                               | Normal                    | Normal                   
+88              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42973_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1145            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43081_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+673             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/525.png                               | Normal                    | Normal                   
+1078            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa964b-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1238            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/590.png                               | Normal                    | Normal                   
+60              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42618_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+4               | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43008_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+1334            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/125.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+318             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/386.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+797             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/460.png                               | Normal                    | Normal                   
+867             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43040_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+566             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9634-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+232             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa962b-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+9               | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/464.png                               | Normal                    | Normal                   
+258             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/581.png                               | Normal                    | Normal                   
+562             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44263_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1174            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42753_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1087            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_401.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+209             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/510.png                               | Normal                    | Normal                   
+1385            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43639_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+885             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42954_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1076            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/15_h.png                              | Normal                    | Normal                   
+1099            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43134_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+42              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42784_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+167             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4101_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+79              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43902_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1272            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4123_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+21              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/277.png                               | Normal                    | Normal                   
+677             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/338.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+1323            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/199.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+764             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9644-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+1188            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42799_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+763             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/379.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+67              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_413.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+68              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4122_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+375             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/390.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+7               | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43571_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+861             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43141_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+893             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43813_left.png                            | Normal                    | Diabetic Retinopathy     
+61              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4113_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+537             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0237.png                            | Normal                    | Normal                   
+855             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43965_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1194            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42705_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+242             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/579.png                               | Normal                    | Normal                   
+6               | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43489_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+315             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/566.png                               | Normal                    | Normal                   
+1021            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/305.png                               | Normal                    | Normal                   
+479             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/im0234.png                            | Normal                    | Normal                   
+750             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42068_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1111            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44029_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+687             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/120.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+857             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42787_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+388             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4113_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+126             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/335.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+235             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/296.png                               | Diabetic Retinopathy      | Normal                   
+455             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44189_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+820             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/10_h.png                              | Normal                    | Normal                   
+848             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43030_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+301             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42199_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1066            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_394.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1016            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/533.png                               | Normal                    | Normal                   
+937             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4129_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+585             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_398.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1325            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43235_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+205             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42973_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+875             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/582.png                               | Normal                    | Normal                   
+286             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42172_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+636             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43047_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+474             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/198.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+697             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/360.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+576             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4131_right.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+1005            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4120_left.png                             | Diabetic Retinopathy      | Diabetic Retinopathy     
+1322            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/IDRiD_402.png                             | Normal                    | Diabetic Retinopathy     
+898             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43158_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+837             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/4118_right.png                            | Normal                    | Diabetic Retinopathy     
+1052            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e1900014dabf.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1068            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/e03e70bc8bba.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+64              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44117_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+966             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/d85ea1220a03.png                          | Diabetic Retinopathy      | Diabetic Retinopathy     
+1331            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/363.png                               | Normal                    | Normal                   
+1338            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44003_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+838             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa962a-8d87-11e8-9daf-6045cb817f5b.png | Diabetic Retinopathy      | Normal                   
+1064            | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/42760_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+685             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/516.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+269             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/187.png                                   | Diabetic Retinopathy      | Diabetic Retinopathy     
+87              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/273.png                               | Normal                    | Normal                   
+108             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/529.png                               | Normal                    | Normal                   
+139             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/normal/1ffa9632-8d87-11e8-9daf-6045cb817f5b.png | Normal                    | Normal                   
+123             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43157_right.png                           | Diabetic Retinopathy      | Diabetic Retinopathy     
+17              | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/44200_left.png                            | Diabetic Retinopathy      | Diabetic Retinopathy     
+692             | /home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/val/dr/43352_right.png                           | Normal                    | Diabetic Retinopathy     

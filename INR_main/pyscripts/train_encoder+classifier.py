@@ -61,16 +61,16 @@ torch.device(device)
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "low"
 # Dataset configurations
-baselines = False
-baselineOption = "reconstructions" # One from images, reconstructions, inference, recTensors, infrTensors
+baselines = True
+baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
 baselineType = "efficientNet_b0"
-numClasses = 6
+numClasses = 2
 # classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
+classNames = ["Diabetic Retinopathy", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -85,7 +85,7 @@ else:
     match baselineType:
             case "efficientNet_b0":
                 batchSize = 32
-                epochs = 50
+                epochs = 60
                 lr = 1e-4
                 weightDecay = 1e-5
             case "retFound":
@@ -93,6 +93,7 @@ else:
                 batchSize = 16
                 epochs = 50
                 lr = 5e-4
+                weightDecay = 1e-4
                 weightDecay = 1e-4
 
 
@@ -251,12 +252,13 @@ def setupModel():
         optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
         LRScheduler = None # TODO: Implement later
 
-    weights = torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
+    weights = torch.tensor([2430/(2 * 8578), 2430/(2 * 2962)])
     # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
-    # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 450)])
-    # DR or Glaucoma against normal: torch.tensor([2430/(2 * 450), 2430/(2 * 450)])
-    # Cataracts against normal: torch.tensor([2430/(2 * 339), 2430/(2 * 450)])
-    # Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 450)])
+    # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 2962)])
+    # DR against normal: torch.tensor([2430/(2 * 8578), 2430/(2 * 2962)])
+    # Glaucoma against normal: torch.tensor([2430/(2 * 3223), 2430/(2 * 2962)])
+    # Cataracts against normal: torch.tensor([2430/(2 * 341), 2430/(2 * 2962)])
+    # Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 2962)])
     # Softmax multiclass with undersampling: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
     # Softmax multiclass with all images: torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
@@ -266,17 +268,25 @@ def setupModel():
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
 def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
+    print("Starting Training Process....")
+    # Initialize the training loss array(s)
     trainLossArr = []
-
     if plotLossEMAS:
         trainLossEMAArr = []
 
-    print("Starting Training Process....")
+    # evaluateVal automatically enables validation loss tracking and recall tracking. Change the tracking metric below.
+    # Initialize the validation loss and metric arrays.
+
     if evaluateVal:
-        print("Validation loss evaluation is enabled.\n\n")
+        trackingMetric = "sensitivity" # TODO: Make the tracking metric a global variable.
+        print("Validation evaluation is enabled: loss and metric of choice (specified in the training loop) will be tracked.")
         valLossArr = []
+        valPerClassMetricArr = []
+        valMacroMetricArr = []
         if plotLossEMAS:
             valLossEMAArr = []
+            valPerClassMetricEMAArr = []
+            valMacroMetricEMAArr = []
 
     # Define training parameters here to avoid if (baseline)... inside the loop.
     epochArr = [i for i in range(epochs)]
@@ -287,12 +297,14 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         classifier = trainModel[1]
 
     # Early stopping Mechanism for Encoder & Classifier (not for baseline)
-    # Checkpointing metric: Validation Accuracy
+    # Checkpointing metric: Validation Accuracy (must be changed here manually, no global variable)
     if checkpoint and not baselines:
+        checkpointMetric = "accuracy" # TODO: Change this into a global variable later
+        print(f"Validation checkpoint for INR classifier on {checkpointMetric} is enabled.")
         bestEncoder = None
-        bestclassifier = None
+        bestClassifier = None
         bestEpoch = 0
-        bestAccuracy = float("-inf")
+        bestCheckpointMetric = float("-inf")
 
 
     for epoch in tqdm(range(epochs), desc="Training Epochs"):
@@ -322,33 +334,16 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
                 trainLossEMAArr.append(avgLoss)
             else:
                 trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
-        # TODO: Remove print model's predictions after each epoch of training
-        thisYHatProbs = torch.exp(thisYHat)/torch.exp(thisYHat).sum(dim=1).unsqueeze(-1)
-        # print(f"\nTRAINING SET EPOCH {epoch} | Last Batch image {0} | preds {thisYHatProbs[0].numpy(force=True)} | gt {thisY[0]}")
+
         # If a scheduler is available for the given global model setting, use it here.
-        if baselines and baselineType == "retFound":
+        if LRScheduler is not None:
             LRScheduler.step()
-        # Forward propagation and loss computation validation set
-        # Compute the validation loss over the ENTIRE VALIDATION SET
-        totalValLoss = 0
+
+        # Validation set evaluation
         if evaluateVal:
-            for thisModel in trainModel:
-                thisModel.eval()
-            for valX, valY, _, _ in valDataLoader:
-                valX = valX.to(device)
-                valY = valY.to(device)
-                with torch.no_grad():
-                    # B, L, D1, D2 = valX.shape
-                    # valX = valX.permute(0, 2, 1, 3).reshape(B, D1, L * D2) # RESHAPE AS (16, 512, 2052)
-                    if baselines:
-                        valYHat = baselineModel(valX)
-                    else:
-                        valYHat = classifier(encoder(valX))
-                    valLoss = criterion(valYHat, valY, epochs) # MOVING GOALPOSTS: Lock the validation loss baseline, use the largest gamma every time so the curve is comparable between epochs and early stopping works.
-                    totalValLoss += valLoss.item()
-            valYHatProbs = torch.exp(valYHat)/torch.exp(valYHat).sum(dim=1).unsqueeze(1)
-            # print(f"VALIDATION SET EPOCH {epoch} | first image of last batch {valYHatProbs[0]} | gt {valY[0]} ")
-            avgValLoss = totalValLoss/len(valDataLoader)
+            avgValLoss, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, valDataLoader, device)
+
+            # Store the validation loss
             valLossArr.append(avgValLoss)
             if plotLossEMAS:
                 if epoch == 0:
@@ -356,13 +351,29 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
                 else:
                     valLossEMAArr.append(avgValLoss * smoothing + valLossEMAArr[-1] * (1 - smoothing))
 
+            # Store the metric of choice
+            valPerClassMetricArr.append(valPerClassMetrics[trackingMetric])
+            valMacroMetricArr.append(valMacroMetrics[trackingMetric])
+            if plotLossEMAS:
+                # First epoch: no smoothing to apply
+                if epoch == 0:
+                    valPerClassMetricEMAArr.append(valPerClassMetrics[trackingMetric])
+                    valMacroMetricEMAArr.append(valMacroMetrics[trackingMetric])
+                else:
+                    # Calculate the EMAs for per class metrics
+                    perClassEMAs = valPerClassMetrics[trackingMetric] * smoothing + valPerClassMetricEMAArr[-1] * (1 - smoothing)
+                    valPerClassMetricEMAArr.append(perClassEMAs)
+                    # Smoothed macro metric
+                    macroEMA = valMacroMetrics[trackingMetric] * smoothing + valMacroMetricEMAArr[-1] * (1 - smoothing)
+                    valMacroMetricEMAArr.append(macroEMA)
+
+
         # Checkpointing logic for encoder + classifier (not baseline)
         if checkpoint and not baselines:
-            _, _, _, _, _, _, _, epochMacroMetrics, _ = eval([encoder, classifier], valDataLoader, device)
-            if epochMacroMetrics["accuracy"] > bestAccuracy:
-                bestAccuracy = epochMacroMetrics["auc"]
+            if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
+                bestCheckpointMetric = valMacroMetrics[checkpointMetric]
                 bestEncoder = copy.deepcopy(encoder.state_dict())
-                bestclassifier = copy.deepcopy(classifier.state_dict())
+                bestClassifier = copy.deepcopy(classifier.state_dict())
                 bestEpoch = epoch
             
 
@@ -384,19 +395,61 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         axes[1].set_ylabel("Loss (EMA)")
         axes[1].grid(True)
     os.chdir(assetsDir)
-    plt.savefig("BCELossTrend.png", dpi=300, bbox_inches='tight')
-    
+    plt.savefig("CELossTrend.png", dpi=300, bbox_inches='tight')
+
+    # Display and save the tracked metric
+    fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
+    # [0, 0]: per class, non EMA
+    # [0, 1]: per class, EMA
+    # [1, 0]: macro, non EMA
+    # [1, 1]: macro, EMA
+
+    # [0, 0]
+    for j in range(numClasses):
+        axes[0, 0].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricArr), label=classNames[j])
+    axes[0, 0].legend(loc="best")
+    axes[0, 0].set_title(f"Per-class validation {trackingMetric} vs. Epoch")
+    axes[0, 0].set_xlabel("Epoch")
+    axes[0, 0].set_ylabel(f"{trackingMetric}")
+    axes[0, 0].grid(True)
+
+    # [0, 1]
+    for j in range(numClasses):
+        axes[0, 1].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricEMAArr), label=classNames[j])
+    axes[0, 1].legend(loc="best")
+    axes[0, 1].set_title(f"Per-class validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
+    axes[0, 1].set_xlabel("Epoch")
+    axes[0, 1].set_ylabel(f"{trackingMetric} (EMA)")
+    axes[0, 1].grid(True)
+
+    # [1, 0]
+    axes[1, 0].plot(epochArr, valMacroMetricArr, color="purple")
+    axes[1, 0].set_title(f"Macro validation {trackingMetric} vs Epoch.")
+    axes[1, 0].set_xlabel("Epoch")
+    axes[1, 0].set_ylabel(f"{trackingMetric}")
+    axes[1, 0].grid(True)
+
+    # [1, 1]
+    axes[1, 1].plot(epochArr, valMacroMetricEMAArr, color="green")
+    axes[1, 1].set_title(f"Macro validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
+    axes[1, 1].set_xlabel("Epoch")
+    axes[1, 1].set_ylabel(f"{trackingMetric} (EMA)")
+    axes[1, 1].grid(True)
+
+    os.chdir(assetsDir)
+    plt.savefig("TrackedMetricsTrend.png", dpi=300, bbox_inches='tight')
+
     # Save the models
     if baselines:
         torch.save(baselineModel.state_dict(), f"baseline.pth")
         return baselineModel
     else:
         if checkpoint:
-            torch.save(bestclassifier, f"classifier_{bestEpoch}.pth")
+            torch.save(bestClassifier, f"classifier_{bestEpoch}.pth")
             torch.save(bestEncoder, f"encoder_{bestEpoch}.pth")
-            # Overwrite the models with the best dictionaries
+            # Overwrite the models with the best dictionaries for final evaluation.
             encoder.load_state_dict(bestEncoder)
-            classifier.load_state_dict(bestclassifier)
+            classifier.load_state_dict(bestClassifier)
         else:
             torch.save(classifier, "classifier.pth")
             torch.save(encoder, "encoder.pth")
@@ -485,10 +538,12 @@ def eval(model, dataLoader, device):
     from torchmetrics.classification import MulticlassAUROC
     metric = MulticlassAUROC(num_classes=numClasses, average='none')
     auc = metric(allLogits, allLabels.cuda())
+    # Add precision and interpretation to this metric
 
     perClassMetrics = {
         "accuracy": (classTPs + classTNs)/(classTPs + classFNs + classFPs + classTNs),
         "sensitivity": (classTPs / (classTPs + classFNs)),
+        "precision": (classTPs/(classTPs + classFPs)),
         "specificity": (classTNs / (classTNs + classFPs)),
         "f1": ((2 * classTPs) / (2 * classTPs + classFPs + classFNs)),
         "auc": auc
@@ -497,6 +552,7 @@ def eval(model, dataLoader, device):
     overallMicroMetrics = {
         "accuracy": (allPreds == allLabels).float().mean(),
         "sensitivity": classTPs.sum()/(classTPs.sum() + classFNs.sum()),
+        "precision": classTPs.sum()/(classTPs.sum() + classFPs.sum()), # this is mathematically the same as micro TPR as sum of FNs = sum of FPs, every misclassification counts as an FP and an FN across the dataset. INVARIANT.
         "specificity": classTNs.sum()/(classTNs.sum() + classFPs.sum()),
         "f1": (2 * classTPs.sum())/(2 * classTPs.sum() + classFPs.sum() + classFNs.sum())
     }
@@ -504,6 +560,7 @@ def eval(model, dataLoader, device):
     overallMacroMetrics = {
         "accuracy": perClassMetrics["accuracy"].mean(),
         "sensitivity": perClassMetrics["sensitivity"].mean(),
+        "precision": perClassMetrics["precision"].mean(),
         "specificity": perClassMetrics["specificity"].mean(),
         "f1": perClassMetrics["f1"].mean(),
         "auc": perClassMetrics["auc"].mean()
@@ -532,7 +589,8 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     ----------------------------------------------------
     Classes: {classNames if specialPermute is None else specialPermute}
     Class accuracies: {perClassMetrics["accuracy"]}
-    Class sensitivities: {perClassMetrics["sensitivity"]}
+    Class sensitivities (TPR): {perClassMetrics["sensitivity"]}
+    Class precisions (PPV): {perClassMetrics["precision"]}
     Class specificities: {perClassMetrics["specificity"]}
     Class F1 scores: {perClassMetrics["f1"]}
     Class AUC-ROC: {perClassMetrics["auc"]}
@@ -540,12 +598,14 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     Micro-weighted metrics:\n
     Accuracy: {overallMicroMetrics['accuracy']:.4f}
     Sensitivity: {overallMicroMetrics['sensitivity']:.4f}
+    Precision: {overallMicroMetrics['precision']:.4f}
     Specificity: {overallMicroMetrics['specificity']:.4f}
     F1 score: {overallMicroMetrics['f1']:.4f}
     ----------------------------------------------------
     Macro-weighted metrics:\n
     Accuracy: {overallMacroMetrics['accuracy']:.4f}
     Sensitivity: {overallMacroMetrics['sensitivity']:.4f}
+    Precision: {overallMacroMetrics['precision']:.4f}
     Specificity: {overallMacroMetrics['specificity']:.4f}
     F1 score: {overallMacroMetrics['f1']:.4f}
     AUC: {overallMacroMetrics['auc']:.4f}
