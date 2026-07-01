@@ -7,24 +7,18 @@ This file also implements baseline classifier architecutres, because much of the
 
 # Auxiliary Imports
 import os
-import pickle
+import pickle as pkl
 from pathlib import Path
-from sched import scheduler
 
 import numpy.random
-from networkx.algorithms.shortest_paths import weighted
-from plotly.graph_objs.layout import scene
 from sympy import true
 from tqdm import tqdm
 import matplotlib
 
-
-from model_architectures import ProbeClassifier
-
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
 import seaborn as sns
-from model_architectures import FCClassifier, Encoder, DeepSetEncoder
+from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
 import utils_local
 import numpy as np
 from datetime import datetime
@@ -67,10 +61,10 @@ nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
 baselineType = "efficientNet_b0"
-numClasses = 2
-# classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
+numClasses = 6
+classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
 # For binary classifier ablation study
-classNames = ["Diabetic Retinopathy", "Normal"]
+# classNames = ["Diabetic Retinopathy", "Normal"]
 # Hyperparameters
 
 if not baselines:
@@ -84,8 +78,8 @@ if not baselines:
 else:
     match baselineType:
             case "efficientNet_b0":
-                batchSize = 32
-                epochs = 60
+                batchSize = 64
+                epochs = 50
                 lr = 1e-4
                 weightDecay = 1e-5
             case "retFound":
@@ -94,11 +88,11 @@ else:
                 epochs = 50
                 lr = 5e-4
                 weightDecay = 1e-4
-                weightDecay = 1e-4
 
 
 # Hyperparameters for encoder + classifier suite alone
-type = "SIREN_weighted"
+activationType = "SIREN_weighted"
+seed = 42
 INRnumberOfNeurons = 128
 INRnumHidden = 4
 branchedPath = [128, 256]
@@ -106,10 +100,9 @@ intermEmbedDim = 512
 fusedPath = [512, 512]
 embedDims = 512
 ClassifierHiddenDims = [256, 128, 64]
-
-numpy.random.seed(42)
-torch.manual_seed(42)
-torch.cuda.manual_seed(42)
+numpy.random.seed(seed)
+torch.manual_seed(seed)
+torch.cuda.manual_seed(seed)
 
 isVisualizer = False
 if isVisualizer:
@@ -197,22 +190,95 @@ class CrossEntropyFocalLoss(nn.Module):
         else:
             return focalLoss
 
+
+
+class EfficientNetOptimizer:
+    """
+    Optimizer class for fine-tuning EfficientNet on domain shifted CFP data.
+    Functionality:
+    - Can hold and step through multiple optimizers at different learning rates for the early and deep convolutional blocks.
+    - Can automatically freeze and unfreeze layers at specified epochs. (important for EffNet B0)
+    """
+
+    def __init__(self, modelRef, baseLR, baseWeightDecay, epochUnfreezeThreshold=10, scaleFactor=10):
+        """
+        baseLR: LR used for the classifier head as well as the last 2 convolutional blocks after epochUnfreezeThreshold.
+        baseWeightDecay: weight decay used for the classifier head
+        epochUnfreezeThreshold: number of epochs after which the earlier conv blocks are updated (except the batchnorm)
+        scaleFactor: is used in computing shallow conv LR and weight decay
+                - LR_shallow = baseLR/scaleFactor
+                - weightDecay_shallow = baseWeightDecay * scaleFactor
+                default value for scaleFactor is 10
+        """
+        self.baseLR = baseLR
+        self.baseWeightDecay = baseWeightDecay
+        self.epochUnfreezeThreshold = epochUnfreezeThreshold
+        self.scaleFactor = scaleFactor
+        self.model = modelRef # shallow alias for baseline model to perform weight freezing and unfreezing functions
+        self.currentEpoch = 0
+        # Now, initialize the individual optimizers
+        classifierHeadP = list(refP for nameP, refP in self.model.named_parameters() if "classifier" in nameP)
+        deepConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if "features.7" in nameP or "features.8" in nameP)
+        earlyConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if "classifier" not in nameP and "features.7" not in nameP and "features.8" not in nameP)
+        self.classifierOpt = torch.optim.AdamW(classifierHeadP, lr=baseLR, weight_decay=baseWeightDecay)
+        self.deepConvOpt = torch.optim.AdamW(deepConvBlocksP, lr=baseLR, weight_decay=baseWeightDecay)
+        self.shallowConvOpt = torch.optim.AdamW(earlyConvBlocksP, lr=baseLR/scaleFactor, weight_decay=baseWeightDecay * scaleFactor)
+
+        # Warmup phase: freeze the entire model, and unfreeze only the classifier
+        for param in self.model.parameters():
+            param.requires_grad = False # prevents gradients from being tracked
+        # we don't need to call eval() because we're controlling how the parameters are being adjusted using multiple optimizers
+        # Only track gradients for the classifier
+        for param in classifierHeadP:
+            param.requires_grad = True
+
+
+    def onEpochStart(self, epoch):
+        """Called at the beginning of each epoch to change which features are trainable and which ones aren't, according to our fine-tuning strategy."""
+        self.currentEpoch = epoch
+        if epoch < self.epochUnfreezeThreshold:
+            # PHASE 1: Warmup classification head only
+            # Freeze all feature extractor parameters
+            for name, param in self.model.named_parameters():
+                if "classifier" not in name:
+                    param.requires_grad = False
+                else:
+                    param.requires_grad = True
+            # Put the feature extractors in eval mode: DO NOT alter BN statistics (running mean, var) for first few epochs.
+            self.model.train()
+            self.model.features.eval()
+        else:
+            # PHASE 2: Differential Unfreezing (inclusive of epoch = thresholdUnfreezeEpoch)
+            # Unfreeze everything
+            for param in self.model.parameters():
+                param.requires_grad = True
+
+            # Switch everything back to train mode so BN layers update to 64-batch data.
+            self.model.train()
+
+    def zero_grad(self):
+        self.classifierOpt.zero_grad()
+        self.shallowConvOpt.zero_grad()
+        self.deepConvOpt.zero_grad()
+
+
+    def step(self):
+        # Only update the classifier's weights
+        self.classifierOpt.step()
+        if self.currentEpoch >= self.epochUnfreezeThreshold:
+            self.shallowConvOpt.step()
+            self.deepConvOpt.step()
+
+
 def setupModel():
     if baselines:
         if baselineType == "efficientNet_b0":
             model = models.efficientnet_b0(weights="DEFAULT")
-            for weight in model.parameters():
-                weight.requires_grad = False
-            # Unfreeze the top layers
-            for name, weight in model.named_parameters():
-                if "features.7" in name or "features.8" in name:
-                    weight.requires_grad = True
-            # Set num_classes to what we need
             model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
-            # Define and unfreeze layers in model here
-            model = [model.to(device)]
-            optimizer = torch.optim.AdamW(list(model[0].parameters()), lr=lr, weight_decay=weightDecay)
-            LRScheduler = None
+            print("Successfully loaded EfficientNet B0 weights!")
+            model = model.to(device)
+            optimizer = EfficientNetOptimizer(model, lr, weightDecay)
+            LRScheduler = None # TODO: DEFINE THIS
         elif baselineType == "retFound":
             login(token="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") # hf access token
             print("Downloading/Loading RETFound weights from HuggingFace...")
@@ -238,48 +304,54 @@ def setupModel():
             for param in model.head.parameters():
                 param.requires_grad = True
 
-            model = [model.to(device)]
+            model = model.to(device)
             # Optimizer operates according to custom lambda for retFound
-            optimizer = torch.optim.AdamW(model[0].head.parameters(), lr=lr, weight_decay=weightDecay)
+            optimizer = torch.optim.AdamW(list(model.head.parameters()), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
+        elif baselineType == "resNet_50":
+            pass # train and implement this later
     else:
         encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
-        # encoder = Encoder(inputDim=INRDims, hiddenDims=EncoderHiddenDims, outputDim=EmbeddingDims).to(device)
         # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
         classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
-        model = [encoder, classifier]
+        model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
         optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
         LRScheduler = None # TODO: Implement later
 
-    weights = torch.tensor([2430/(2 * 8578), 2430/(2 * 2962)])
+    # Loss function weights redefined for v3 dataset image counts.
     # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
-    # AMD against normal: torch.tensor([2430/(2 * 427), 2430/(2 * 2962)])
-    # DR against normal: torch.tensor([2430/(2 * 8578), 2430/(2 * 2962)])
-    # Glaucoma against normal: torch.tensor([2430/(2 * 3223), 2430/(2 * 2962)])
-    # Cataracts against normal: torch.tensor([2430/(2 * 341), 2430/(2 * 2962)])
-    # Myopia against normal: torch.tensor([2430/(2 * 314), 2430/(3 * 2962)])
-    # Softmax multiclass with undersampling: torch.tensor([2430/(6 * 427), 2430/(6 * 450), 2430/(6 * 450), 2430/(6 * 339), 2430/(6 * 314), 2430/(6 * 450)])
-    # Softmax multiclass with all images: torch.tensor([15845/(6 * 427), 15845/(6 * 8578), 15845/(6 * 3223), 15845/(6 * 341), 15845/(6 * 314), 15845/(6 * 2962)])
+    # AMD against normal: torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
+    # DR against normal: torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
+    # Glaucoma against normal: torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)])
+    # Cataracts against normal: torch.tensor([3068/(2 * 441), 3068/(2 * 2627)])
+    # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
+    # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
+    # v3 undersampling not undertaken yet
+    weights = torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)], dtype=torch.float32)
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 
     # Return the setup
     return model, optimizer, LRScheduler, criterion
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
-def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00) -> tuple[FCClassifier, Encoder]:
+def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00):
     print("Starting Training Process....")
     # Initialize the training loss array(s)
     trainLossArr = []
     if plotLossEMAS:
         trainLossEMAArr = []
 
+    # Since efficientNet's special optimizer has the on_epoch_start() function that isn't present in other optimizers, we need to figure out if this attribute is present
+    # If it is not, then default to a lambda that takes the epoch and does nothing with it
+    onEpochStart = getattr(optimizer, "onEpochStart", lambda thisEpoch: None)
+
     # evaluateVal automatically enables validation loss tracking and recall tracking. Change the tracking metric below.
     # Initialize the validation loss and metric arrays.
 
     if evaluateVal:
         trackingMetric = "sensitivity" # TODO: Make the tracking metric a global variable.
-        print("Validation evaluation is enabled: loss and metric of choice (specified in the training loop) will be tracked.")
+        print(f"Validation evaluation is enabled: loss and metric of choice ({trackingMetric}) will be tracked.")
         valLossArr = []
         valPerClassMetricArr = []
         valMacroMetricArr = []
@@ -290,26 +362,22 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
     # Define training parameters here to avoid if (baseline)... inside the loop.
     epochArr = [i for i in range(epochs)]
-    if baselines:
-        baselineModel = trainModel[0]
-    else:
-        encoder = trainModel[0]
-        classifier = trainModel[1]
 
-    # Early stopping Mechanism for Encoder & Classifier (not for baseline)
+    # Early stopping Mechanism: re-engineered to be compatible with baseline as well
     # Checkpointing metric: Validation Accuracy (must be changed here manually, no global variable)
-    if checkpoint and not baselines:
+    if checkpoint:
         checkpointMetric = "accuracy" # TODO: Change this into a global variable later
         print(f"Validation checkpoint for INR classifier on {checkpointMetric} is enabled.")
-        bestEncoder = None
-        bestClassifier = None
+        bestModel = None
         bestEpoch = 0
         bestCheckpointMetric = float("-inf")
 
-
     for epoch in tqdm(range(epochs), desc="Training Epochs"):
-        for thisModel in trainModel:
-            thisModel.train()
+        onEpochStart(epoch)
+        if not baselines:
+            trainModel.train()
+            # Re-enable training for the INR classifier. Don't use train() for baselines, because they are being fine-tuned, and we don't want to corrupt batch norm statistics indiscriminately for all layers.
+            # onEpochStart will set training for baselines
         totalTrainLoss = 0
         # Backpropagation on training set
         for thisX, thisY, _, _ in trainDataLoader:
@@ -319,11 +387,8 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
             # thisX = thisX.permute(0, 2, 1, 3).reshape(B, D1, L * D2)# NOT view(B, L * D1, D2), shape = (b, 512, 2052)
             thisY = thisY.to(device)
             optimizer.zero_grad()
-            if baselines:
-                thisYHat = baselineModel(thisX)
-            else:
-                thisYHat = classifier(encoder(thisX))
-            trainLoss = criterion(thisYHat, thisY, epoch) # foward is operator() for criterion functor
+            thisYHat = trainModel(thisX)
+            trainLoss = criterion(thisYHat, thisY, epoch) # forward is operator() for criterion functor
             trainLoss.backward()
             optimizer.step()
             totalTrainLoss += trainLoss.item()
@@ -341,6 +406,8 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
         # Validation set evaluation
         if evaluateVal:
+            # Do not update running mean and variance
+            trainModel.eval()
             avgValLoss, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, valDataLoader, device)
 
             # Store the validation loss
@@ -354,6 +421,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
             # Store the metric of choice
             valPerClassMetricArr.append(valPerClassMetrics[trackingMetric])
             valMacroMetricArr.append(valMacroMetrics[trackingMetric])
+            print(f"Macro {trackingMetric} at epoch {epoch} = {valMacroMetrics[trackingMetric]} | Validation loss: {avgValLoss}")
             if plotLossEMAS:
                 # First epoch: no smoothing to apply
                 if epoch == 0:
@@ -369,11 +437,10 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
 
         # Checkpointing logic for encoder + classifier (not baseline)
-        if checkpoint and not baselines:
+        if checkpoint:
             if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
                 bestCheckpointMetric = valMacroMetrics[checkpointMetric]
-                bestEncoder = copy.deepcopy(encoder.state_dict())
-                bestClassifier = copy.deepcopy(classifier.state_dict())
+                bestModel = copy.deepcopy(trainModel.state_dict())
                 bestEpoch = epoch
             
 
@@ -439,21 +506,48 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
     os.chdir(assetsDir)
     plt.savefig("TrackedMetricsTrend.png", dpi=300, bbox_inches='tight')
 
-    # Save the models
-    if baselines:
-        torch.save(baselineModel.state_dict(), f"baseline.pth")
-        return baselineModel
+    # Save the best checkpoint
+    if checkpoint:
+        torch.save(bestModel, f"trainModel_{bestEpoch}.pth")
     else:
-        if checkpoint:
-            torch.save(bestClassifier, f"classifier_{bestEpoch}.pth")
-            torch.save(bestEncoder, f"encoder_{bestEpoch}.pth")
-            # Overwrite the models with the best dictionaries for final evaluation.
-            encoder.load_state_dict(bestEncoder)
-            classifier.load_state_dict(bestClassifier)
-        else:
-            torch.save(classifier, "classifier.pth")
-            torch.save(encoder, "encoder.pth")
-        return classifier, encoder
+        torch.save(trainModel.state_dict(), f"trainModel.pth")
+
+    # Save training hyperparameters
+    trainInformationDict = {
+        "lr": lr,
+        "lrScheduler": LRScheduler,
+        "batchSize": batchSize,
+        "maxEpochs": epochs,
+        "weightDecay": weightDecay,
+        "validationTracking": evaluateVal,
+        "trackedMetric": trackingMetric if evaluateVal else None,
+        "checkpoint": checkpoint,
+        "checkpointMetric": checkpointMetric if checkpoint else None,
+        "modelType": "baseline" if baselines else "encoder+classifier",
+        "modality": baselineOption if baselines else nonBaselineOption,
+        "seed": seed
+    }
+
+    if baselines:
+        trainInformationDict["modelArchitecture"] = baselineType
+        trainInformationDict["trainableParams"] = [thisParam for thisParam in trainModel.parameters() if thisParam.requires_grad]
+    else:
+        trainInformationDict["INRActivation"] = type,
+        trainInformationDict["INRnumHidden"] = INRnumHidden,
+        trainInformationDict["INRnumberOfNeurons"] = INRnumberOfNeurons,
+        trainInformationDict["encoderType"] = type(trainModel.encoderModel),
+        trainInformationDict["classifierType"] = type(trainModel.classifierModel),
+        trainInformationDict["encoderBranchedPath"] = branchedPath,
+        trainInformationDict["intermEmbedDim"] = intermEmbedDim,
+        trainInformationDict["fusedPath"] = fusedPath,
+        trainInformationDict["embedDims"] = embedDims
+        trainInformationDict["classifierHiddenDims"] = ClassifierHiddenDims
+
+    with open("trainInformation.pkl", "wb") as f:
+        pkl.dump(trainInformationDict, f)
+
+    return trainModel
+
 #------------------------------------------------------------------------------------------------------------
 # STEP 4: Evaluate
 def eval(model, dataLoader, device):
@@ -478,10 +572,8 @@ def eval(model, dataLoader, device):
     classFNs = torch.zeros(numClasses, dtype=torch.int32)
     classTNs = torch.zeros(numClasses, dtype=torch.int32)
     totalLoss = 0
-    for thisModel in model:
-        thisModel.eval() # Convert all of them to eval 
-
-    criterion = torch.nn.CrossEntropyLoss() 
+    model.eval()
+    criterion = torch.nn.CrossEntropyLoss() # Unweighted Cross Entropy loss
 
     with torch.no_grad():
         for thisX, thisY, thisImagePath, thisImageKey in dataLoader:
@@ -491,13 +583,7 @@ def eval(model, dataLoader, device):
             allImageKeys.extend(thisImageKey)
             # B, L, D1, D2 = thisX.shape
             # thisX = thisX.permute(0, 2, 1, 3).reshape(B, D1, L * D2)
-            
-            if len(model) == 1: # raw output -> run the loss function on this. shape (batchSize, classes)
-                batchlogits = model[0](thisX)
-            else:
-                classifier = model[1]
-                encoder = model[0]
-                batchlogits = classifier(encoder(thisX)) # shape (batchSize, numClasses)
+            batchlogits = model(thisX) # (batchSize, numClasses)
             batchLoss = criterion(batchlogits, thisY)
             totalLoss += batchLoss.item()
             allLogits.append(batchlogits)
@@ -627,7 +713,7 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
             for (thisPred, thisLabel, thisPath, thisKey) in zip(allPreds, allLabels, allPaths, allImageKeys):
                 pred_name = classNames[int(thisPred)]
                 true_name = classNames[int(thisLabel)]
-                f.write(f"{int(thisKey):<15} | {str(thisPath):<105} | {pred_name:<25} | {true_name:<25}\n")
+                f.write(f"{int(thisKey):<15} | {str(thisPath):<135} | {pred_name:<25} | {true_name:<25}\n")
     except Exception as e:
         print(f"Error saving {dataset_name} metrics to file: {e}\n")
     else:
@@ -697,12 +783,7 @@ def main():
     trainModel, optimizer, LRScheduler, criterion = setupModel()
 
     # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    if baselines:
-        baselineModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-        trainModel = [baselineModel]
-    else:
-        classifier, encoder = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
-        trainModel = [encoder, classifier]
+    trainModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
 
     # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.

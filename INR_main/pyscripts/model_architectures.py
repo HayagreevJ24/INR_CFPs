@@ -3,16 +3,12 @@
 """
 This file implements the classes FCClassifier, CNNClassifier, and Encoder architectures to use the parameters generated in the INR file.
 """
-from multiprocessing import pool
-
- # PyTorch Main Libraries
+# PyTorch Main Libraries
 
 import torch
-from torch import Tensor, nn
+from torch import Tensor
 import utils_local
 import torch.nn as nn
-import torch.nn.functional as F
-import math
 
 # Set PyTorch Device for Hardware Acceleration
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
@@ -312,3 +308,48 @@ class ProbeClassifier(nn.Module):
 
     def forward(self, x:Tensor) -> Tensor:
         return self.net(x)
+#-------------------------------------------------------------------------------------
+# Build a custom wrapper for our encoder and classifier
+"""
+Methods to define for the custom wrapper:
+1. forward() -> compose the encoder and classifier's operations
+2. state_dict() -> yields a combined ordered dict containing the encoder's and classifier's weights
+3. load_state_dict() -> streamline loading using dict to hold both encoder and classifier's weights=
+"""
+class DownstreamModel(nn.Module):
+    """
+    Composition of encoder and classifier for simplified interface during training and evaluation phase.
+    """
+
+    def __init__(self, encoderModel: DeepSetEncoder | Encoder, classifierModel: FCClassifier | ProbeClassifier):
+        super(DownstreamModel, self).__init__()
+        self.encoderModel = encoderModel
+        self.classifierModel = classifierModel
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.classifierModel(self.encoderModel(x))
+
+    def state_dict(self, **kwargs):
+        weights = {
+            "encoderWeights": self.encoderModel.state_dict(),
+            "classifierWeights": self.classifierModel.state_dict()
+        }
+        # Don't need other features from parent method, discard that logic.
+        return weights
+
+    def load_state_dict(self, state_dict: dict, **kwargs):
+        self.encoderModel.load_state_dict(state_dict["encoderWeights"])
+        self.classifierModel.load_state_dict(state_dict["classifierWeights"])
+
+    def train(self, **kwargs):
+        self.encoderModel.train()
+        self.classifierModel.train()
+
+    def eval(self, **kwargs):
+        self.encoderModel.eval()
+        self.classifierModel.eval()
+
+
+
+
+

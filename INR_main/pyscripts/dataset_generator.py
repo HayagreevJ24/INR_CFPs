@@ -82,7 +82,7 @@ class DatasetDB:
         self.datasetType = datasetType.lower() # high or low
         self.numClasses =  numClasses
         self.classNames = classNames
-        # Representation invariants
+        # Representation invariant
         assert(self.masterPath.is_dir())
         assert self.datasetType == "high" or self.datasetType == "low"
         assert(len(self.classNames) == self.numClasses)
@@ -246,6 +246,7 @@ class DatasetDB:
 
     # Print information about the database
     def __str__(self):
+       print()
        return (f"\nDATASET SUMMARY:"
          f"\nDataset type {self.datasetType}\n" 
                f"Total Number of Images: {self.numTrain + self.numTest + self.numVal}\n"
@@ -493,6 +494,7 @@ class DatasetDB:
         imageTensors: use the saved torch tensors corresponding to the raw output of the INR model. These tensors are unclipped.
         baselineOption can only be specified when baselines == True. It is ignored otherwise, since INR weights are used as inputs there.
         """
+        # pin_memory updates: The tensors are loaded onto non-pageable memory to speed up transfers.
 
         # Argument check
         if baselines:
@@ -560,6 +562,8 @@ class DatasetDB:
                 )
 
         # Instantiate dataloader objects
+        # pin_memory=True enables fast async GPU transfer for CPU tensors
+        # prefetch_factor=2 caches 2 batches ahead (requires num_workers > 0, but we use 0, so we'll use a custom prefetching strategy)
         trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
                                          prefetch_factor=None)
         testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
@@ -581,10 +585,11 @@ class EncClassDataset(Dataset):
         """
         Processes INR weights for one image.
         Input: INR file Path.
-        Output: INR tensor, loaded onto GPU.
-        NOTE: When using all images, they will not fit on the GPU. Need to use CUDA multiprocessing and lazy loading.
+        Output: INR tensor on CPU with pinned memory (will be moved to GPU in batches during training).
+        NOTE: Loading on CPU first avoids GPU memory fragmentation from individual transfers.
         """
-        state_dict = torch.load(INRWeightFilePath, map_location=self.device)
+        # Load to CPU first (map_location='cpu') instead of directly to GPU
+        state_dict = torch.load(INRWeightFilePath, map_location='cpu')
         # state_dict = utils_local.canonicalizeWeights(state_dict)
         # Collect all linear layers
         linear_layer_names = []
@@ -609,6 +614,9 @@ class EncClassDataset(Dataset):
         # Stack to form [L, d, d+1]
         inr_tensor = torch.stack(layer_matrices, dim=0)
 
+        # Pin memory for faster GPU transfer during training loop batching
+        inr_tensor = inr_tensor.pin_memory()
+
         return inr_tensor
 
     def __init__(self, INRWeightPathArr: list[str], yTensor:torch.Tensor, imagePaths:list[str], INRImageKeys:list[int], device, nonBaselineOption="weights", transform=None):
@@ -632,13 +640,15 @@ class EncClassDataset(Dataset):
         # Unlike baseline, single step processing can be done using function call, don't need transforms and functors.
         # ["weights", "activations"]
 
-        # TODO: Solve CUDA multiprocessing issue and change loading scheme to lazy loading.
+        # NOTE: Eager loading on CPU with pinned memory to avoid GPU memory fragmentation.
+        # Batches will be moved to GPU in the training loop as needed.
+        # This pattern ensures coalesced memory transfers instead of individual ones.
 
-        # Eager loading:
+        # Eager loading on CPU:
         if self.nonBaselineOption == "weights":
-            INRTensorArr = list(map(self.processWeights, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing weights on {self.device}.")))
+            INRTensorArr = list(map(self.processWeights, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing weights on CPU (pinned for GPU transfer)")))
         elif self.nonBaselineOption == "activations":
-            INRTensorArr = list(map(self.processActivations, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing activations on {self.device}")))
+            INRTensorArr = list(map(self.processActivations, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing activations on CPU (pinned for GPU transfer)")))
         else:
             raise ValueError(
                 f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
@@ -656,8 +666,8 @@ class EncClassDataset(Dataset):
         # else:
         #     raise ValueError(f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
 
-        thisX = self.INRTensors[index]
-        thisY = self.yTensor[index]
+        thisX = self.INRTensors[index].to(device=self.device, non_blocking=True)
+        thisY = self.yTensor[index].to(device=self.device, non_blocking=True)
         thisPath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisPath, thisImageKey
@@ -675,6 +685,12 @@ class LoadAndResizeImage:
             img = img.resize(self.targetSize)
         return img
 
+# Helper 2c: Functor to pin the generated image tensors
+class PinMemoryFunctor:
+    def __init__(self):
+        pass
+    def __call__(self, inTensor: torch.Tensor):
+        return inTensor.pin_memory()
 
 # Part 2b: Implement the Baselines data loader.
 class BaselineDataset(Dataset):
@@ -691,7 +707,7 @@ class BaselineDataset(Dataset):
         self.InfImagePathArr = InfImagePathArr
         self.recTensorPathArr = recTensorPathArr
         self.InfTensorPathArr = InfTensorPathArr
-        self.yTensor = yTensor
+        self.yTensor = yTensor.pin_memory()
         self.INRImageKeys = keyArr
         self.device = device
         self.baselineOption = baselineOption
@@ -701,31 +717,35 @@ class BaselineDataset(Dataset):
 
         if baselineOption in ["images", "reconstructions", "inference"]:
             # Transform 1: open the PNG using PIL.Image
-            # Transform 2: convert it into a torch tensor
+            # Transform 2: convert it into a torch tensor (stays on CPU for pinned memory)
             # Transform 3: explicitly cast the image to float32
+            # NOTE: Deliberately NOT moving to device here - will be done in batches in training loop for better memory management
             self.transforms = v2.Compose([
                 LoadAndResizeImage((224, 224)),
-                v2.ToImage().to(self.device), # tv_Image tensor class that lives on device
-                v2.ToDtype(torch.float32, scale=True)])
+                v2.ToImage(), # tv_Image tensor class that stays on CPU
+                PinMemoryFunctor(), # pin it so it is allocated on non-pageable memory for DMA
+                v2.ToDtype(torch.float32, scale=True),
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])]
+            )
 
         # Eager loading
         # TODO: Change the loading scheme to lazy loading once you figure out CUDA multiprocessing.
 
         if self.baselineOption == "images":
             # xArr is the array of file descriptors for either images, recs, infr, recTensors, or InfrTensors.
-            xArr = list(map(self.transforms, tqdm(self.imagePaths, unit="images", desc=f"Processing and loading original images on {self.device}")))
+            xArr = list(map(self.transforms, tqdm(self.imagePaths, unit="images", desc=f"Processing and loading original images on CPU (pinned memory)")))
         elif self.baselineOption == "reconstructions":
             xArr = list(map(self.transforms, tqdm(self.recImagePathArr, unit="images",
-                                                  desc=f"Processing and loading reconstruction images on {self.device}")))
+                                                  desc=f"Processing and loading reconstruction images on CPU (pinned memory)")))
         elif self.baselineOption == "inference":
             xArr = list(map(self.transforms, tqdm(self.InfImagePathArr, unit="images",
-                                                  desc=f"Processing and loading inference images on {self.device}")))
+                                                  desc=f"Processing and loading inference images on CPU (pinned)")))
         elif self.baselineOption == "recTensors":
-            xArr = list(torch.load(thisRecTensorPath, map_location=self.device).permute(2, 0, 1) for thisRecTensorPath in tqdm(self.recTensorPathArr, unit="tensors", desc=f"Loading and processing reconstruction tensors on {self.device}"))
+             xArr = list(torch.load(thisRecTensorPath, map_location='cpu').pin_memory().permute(2, 0, 1) for thisRecTensorPath in tqdm(self.recTensorPathArr, unit="tensors", desc=f"Loading and processing reconstruction tensors on CPU (pinned for GPU transfer)"))
         elif self.baselineOption == "infrTensors":
-            xArr = list(torch.load(thisInfTensorPath, map_location=self.device).permute(2, 0, 1) for thisInfTensorPath in
-                        tqdm(self.InfTensorPathArr, unit="tensors",
-                             desc=f"Loading and processing inference tensors on {self.device}"))
+             xArr = list(torch.load(thisInfTensorPath, map_location='cpu').pin_memory().permute(2, 0, 1) for thisInfTensorPath in
+                         tqdm(self.InfTensorPathArr, unit="tensors",
+                              desc=f"Loading and processing inference tensors on CPU (pinned for GPU transfer)"))
         else:
             raise ValueError(
                 f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
@@ -749,8 +769,8 @@ class BaselineDataset(Dataset):
         # else:
         #     raise ValueError(f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
 
-        thisX = self.xTensor[index]
-        thisY = self.yTensor[index]
+        thisX = self.xTensor[index].to(device=self.device, non_blocking=True)
+        thisY = self.yTensor[index].to(device=self.device, non_blocking=True)
         thisFilePath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
@@ -758,11 +778,8 @@ class BaselineDataset(Dataset):
 
 # config 3 INR db binary database generation
 
-softmaxDBObject = DatasetDB.from_pkl("dbConfig.pkl")
+lowResSoftmaxDB = DatasetDB.from_pkl("/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_INR_db/active_config_db/dbConfig.pkl")
 
-binaryPositiveAMDDB = DatasetDB.softmaxToBinary(softmaxDBObject, "myopia")
-
-print(binaryPositiveAMDDB)
-
-binaryPositiveAMDDB.to_pkl(visualizer=False)
-
+binary = DatasetDB.softmaxToBinary(lowResSoftmaxDB, "myopia")
+print(binary)
+binary.to_pkl(visualizer=False)

@@ -54,7 +54,7 @@ if visualizer:
 saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
-DATASETTYPE = "low"
+DATASETTYPE = "high"
 rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr", nodeType=nodeType) # directs to the main storage db
 numClasses = 6 # CHANGE THIS as needed
 pixelsPerEpoch = 2578987 # Only for high resolution images, otherwise equals their resolution.
@@ -191,63 +191,51 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
     start = time.time()
 
     try: # Wrap whole loop in exception handling to handle unexpected inconsistencies in the dataset.
-        # Step 2. Produce and Crop Images
+        # Step 2. Produce Images (no need to crop them, Automorph has cropped them already)
         # Representation invariant: if batchImages = True, then imagePath is a list[str]. If batchImages is false, then imagePath is a singe string path.
         if not batchImages:
-            original = np.array(Image.open(imagePath), dtype=np.uint8) # Loads one image into a numpy array
-            uH, uW, uC = original.shape
-            # Only crop the images if they are larger than 512 ** 2
-            if (uH > 512) and (uW > 512):
-                cropped: torch.Tensor = utils_local.cropBorders(original).to(device) # cropBorders permutes to C, H, W automatically.
-                cropped = cropped.float()/255.0 # NORMALIZE to prevent gradient explosion
-                C, H, W = cropped.shape
-                # See mar 16th research log book comment - we're incrementing epochs to 200 for final push with smaller images
-                maxEpochs = 100
-            else:
-                # No cropping needed, convert directly to a tensor and scale.
-                cropped = torch.from_numpy(original).to(device).permute(2, 0, 1)/255.0
-                # Need to convert the array into C, H, W format manually.
-                C, H, W = cropped.shape
-                maxEpochs = 800
+            img_numpy = np.array(Image.open(imagePath), dtype=np.uint8) # Loads one image into a numpy array
+            H, W, C = img_numpy.shape
+            img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float()/255.0 # (C, H, W) and normalize to float32 tensor
+            gt = img_tensor.to(device)
+            maxEpochs = 800 # config v3 # TODO: edit this
         else:
             # Batch processing
             # Read image paths and determine the lowest resolution
             # Not needed for low resolution images: they are fixed in size
+            allImagesTensors = []
             if DATASETTYPE == "high":
+                # High-res batching of images: determine the lowest resolution in the list of image paths
                 minRes = float("inf")
                 minH = 0
                 minW = 0
-                allImagesCroppedTensors = []
                 for thisImagePath in imagePath:
-                    thisImagePillow = Image.open(thisImagePath)
+                    img_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
                     # Need to crop it and store the tensor
-                    thisImageCroppedTensor = utils_local.cropBorders(np.array(thisImagePillow, dtype=np.uint8))
-                    allImagesCroppedTensors.append(thisImageCroppedTensor)
-                    # Returns a uint8 C, H, W torch.Tensor type.
-                    _, thisH, thisW = thisImageCroppedTensor.shape
+                    img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float() / 255.0  # (C, H, W) and normalize to float32 tensor
+                    gt = img_tensor.to(device)
+                    allImagesTensors.append(gt)
+                    _, thisH, thisW = gt.shape
                     if thisH * thisW < minRes:
                         minRes = thisH * thisW
                         minH = thisH
                         minW = thisW
-                # All images have to be the same resolution: Determine a tensor transform to operate on the images
-                batchTransform = transforms.Resize((minH, minW)) # Lowest resolution
-                processedTensors = [batchTransform(thisTensor)/255.0 for thisTensor in allImagesCroppedTensors]
-                cropped = torch.stack(processedTensors, dim=0).to(device)
-                T, C, H, W = cropped.shape
-                uH = "variable"
-                uW = "variable"
             else:
                 # Low res batching of images
-                allImages = []
+                minH = 224
+                minW = 224 # Fixed
                 for thisImagePath in imagePath:
-                    image_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
-                    imageTensor = torch.from_numpy(image_numpy).to(device).permute(2, 0, 1)/255.0
-                    allImages.append(imageTensor)
-                cropped = torch.stack(allImages, dim=0)
-                T, C, H, W = cropped.shape
-                uH = 224
-                uW = 224
-            maxEpochs = 20   # Avoid landing in a valley for prior init.
+                    img_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
+                    img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float() / 255.0  # (C, H, W) and normalize to float32 tensor
+                    gt = img_tensor.to(device)
+                    allImagesTensors.append(gt)
+
+            # All images have to be the same resolution: Determine a tensor transform to operate on the images
+            batchTransform = transforms.Resize((minH, minW)) # Lowest resolution
+            processedTensors = [batchTransform(thisTensor) for thisTensor in allImagesTensors]
+            gt = torch.stack(processedTensors, dim=0)
+            T, C, H, W = gt.shape
+            maxEpochs = 20 # Avoid landing in a valley for prior init.
             # Loading configured into normalized float32 image.
             
         # Step 3: Instantiate a model for each image and move it to the device
@@ -286,9 +274,9 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         fullCoords = genCoordinates(W, H)                            # Shape: (1, H * W, 2)
         if batchImages:
             # Construct ground truth out of all images
-            groundTruth = cropped.permute(0, 2, 3, 1).reshape(T, H * W, C) # Shape (T, H * W, 3)
+            groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # Shape (T, H * W, 3)
         else:
-            groundTruth = cropped.permute(1, 2, 0).reshape(1, H * W, C)  # Shape: (1, H * W, 3)
+            groundTruth = gt.permute(1, 2, 0).reshape(1, H * W, C)  # Shape: (1, H * W, 3)
 
         # Step 6: Reconstruction setup for the image
         MSEHistory = torch.zeros(maxEpochs, device=device)    # Accumulated in mseDataAll after each image
@@ -364,7 +352,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         # Step 9: Compute the final inference, its PSNR, and MSE
         model.eval()
         output_chunks = []
-        limit = 200000 # Cannot process the entire H * W tensor in memory at once.
+        limit = 400000 # Cannot process the entire H * W tensor in memory at once.
         with torch.no_grad():
             for k in range(0, fullCoords.shape[1], limit):
                 chunk = fullCoords[:, k:k+limit, :]
@@ -401,7 +389,6 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                         imagePath, 
                         index, 
                         mode,
-                        (uW, uH), 
                         (W, H), 
                         maxPoints))
 
@@ -410,7 +397,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             torch.cuda.empty_cache() # https://stackoverflow.com/questions/59129812/how-to-avoid-cuda-out-of-memory-in-pytorch (results in fragmentation and watchdog kills CUDA process after several thousand images being fit perfectly)
         # For synchronous training (using processINRs from outside the script), return metrics in a blocking fashion to be read normally
         if synchronous: 
-            return bestReconstruction, finalYHat, stateDictSave, MSEHistory[:thisEpochs],bestMSE, finalMSE, PSNRHistory[:thisEpochs], bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode,(uW, uH), (W, H), maxPoints
+            return bestReconstruction, finalYHat, stateDictSave, MSEHistory[:thisEpochs],bestMSE, finalMSE, PSNRHistory[:thisEpochs], bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, (W, H), maxPoints
     except Exception:
         # Step 1: Push the exception, image Path, index, to the queue for logging
         saveQueue.put(item=(
@@ -447,7 +434,7 @@ def logINRs(nodeNumber=0, verbose=False):
             else:
                 # Fitting was a success
                 # MSE and PSNR histories are not being read from the dump because we are not plotting per-image INR loss curves. Too much CPU overhead, but could be done in the future.
-                bestReconstruction, finalYHat, stateDictSave, _, bestMSE, finalMSE, _, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, uncroppedRes, croppedRes, batchSize = INRImageDump
+                bestReconstruction, finalYHat, stateDictSave, _, bestMSE, finalMSE, _, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, resolution, batchSize = INRImageDump
                 modelDir, reconstructionDir, imageTensorDir, _, metricsDir = getDirs(mode)
                 # Save the data
                 os.chdir(modelDir)
@@ -469,7 +456,7 @@ def logINRs(nodeNumber=0, verbose=False):
                 # The images are quantized in uint8 before being saved.
 
                 os.chdir(metricsDir)
-                logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | Batch Size: {batchSize} | Resolution: {uncroppedRes} -> {croppedRes}.\n"
+                logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | Batch Size: {batchSize} | Resolution: {resolution}.\n"
                 with open(f"{mode}INRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
                     f.write(logString)
                 if verbose:
@@ -499,10 +486,7 @@ def logINRs(nodeNumber=0, verbose=False):
                         setattr(INRDBObject, f"num{mode.capitalize()}", splitCountAlias + 1)
                     break
                 # Re-save the database after exception occurs
-                # INRDBObject.to_pkl(visualizer) # TODO: figure out why it isn't working
-                
-
-
+                INRDBObject.to_pkl(visualizer)
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
