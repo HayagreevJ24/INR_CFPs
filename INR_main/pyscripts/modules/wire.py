@@ -1,142 +1,186 @@
 #!/usr/bin/env python
-
-import os
-import sys
-import tqdm
-import pdb
-
-import numpy as np
 import torch
+from . import AbstractINRNetwork
 from torch import nn
+from gauss import GaussLayer
+from siren import SineLayer
+import numpy as np
+from pathlib import Path
 
-import torch.nn.functional as F
+class RealWIRELayer(nn.Module):
+    '''
+    Gabor wavelet nonlinearity for implicit neural representations
+    Only real (cosine) part is computed here
+    Hyperparameters:
+    1. omega (omega_0): frequency of wavelet
+    2. scale (s_0): wavelet decay region
+    Computation:
+    z_scale = scale * (W_scale * x + b_scale)
+    z_omega = omega_0 * (W_omega * x + b_omega)
+    a = cos(z_omega) * exp(-(scale)^2)
+    Because this is an MFN and not a composition of activations, we do not need variance compensating initializations.
+    '''
 
-class RealGaborLayer(nn.Module):
-    '''
-        Implicit representation with Gabor nonlinearity
-        
-        Inputs;
-            in_features: Input features
-            out_features; Output features
-            bias: if True, enable bias for the linear operation
-            is_first: Legacy SIREN parameter
-            omega_0: Legacy SIREN parameter
-            omega: Frequency of Gabor sinusoid term
-            scale: Scaling of Gabor Gaussian term
-    '''
-    
-    def __init__(self, in_features, out_features, bias=True,
-                 is_first=False, omega0=10.0, sigma0=10.0,
-                 trainable=False):
+    def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
-        self.omega_0 = omega0
-        self.scale_0 = sigma0
-        self.is_first = is_first
-        
-        self.in_features = in_features
-        
-        self.freqs = nn.Linear(in_features, out_features, bias=bias)
-        self.scale = nn.Linear(in_features, out_features, bias=bias)
-        
-    def forward(self, input):
-        omega = self.omega_0 * self.freqs(input)
-        scale = self.scale(input) * self.scale_0
-        
-        return torch.cos(omega)*torch.exp(-(scale**2))
+        self.sineLayer = SineLayer(in_features, out_features, omega_0, is_first, init_weights=False, bias=bias, hyperparams_trainable=hyperparams_trainable, rngSeed=rngSeed)
+        self.gaussLayer = GaussLayer(in_features, out_features, s_0, bias=bias, hyperparams_trainable=hyperparams_trainable)
 
-class ComplexGaborLayer(nn.Module):
+    def forward(self, coords: torch.Tensor) -> torch.Tensor:
+        return self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+
+class ComplexWIRELayer(nn.Module):
     '''
-        Implicit representation with complex Gabor nonlinearity
-        
-        Inputs;
-            in_features: Input features
-            out_features; Output features
-            bias: if True, enable bias for the linear operation
-            is_first: Legacy SIREN parameter
-            omega_0: Legacy SIREN parameter
-            omega0: Frequency of Gabor sinusoid term
-            sigma0: Scaling of Gabor Gaussian term
-            trainable: If True, omega and sigma are trainable parameters
+    Gabor wavelet nonlinearity for implicit neural representations
+    Both orthogonal components are computed here
+    Hyperparameters:
+    1. omega (omega_0): frequency of wavelet
+    2. scale (s_0): wavelet decay region
+    Computation:
+    - A single linear layer of complex dtype is set to process preactivations
+    - output is exp(j*omega_0 * preactivations - (s_0 * preactivations)^2)
+    (where j is the imaginary unit)
     '''
-    
-    def __init__(self, in_features, out_features, bias=True,
-                 is_first=False, omega0=10.0, sigma0=40.0,
-                 trainable=False):
+
+    def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
-        self.omega_0 = omega0
-        self.scale_0 = sigma0
+        # Parameter rngSeed is legacy and meant for RealWIRELayer. Not used here but included as kwarg to keep ctor signature the same for both types of wavelet layers.
+        self.omega_0 = omega_0
+        self.s_0 = s_0
         self.is_first = is_first
-        
         self.in_features = in_features
-        
+        self.out_features = out_features
+
+        # First layer does not introduce imaginary axes
         if self.is_first:
-            dtype = torch.float
+            dtype = torch.float32
         else:
             dtype = torch.cfloat
-            
-        # Set trainable parameters if they are to be simultaneously optimized
-        self.omega_0 = nn.Parameter(self.omega_0*torch.ones(1), trainable)
-        self.scale_0 = nn.Parameter(self.scale_0*torch.ones(1), trainable)
-        
-        self.linear = nn.Linear(in_features,
-                                out_features,
-                                bias=bias,
-                                dtype=dtype)
-    
-    def forward(self, input):
-        lin = self.linear(input)
-        omega = self.omega_0 * lin
-        scale = self.scale_0 * lin
-        
-        return torch.exp(1j*omega - scale.abs().square())
-    
-class INR(nn.Module):
-    def __init__(self, in_features, hidden_features, 
-                 hidden_layers, 
-                 out_features, outermost_linear=True,
-                 first_omega_0=30, hidden_omega_0=30., last_omega_0=30, scale=10.0,
-                 pos_encode=False, sidelength=512, fn_samples=None,
-                 use_nyquist=True, prior_path=None, omega0_trainable=False):
-        super().__init__()
-        
-        # All results in the paper were with the default complex 'gabor' nonlinearity
-        self.nonlin = RealGaborLayer
-        
-        # Since complex numbers are two real numbers, reduce the number of 
-        # hidden parameters by 2
-        # hidden_features = int(hidden_features/np.sqrt(2))
-        dtype = torch.float
-        self.complex = False
-        self.wavelet = 'gabor'    
-        
-        # Legacy parameter
-        self.pos_encode = False
-            
-        self.net = []
-        self.net.append(self.nonlin(in_features,
-                                    hidden_features, 
-                                    omega0=first_omega_0,
-                                    sigma0=scale,
-                                    is_first=True,
-                                    trainable=False))
 
-        for i in range(hidden_layers):
-            self.net.append(self.nonlin(hidden_features,
-                                        hidden_features, 
-                                        omega0=hidden_omega_0,
-                                        sigma0=scale))
+        self.linear = nn.Linear(in_features, out_features, bias=bias, dtype=dtype)
+        # Set hyperparameters to be trainable
+        if hyperparams_trainable:
+            self.omega_0 = nn.Parameter(torch.tensor(self.omega_0))
+            self.s_0 = nn.Parameter(torch.tensor(self.s_0))
 
-        final_linear = nn.Linear(hidden_features,
-                                 out_features,
-                                 dtype=dtype)            
-        self.net.append(final_linear)
-        
-        self.net = nn.Sequential(*self.net)
-    
     def forward(self, coords):
-        output = self.net(coords)
-        
-        if self.wavelet == 'gabor':
-            return output.real
-         
-        return output
+        lin = self.linear(coords)
+        omega = self.omega_0 * lin
+        scale = self.s_0 * lin
+        return torch.exp(1j * omega - scale.abs().square())
+
+
+
+class INR(AbstractINRNetwork):
+    """
+    INR coordinate network for Real and Complex Wavelet layers
+    kwargs:
+    - in_features: number of features input to the INR network
+    - out_features: number of output dimensions of the signal
+    - hidden_features: width of hidden layers
+    - hidden_layers: number of hidden layers of that width
+    - outermost_linear: whether the activation is applied to the last layer
+    - bias: if the linear layers should contain bias terms
+    - complex: if this boolean is set to true, then complex wire will be used, which projects features onto the imaginary axis in the hidden layers.
+    - rngSeed: Seed to initialize the weights of the model
+    hyperparameters:
+    - s_0: sequence of length (hidden_layers + 1) if not outermost_linear else (hidden_layers + 2)
+    - w_0: sequence of length (hidden_layers + 1) if not outermost_linear else (hidden_layers + 2)
+    - hyperparameters_trainable: whether the hyperparameters should be adjusted during backprop
+    initialization behavior:
+    - prior_path: None if you want to train from scratch. else specify a prior path.
+    """
+    def __init__(self, **kwargs):
+        try:
+            # Check if the required kwargs are present
+            self.in_features = kwargs["in_features"]
+            self.out_features = kwargs["out_features"]
+            self.hidden_features = kwargs["hidden_features"]
+            self.hidden_layers = kwargs["hidden_layers"]
+            self.outermost_linear = kwargs["outermost_linear"]
+            self.bias = kwargs["bias"]
+            self.complex = kwargs["complex"]
+            self.rngSeed = kwargs["rngSeed"]
+            self.s_0 = kwargs["s_0"]
+            self.omega_0 = kwargs["omega_0"]
+            self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
+            super().__init__(kwargs["prior_path"])
+        except KeyError:
+            print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
+        else:
+            # All the keyword arguments are present, continue with initialization
+            if self.complex:
+                self.nonlin = ComplexWIRELayer
+            else:
+                self.nonlin = RealWIRELayer
+
+        # Check hyperparameters: if they are scheduled or single
+        if isinstance(self.omega_0, (list, tuple, set, np.ndarray, torch.Tensor)):
+            assert (len(self.omega_0) == self.hidden_layers + 1 if self.outermost_linear else len(
+                self.omega_0) == self.hidden_layers + 2), "Inconsistent omega_0 schedule entries."
+        else:
+            # Manually make an array of hyperparameters to ease initialization for both non-scheduled and scheduled cases
+            self.omega_0 = [self.omega_0] * (self.hidden_layers + 1) if self.outermost_linear else [self.omega_0] * (
+                        self.hidden_layers + 2)
+
+        net = []
+
+        # First layer
+        #  def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
+        net.append(self.nonlin(
+            self.in_features,
+            self.hidden_features,
+            True,
+            self.s_0[0],
+            self.omega_0[0],
+            bias=self.bias,
+            hyperparams_trainable=self.hyperparameters_trainable,
+            rngSeed=self.rngSeed
+        ))
+
+        # Hidden layers
+
+        for thisLayer in range(self.hidden_layers):
+            net.append(self.nonlin(
+                self.hidden_features,
+                self.hidden_features,
+                False,
+                self.s_0[thisLayer + 1],
+                self.omega_0[thisLayer + 1],
+                bias=self.bias,
+                hyperparams_trainable=self.hyperparameters_trainable,
+                rngSeed=self.rngSeed
+            ))
+
+        # Final layer
+
+        if self.outermost_linear:
+            net.append(nn.Linear(
+                self.hidden_features,
+                self.out_features,
+                bias=self.bias,
+                dtype=torch.cfloat if self.complex else torch.float32
+            ))
+        else:
+            net.append(self.nonlin(
+                self.hidden_features,
+                self.out_features,
+                False,
+                self.s_0[-1],
+                self.omega_0[-1],
+                bias=self.bias,
+                hyperparams_trainable=self.hyperparameters_trainable,
+                rngSeed=self.rngSeed
+            ))
+
+        self.net = nn.Sequential(*net)
+
+        # Load the state dict of prior if available
+        super().load_from_prior()
+
+    def forward(self, coords: torch.Tensor) -> torch.Tensor:
+        return self.net(coords)
+
+
+
+

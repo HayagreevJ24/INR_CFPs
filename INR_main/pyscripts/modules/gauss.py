@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+from . import AbstractINRNetwork
 import torch
 from torch import nn
 import numpy as np
@@ -29,7 +30,7 @@ class GaussLayer(nn.Module):
         return activations
 
 
-class INR(nn.Module):
+class INR(AbstractINRNetwork):
     """
     INR coordinate network for Gaussian Layer
     kwargs:
@@ -43,12 +44,11 @@ class INR(nn.Module):
     hyperparameters:
     - s_0: sequence of length (hidden_layers + 1) if not outermost_linear else (hidden_layers + 2)
     - hyperparameters_trainable: whether the hyperparameters should be adjusted during backprop
-    intiialization behavior:
+    initialization behavior:
     - prior_path: None if you want to train from scratch. else specify a prior path.
     """
 
     def __init__(self, **kwargs):
-        super.__init__()
         try:
             # Check if the required kwargs are present
             self.in_features = kwargs["in_features"]
@@ -60,7 +60,7 @@ class INR(nn.Module):
             self.complex = kwargs["complex"]
             self.s_0 = kwargs["s_0"]
             self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
-            self.prior_path = kwargs["prior_path"]
+            super().__init__(self.prior_path)
         except KeyError:
             print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
         else:
@@ -73,7 +73,7 @@ class INR(nn.Module):
         else:
             # Manually make an array of hyperparameters to ease initialization for both non-scheduled and scheduled cases
             self.s_0 = [self.s_0] * (self.hidden_layers + 1) if self.outermost_linear else [self.s_0] * (self.hidden_layers + 2)
-        
+
         net = []
 
         # First layer
@@ -94,7 +94,7 @@ class INR(nn.Module):
         # Final layer
 
         if self.outermost_linear:
-            net.append(nn.linear(
+            net.append(nn.Linear(
                 self.hidden_features, 
                 self.out_features, 
                 bias=self.bias,
@@ -111,12 +111,8 @@ class INR(nn.Module):
         
         self.net = nn.Sequential(*net)
 
-         # Load the state dict of prior if available
-        if self.prior_path is not None:
-            assert Path(self.prior_path).is_file(), f"Invalid prior path: {self.prior_path}"
-            prior_state_dict = torch.load(self.prior_path)
-            self.load_state_dict(prior_state_dict)
-            # If you encounter a mapping error here, ensure you re-train the prior on the correct device
+        # Load the state dict of prior if available
+        super().load_from_prior()
 
-    def forward(self, coords: torch.Tensor) -> torch.tensor:
+    def forward(self, coords: torch.Tensor) -> torch.Tensor:
         return self.net(coords)

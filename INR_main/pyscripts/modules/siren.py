@@ -4,7 +4,8 @@ import numpy as np
 import torch
 from torch import nn
 from pathlib import Path
-    
+from . import AbstractINRNetwork
+
 
 class SineLayer(nn.Module):
     '''
@@ -53,11 +54,18 @@ class SineLayer(nn.Module):
                 self.linear.weight.uniform_(-np.sqrt(6 / self.inFeatures) / self.omega,
                                              np.sqrt(6 / self.inFeatures) / self.omega)
     
-    def forward(self, coords):
-        return torch.sin(self.omega * self.linear(coords))
+    def forward(self, coords, act='sine'):
+        if act == "sine":
+            return torch.sin(self.omega * self.linear(coords))
+        elif act == "cosine":
+            return torch.cos(self.omega * self.linear(coords))
+        else:
+            raise ValueError("Invalid act: SIREN can take either \"sine\" or \"cosine\"")
+
+
     
 
-class INR(nn.Module):
+class INR(AbstractINRNetwork):
     """
     INR coordinate network for Gaussian Layer
     kwargs:
@@ -77,7 +85,6 @@ class INR(nn.Module):
     """
 
     def __init__(self, **kwargs):
-        super().__init__()
         try:
             # Check if the required kwargs are present
             self.in_features = kwargs["in_features"]
@@ -90,7 +97,7 @@ class INR(nn.Module):
             self.omega_0 = kwargs["w_0"]
             self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
             self.init_weights = kwargs["init_weights"]
-            self.prior_path = kwargs["prior_path"]
+            super.__init__(kwargs["prior_path"])
         except KeyError:
             print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
         else:
@@ -135,7 +142,7 @@ class INR(nn.Module):
         
         # Final layer
         if self.outermost_linear:
-            net.append(nn.linear(
+            net.append(nn.Linear(
                 self.hidden_features, 
                 self.out_features, 
                 bias=self.bias,
@@ -156,11 +163,7 @@ class INR(nn.Module):
 
 
         # Load the state dict of prior if available
-        if self.prior_path is not None:
-            assert Path(self.prior_path).is_file(), f"Invalid prior path: {self.prior_path}"
-            prior_state_dict = torch.load(self.prior_path)
-            self.load_state_dict(prior_state_dict)
-            # If you encounter a mapping error here, ensure you re-train the prior on the correct device
+        super().load_from_prior()
 
-    def forward(self, coords: torch.Tensor) -> torch.tensor:
+    def forward(self, coords: torch.Tensor) -> torch.Tensor:
         return self.net(coords)
