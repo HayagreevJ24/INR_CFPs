@@ -1,15 +1,11 @@
 #!/usr/bin/env python
 
-import pdb
-import math
-
 import numpy as np
-
 import torch
 from torch import nn
-
-from .utils import build_montage, normalize
+from pathlib import Path
     
+
 class SineLayer(nn.Module):
     '''
         See paper sec. 3.2, final paragraph, and supplement Sec. 1.5 for
@@ -26,30 +22,29 @@ class SineLayer(nn.Module):
         Update: Using MedFuncta omega scheduling scheme.
     '''
 
-    def __init__(self, in_features, out_features, bias=True, is_first=False, omega:torch.Tensor=torch.tensor(30.0), init_weights=True, omega0_trainable=False):
+    def __init__(self, in_features, out_features, omega_0, is_first, init_weights=True, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
-        # Make omega_0 a trainable parameter, it's value will be adjusted during gradient descent.
-        if omega0_trainable:
-            self.omega = nn.Parameter(omega)
-        else:
-            self.omega = omega
-
+        if hyperparams_trainable:
+            self.omega = nn.Parameter(torch.tensor(omega_0, dtype=torch.float32))
+        
         self.is_first = is_first
         self.linear = nn.Linear(in_features, out_features, bias=bias)
-        self.inFeatures = in_features
-        self.outFeatures = out_features
+        self.in_features = in_features
+        self.out_features = out_features
+        self.rngSeed = rngSeed
 
         if init_weights:
             # Weights initialized with the initial value of omega_0
             self.init_weights()
     
+        
     def init_weights(self):
         # Permutation Invariance: All INRs must start from the same weights so independent training runs converge to the same final state for the given image.
         # Otherwise, the weight space is governed by noise from the uniform initialization process.
         # Set all possible seeds before initialization
-        torch.manual_seed(42)
-        torch.cuda.manual_seed_all(42)
-        np.random.seed(42)
+        torch.manual_seed(self.rngSeed)
+        torch.cuda.manual_seed_all(self.rngSeed)
+        np.random.seed(self.rngSeed)
         with torch.no_grad():
             if self.is_first:
                 self.linear.weight.uniform_(-1 / self.inFeatures,
@@ -57,55 +52,115 @@ class SineLayer(nn.Module):
             else:
                 self.linear.weight.uniform_(-np.sqrt(6 / self.inFeatures) / self.omega,
                                              np.sqrt(6 / self.inFeatures) / self.omega)
-        
-    def forward(self, inTensor):
-        return torch.sin(self.omega * self.linear(inTensor))
-
-#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
-class INR(nn.Module):
-    def __init__(self, in_features, hidden_features, 
-                 hidden_layers, 
-                 out_features, outermost_linear=True,
-                 first_omega_0=30.0, hidden_omega0=30.0, last_omega_0=30.0, scale=10.0,
-                 pos_encode=False, sidelength=512, fn_samples=None,
-                 use_nyquist=True, prior_path=None, omega0_trainable=False):
-        super().__init__()
-        self.nonlin = SineLayer
-        self.inputAndHiddenOmegas= torch.linspace(first_omega_0, last_omega_0, hidden_layers + 1) # +1 because L hidden_layers and one more input layer from (x, y) --> sinusoid output.
-        self.net = []
-        # Append First layer: coordinate to multidimensional sinusoidal wave in latent space
-        self.net.append(self.nonlin(in_features, hidden_features, is_first=True, omega=self.inputAndHiddenOmegas[0], omega0_trainable=omega0_trainable))
-        # Append the hidden layers
-        for i in range(hidden_layers):
-            self.net.append(self.nonlin(hidden_features, hidden_features, omega=self.inputAndHiddenOmegas[i + 1], omega0_trainable=omega0_trainable))
-        # Add the outermost later
-        if outermost_linear:
-            dtype = torch.float
-            final_linear = nn.Linear(hidden_features,
-                                     out_features,
-                                     dtype=dtype)
-            # Initialize weights for the output layer
-            with torch.no_grad():
-                torch.manual_seed(42)
-                torch.cuda.manual_seed_all(42)
-                np.random.seed(42)
-                const = np.sqrt(6/hidden_features)/self.inputAndHiddenOmegas[-1].item()
-                final_linear.weight.uniform_(-const, const)
-                    
-            self.net.append(final_linear)
-        else:
-            # If we're designating the last layer as a SIREN layer, we need to extrapolate and decide what the omega will be for that layer.
-            outputSIRENOmega = 2 * self.inputAndHiddenOmegas[-1] - self.inputAndHiddenOmegas[-2] # (diff + last omega = last omega - last_but_one omega + last_omega = 2 * last omega - last_but_one omega)
-            self.net.append(self.nonlin(hidden_features, out_features, omega=outputSIRENOmega, omega0_trainable=omega0_trainable))
-        
-        self.net = nn.Sequential(*self.net)
-
-        if prior_path is not None:
-            # Initialize the weights with the prior. 
-            prior = torch.load(prior_path)
-            self.load_state_dict(prior)
     
     def forward(self, coords):
-        output = self.net(coords)
-        return output
-  
+        return torch.sin(self.omega * self.linear(coords))
+    
+
+class INR(nn.Module):
+    """
+    INR coordinate network for Gaussian Layer
+    kwargs:
+    - in_features: number of features input to the INR network
+    - out_features: number of output dimensions of the signal
+    - hidden_features: width of hidden layers
+    - hidden_layers: number of hidden layers of that width
+    - outermost_linear: whether the activation is applied to the last layer
+    - bias: if the linear layers should contain bias terms
+    - rngSeed: Seed to initialize the weights of the model
+    hyperparameters:
+    - w_0: sequence of length (hidden_layers + 1) if not outermost_linear else (hidden_layers + 2)
+    - hyperparameters_trainable: whether the hyperparameters should be adjusted during backprop
+    Initialization behavior:
+    - init_weights: initialize the weights of the SIREN layers with the preferred init from the paper (Sitzmann et.al.)
+    - prior_path: either None or the path to the weight dictionary containing the prior's weights.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__()
+        try:
+            # Check if the required kwargs are present
+            self.in_features = kwargs["in_features"]
+            self.out_features = kwargs["out_features"]
+            self.hidden_features = kwargs["hidden_features"]
+            self.hidden_layers = kwargs["hidden_layers"]
+            self.outermost_linear = kwargs["outermost_linear"]
+            self.bias = kwargs["bias"]
+            self.rngSeed = kwargs["rngSeed"]
+            self.omega_0 = kwargs["w_0"]
+            self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
+            self.init_weights = kwargs["init_weights"]
+            self.prior_path = kwargs["prior_path"]
+        except KeyError:
+            print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
+        else:
+            # All the keyword arguments are present, continue with initialization
+            self.nonlin = SineLayer
+        
+         
+        # Check hyperparameters: if they are scheduled or single
+        if isinstance(self.omega_0, (list, tuple, set, np.ndarray, torch.Tensor)): 
+            assert (len(self.omega_0) == self.hidden_layers + 1 if self.outermost_linear else len(self.omega_0) == self.hidden_layers + 2), "Inconsistent omega_0 schedule entries."
+        else:
+            # Manually make an array of hyperparameters to ease initialization for both non-scheduled and scheduled cases
+            self.omega_0 = [self.omega_0] * (self.hidden_layers + 1) if self.outermost_linear else [self.omega_0] * (self.hidden_layers + 2)
+        
+        net = []
+
+        # First layer
+        net.append(self.nonlin(
+            self.in_features, 
+            self.hidden_features, 
+            self.omega_0[0], 
+            True, 
+            self.init_weights,
+            self.bias, 
+            self.hyperparameters_trainable, 
+            self.rngSeed
+        ))
+
+        # Hidden layers
+
+        for thisLayer in range(self.hidden_layers):
+            net.append(self.nonlin(
+                self.hidden_features, 
+                self.hidden_features,
+                self.omega_0[thisLayer + 1], 
+                False, 
+                init_weights=self.init_weights, 
+                bias=self.bias,
+                hyperparams_trainable=self.hyperparameters_trainable, 
+                rngSeed=self.rngSeed
+            ))
+        
+        # Final layer
+        if self.outermost_linear:
+            net.append(nn.linear(
+                self.hidden_features, 
+                self.out_features, 
+                bias=self.bias,
+            ))
+        else:
+            net.append(self.nonlin(
+                self.hidden_features, 
+                self.out_features, 
+                self.omega_0[-1], 
+                False, 
+                init_weights=self.init_weights, 
+                bias=self.bias, 
+                hyperparams_trainable=self.hyperparameters_trainable, 
+                rngSeed = self.rngSeed
+            ))
+        
+        self.net = nn.Sequential(*net)
+
+
+        # Load the state dict of prior if available
+        if self.prior_path is not None:
+            assert Path(self.prior_path).is_file(), f"Invalid prior path: {self.prior_path}"
+            prior_state_dict = torch.load(self.prior_path)
+            self.load_state_dict(prior_state_dict)
+            # If you encounter a mapping error here, ensure you re-train the prior on the correct device
+
+    def forward(self, coords: torch.Tensor) -> torch.tensor:
+        return self.net(coords)
