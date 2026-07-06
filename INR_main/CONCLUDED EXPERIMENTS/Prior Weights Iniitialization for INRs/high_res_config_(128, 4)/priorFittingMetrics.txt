@@ -1,0 +1,18 @@
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------TRAIN IMAGE 0: ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_18976_left_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/normal/eyePACS+IRF_train_35908_left_test_normal.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN095740_train_glaucoma.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/dr/eyePACS_train_22080_left_val_dr_severity1.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/aptos2019_train_b98f77098b9d_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/IDRiD_test_IDRiD_088_test_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_18416_right_train_dr_severity3.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/glaucoma/JustRAIGS_train_TRAIN089776_val_glaucoma.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN014888_train_glaucoma.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/eyePACS_test_23727_left_test_dr_severity1.png'] | MSE: best: 0.01709791086614132 | MSE: final: 0.017094524577260017 | PSNR: best: 17.670570373535156 | PSNR: final: 17.671428680419922 | Time: 3.658468246459961 | Epochs: 20 | Learning Rate: 0.006605625868066202 | Batch Size: 262144 | Resolution: (1658, 1658).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.01709791086614132
+Mean Best Reconstruction PSNR: 17.670570373535156
+Mean Final Reconstruction MSE: 0.017094524577260017
+Mean Final Reconstruction PSNR: 17.671428680419922
+Mean INR fitting time: 3.658468246459961
+Mean number of epochs trained for: 20.0
