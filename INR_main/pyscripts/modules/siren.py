@@ -3,7 +3,6 @@
 import numpy as np
 import torch
 from torch import nn
-from pathlib import Path
 from . import AbstractINRNetwork
 
 
@@ -26,7 +25,9 @@ class SineLayer(nn.Module):
     def __init__(self, in_features, out_features, omega_0, is_first, init_weights=True, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
         if hyperparams_trainable:
-            self.omega = nn.Parameter(torch.tensor(omega_0, dtype=torch.float32))
+            self.omega_0 = nn.Parameter(torch.tensor(omega_0, dtype=torch.float32))
+        else:
+            self.omega_0 = omega_0
         
         self.is_first = is_first
         self.linear = nn.Linear(in_features, out_features, bias=bias)
@@ -48,17 +49,17 @@ class SineLayer(nn.Module):
         np.random.seed(self.rngSeed)
         with torch.no_grad():
             if self.is_first:
-                self.linear.weight.uniform_(-1 / self.inFeatures,
-                                             1 / self.inFeatures)
+                self.linear.weight.uniform_(-1 / self.in_features,
+                                             1 / self.in_features)
             else:
-                self.linear.weight.uniform_(-np.sqrt(6 / self.inFeatures) / self.omega,
-                                             np.sqrt(6 / self.inFeatures) / self.omega)
+                self.linear.weight.uniform_(-np.sqrt(6 / self.in_features) / self.omega_0,
+                                             np.sqrt(6 / self.in_features) / self.omega_0)
     
     def forward(self, coords, act='sine'):
         if act == "sine":
-            return torch.sin(self.omega * self.linear(coords))
+            return torch.sin(self.omega_0 * self.linear(coords))
         elif act == "cosine":
-            return torch.cos(self.omega * self.linear(coords))
+            return torch.cos(self.omega_0 * self.linear(coords))
         else:
             raise ValueError("Invalid act: SIREN can take either \"sine\" or \"cosine\"")
 
@@ -97,9 +98,10 @@ class INR(AbstractINRNetwork):
             self.omega_0 = kwargs["w_0"]
             self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
             self.init_weights = kwargs["init_weights"]
-            super.__init__(kwargs["prior_path"])
-        except KeyError:
-            print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
+            super().__init__(kwargs["prior_path"])
+        except KeyError as e:
+            print(f"\033[31mError: {e}\nPlease ensure required parameters are declared in kwargs:\n{self.__class__.__doc__}\033[0m")
+            exit(1)
         else:
             # All the keyword arguments are present, continue with initialization
             self.nonlin = SineLayer

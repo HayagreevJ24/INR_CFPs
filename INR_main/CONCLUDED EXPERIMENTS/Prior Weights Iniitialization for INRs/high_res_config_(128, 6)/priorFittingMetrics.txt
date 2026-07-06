@@ -1,0 +1,27 @@
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 0: ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_16941_right_train_dr_severity1.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/amd/ADAM_test_T0148_test_AMD.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_42408_left_train_dr_severity3.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_18429_left_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/myopia/PALM_val_V0078_val_myopia.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/kaggle_cataract_unsplit_cataract_025_train_cataracts.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/normal/eyePACS+IRF_train_7438_right_val_normal.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_10361_right_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_21570_right_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/IDRiD_test_IDRiD_048_test_dr_severity4.png'] | MSE: best: 0.017334775999188423 | MSE: final: 0.01733332872390747 | PSNR: best: 17.61081886291504 | PSNR: final: 17.611181259155273 | Time: 4.6880552768707275 | Epochs: 20 | Learning Rate: 0.0031096040535580354 | Batch Size: 262144 | Resolution: (1604, 1604).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (for images large enough, else equals their resolution): 2578987
+Number of images: 1
+Mean Best Reconstruction MSE: 0.017334775999188423
+Mean Best Reconstruction PSNR: 17.61081886291504
+Mean Final Reconstruction MSE: 0.01733332872390747
+Mean Final Reconstruction PSNR: 17.611181259155273
+Mean INR fitting time: 4.6880552768707275
+Mean number of epochs trained for: 20.0

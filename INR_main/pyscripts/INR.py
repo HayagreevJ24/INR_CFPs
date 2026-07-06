@@ -5,8 +5,6 @@ This file implements the class INR for implementing stage 2 of the INR UROP Proj
 """
 # Auxiliary Imports
 import os
-import tiffile
-from fontTools.misc.bezierTools import epsilon
 import numpy as np
 import matplotlib
 import random
@@ -23,6 +21,7 @@ import queue
 import concurrent.futures  # This is critical to bypass the global interpreter lock and call processINRs in parallel
 import argparse
 from pathlib import Path
+import tqdm as tqdm
 
 # Configure remaining matplotlib settings
 plt.gray()
@@ -30,7 +29,7 @@ plt.gray()
 
 # PyTorch Main Libraries
 import torch.nn
-from torch.optim.lr_scheduler import LambdaLR
+from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR, LRScheduler
 from PIL import Image
 from torchvision import transforms
 #------------------------------------------------------------------------------------------------------------
@@ -71,18 +70,15 @@ pixelsPerEpoch = 2578987 # Only for high resolution images, otherwise equals the
 # STEP 2: Implement the model
 
 # 2a Configure Hyperparameters
-nonLinearity = 'siren'         # type of nonlinearity eg: 'wire', 'siren', 'relu'
-maxEpochs = 100                # Number of passes over the entire image
-minEpochs = 30                 # Number of minimum epochs before early stopping considered
+nonLinearity = 'wire'         # type of nonlinearity eg: 'wire', 'siren', 'relu'
+maxEpochs = 2000            # Number of passes over the entire image
+minEpochs = 500                 # Number of minimum epochs before early stopping considered
+earlyStopping = False
 # Learning Rate defined in image loop (needs to be adjusted per image)
-epsilon = 0               # Tolerance for early stopping
-epsilonESWindow = 15           # Epoch window for determining relative change in epsilon
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
-firstOmega0 = 40 # Frequency of sinusoid (if using non linearity = 'siren')
-hiddenOmega0 = 40
-lastOmega0 = 80
-sigma0 = 30  # Sigma of Gaussian (if using non linearity = 'gaussian')
+omega_0 = 20
+s_0 = 10
 parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
 # Network parameters
 hiddenLayers = 4   # Number of Hidden Layers in the MLP
@@ -97,6 +93,10 @@ torch.set_float32_matmul_precision('highest')
 
 # Set metrics generation hyperparameters
 errPlotInterval = 4    # Plot error bars for MSE every 4 epochs.
+
+# Scharr filter weight for loss function
+useScharr = False # WARNING: 3x slowdown
+scharrWeight = 0.001
 
 # Create a global queue object that lives on the CPU and saves data as INR training completes.
 saveQueue = queue.Queue()
@@ -152,6 +152,30 @@ if saveTest:
 if saveVal:
     valDict = trainDict.copy()
 
+#------------------------------------------------------------------------------------------------------------------------
+# Custom learning rate scheduler, produced using trial and error.
+
+
+class LRHoldScheduler:
+    def __init__(self, exponentialBase, holdEpochs=300, flatEpochs=2000):
+        """
+        Custom learning rate scheduler that combines recommended SIREN exponential decay with a constant LR hold period.
+        Using this scheme, the learning rate does not decline too early, and the network can quickly capture global features before
+        moving on to high-frequency features with lower learning rates.
+        """
+        self.holdEpochs = holdEpochs
+        self.flatEpochs = flatEpochs
+        self.exponentialBase = exponentialBase
+
+    def computeLR(self, epoch: int):
+        if epoch <= self.holdEpochs:
+            return 1.0
+        else:
+            # at epoch = holdEpochs it should be base LR
+            # at epoch = flatEpochs it should be final LR
+            decayProgress = (epoch - self.holdEpochs)/(self.flatEpochs - self.holdEpochs)
+            return self.exponentialBase ** min(decayProgress, 1)
+
 #------------------------------------------------------------------------------- UPDATED LOGIC USING PARALLEL PROCESSING BELOW -----------------------------------
 def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bool=False, batchImages:bool=False) -> None:
     """
@@ -196,9 +220,11 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         if not batchImages:
             img_numpy = np.array(Image.open(imagePath), dtype=np.uint8) # Loads one image into a numpy array
             H, W, C = img_numpy.shape
+            T = 1 # Not batching images
             img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float()/255.0 # (C, H, W) and normalize to float32 tensor
             gt = img_tensor.to(device)
-            maxEpochs = 800 # config v3 # TODO: edit this
+            gt = gt.unsqueeze(0) # for consistency in shapes
+            maxEpochs = 10000 # config v3 # TODO: edit this
         else:
             # Batch processing
             # Read image paths and determine the lowest resolution
@@ -240,44 +266,76 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             
         # Step 3: Instantiate a model for each image and move it to the device
         model = models.get_INR(
-                nonlin=nonLinearity,
+                nonLinearity,
                 in_features=2,
                 out_features=3,
                 hidden_features=hiddenFeatures,
                 hidden_layers=hiddenLayers,
-                first_omega_0=firstOmega0,
-                hidden_omega_0=hiddenOmega0,
-                last_omega_0=lastOmega0,
-                scale=sigma0,
-                pos_encode=False,
-                sidelength=H,
-                prior_path= "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/low_res_128_4.pth",
-                omega0_trainable=False
+                outermost_linear=True,
+                bias=True,
+                complex=True,
+                rngSeed=42,
+                w_0=omega_0,
+                s_0=s_0,
+                hyperparameters_trainable=False,
+                prior_path=None
             )
 
         model.to(device)
         # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
 
         # Step 4: Setup optimization
-        pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
+        # pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
+        pixelsPerEpoch = 42436
+        # Early stopping configuration
+        if earlyStopping:
+            esObj = INREarlyStopping(minEpochs)
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = 9.93e-4
+        learningRate = 1.5e-3
         # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
         # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
-        maxPoints = utils_local.getBatchSize(H, W)
-        optim = torch.optim.Adam(lr=learningRate * min(1, maxPoints / (H * W)), params=model.parameters())
-        scheduler = LambdaLR(optim, lambda x: 0.1 ** min(x / maxEpochs, 1))
+        maxPoints = 42436
+        optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
+        scheduler = LambdaLR(optim, lambda x: 0.1 ** (x/maxEpochs))
 
-        # Step 5: Generate INR targets and coordinates
-        # CONTINUE FROM HERE - add on batch dimension
-        fullCoords = genCoordinates(W, H)                            # Shape: (1, H * W, 2)
-        if batchImages:
-            # Construct ground truth out of all images
-            groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # Shape (T, H * W, 3)
-        else:
-            groundTruth = gt.permute(1, 2, 0).reshape(1, H * W, C)  # Shape: (1, H * W, 3)
+        # TODO: Refine this: new LR scheduler
+        # LR Scheduler: Cosine Annealing LR (spends more time at a higher learning rate, exploring SIREN features, before stabilizing at a microscopic local minimum)
+        # optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
+        # numRestarts = 1 # same as CosineAnnealingLR
+        # scheduler = LambdaLR(optim, LRSchedulerObject.computeLR)
 
+        #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
+        # To eliminate spectral bias in MSE loss, include data about edges in the loss function.
+        # Step 5a: Compute the Scharr gradients (x edges and y edges)
+        if useScharr:
+            scharrX = torch.tensor([
+                [-3, 0, 3],
+                [-10, 0, 10],
+                [-3, 0, 3]
+            ], dtype=torch.float32, device=device) # (shape 3, 3)
+            scharrY = scharrX.T
+            # Reshape the filters to (1, 1, 3, 3) so convolution is applied correctly, resulting in one output.
+            scharrX = scharrX.reshape((1, 1, 3, 3))
+            scharrY = scharrY.reshape((1, 1, 3, 3))
+            # Then, average the channels to obtain a grayscale image.
+            # gt.shape is (T, C, H, W)
+            gt_greyScale = gt.mean(dim=1, keepdim=True) # shape (T, 1, H, W)
+            # Now, compute the gradients
+
+            gt_dx = torch.conv2d(gt_greyScale, scharrX, padding="same") # shape (T, 1, H, W)
+            gt_dy = torch.conv2d(gt_greyScale, scharrY, padding="same") # shape (T, 1, H, W)
+            gt_grad = torch.cat([gt_dx, gt_dy], dim=1)        # shape (T, 2, H, W)
+
+        # Step 5b: Generate INR targets and coordinates
+        # Get coords
+        fullCoords = genCoordinates(W, H)  # Shape: (1, H * W, 2)
+        # Reshape the gt
+        groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # shape (T, H * W, C)
+        if useScharr:
+            gt_grad = gt_grad.permute(0, 2, 3, 1).reshape(T, H * W, 2)     # shape (T, H * W, 2)
+
+        #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # Step 6: Reconstruction setup for the image
         MSEHistory = torch.zeros(maxEpochs, device=device)    # Accumulated in mseDataAll after each image
         PSNRHistory = torch.zeros(maxEpochs, device=device)   # The PSNR for each epoch
@@ -290,30 +348,70 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         bestModel = model.state_dict()
         thisEpochs = maxEpochs       
         fittingTime = 0
+        indices_all = torch.randperm(H * W, device=device, dtype=torch.long)
+        startPointer = 0
         # Step 7: TRAINING LOOP
-        for epoch in range(maxEpochs):
+        for epoch in tqdm.tqdm(range(maxEpochs), unit='epochs', desc='training epochs'):
             # For loop for epochs runs till maximum permitted, but early stopping might kill training before it hits this value.
-
             # Step 7a: Generate the full set of indices to be trained on in this epoch. 
             # 1D tensor of size (HW - 1) eg: (50175, ) for a 224 x 224 image.
-            indices = torch.randperm(H * W, device=device)[:pixelsPerEpoch]
+            # Sample pixelsPerEpoch pixels from indices
+            endPointer = startPointer + pixelsPerEpoch
+            if endPointer <= len(indices_all):
+                indices = indices_all[startPointer:endPointer]
+                startPointer = endPointer if endPointer < len(indices_all) else 0
+            else:
+                # wrap around the index array
+                indices = torch.cat([indices_all[startPointer:], indices_all[:endPointer % len(indices_all)]])
+                startPointer = endPointer % len(indices_all)
+                # IMPORTANT: Reshuffle the data everytime you have cycled through the entire array
+                indices_all = torch.randperm(H * W, device=device)
+
+            # Much simpler solution: just sample with replacement
             # indices = torch.randint(0, H * W, (pixelsPerEpoch, ), device=device) # SAMPLE WITH REPLACEMENT - PERFORMANCE GAINS
 
             # Step 7b: Generate random permutations of co-ordinates from 0 to (H * W) - 1 split into batches
             for thisBatch in range(0, pixelsPerEpoch, maxPoints):
                 batchIndices = indices[thisBatch:thisBatch + maxPoints] # Sample an entire batch of indices.
-                batchX = fullCoords[:, batchIndices, ...]  # Input to INR: co-ordinates of that batch
-                batchY = groundTruth[:, batchIndices, ...]  # Output of INR: signal values of that batch    
+                batchX = fullCoords[:, batchIndices, ...]  # Input to INR: co-ordinates of that batch # (1, batchSize, 2)
+                batchY = groundTruth[:, batchIndices, ...]  # Output of INR: signal values of that batch # (T, batchSize, 3)
+                if useScharr:
+                    # Compute sample the gradient of the image at the same positions
+                    batchGrad = gt_grad[:, batchIndices, ...] # Gradient of output w.r.t x and y of shape (T, batchSize, 2)
 
                 # 7b(i) FORWARD PROPAGATE
                 # Affine operator + SIREN
-                batchYhat = model(batchX)
+                batchYhat = model(batchX) # (T, batchsize, 3)
                 with torch.no_grad():
                     activeReconstruction[:, batchIndices, ...] = batchYhat    # Store the predicted values in the reconstruction for this batch.
                 
                 # 7(b)(ii) BACKWARD PROPAGATE
-                # Compute Loss and Gradient Descent
-                batchLoss = (batchYhat - batchY).pow(2).mean()    # MSE
+                # Compute loss function:
+                # first, if scharr loss is needed then need gradient of batchYHat w.r.t coords
+                if useScharr:
+                    # First, calculate the greyscale output of the predictions
+                    batchYhat_greyscale = batchYhat.mean(dim=2, keepdim=True)
+                    # Epsilon method to analytically calculate gradient
+                    perturbation = 1e-4
+                    # Perturb along x direction
+                    perturbedBatchX_alongX = batchX.clone()
+                    perturbedBatchX_alongX[..., 0] += perturbation # shift the x coords slightly
+                    batchYhat_alongX = model(perturbedBatchX_alongX).mean(dim=2, keepdim=True)
+                    # Perturb along y direction
+                    perturbedBatchX_alongY = batchX.clone()
+                    perturbedBatchX_alongY[..., 1] += perturbation
+                    batchYhat_alongY = model(perturbedBatchX_alongY).mean(dim=2, keepdim=True)
+
+                    # Numerical approximation
+                    batchYHat_dy = (batchYhat_alongY - batchYhat_greyscale)/perturbation
+                    batchYHat_dx = (batchYhat_alongX - batchYhat_greyscale)/perturbation
+
+                    batchYhat_grad = torch.cat([batchYHat_dx, batchYHat_dy], dim=2) # shape (T, batchsize 2)
+
+                    # Compute Loss and Gradient Descent
+                    batchLoss = (batchYhat - batchY).pow(2).mean()  + scharrWeight * (batchYhat_grad - batchGrad).pow(2).mean()
+                else:
+                    batchLoss = (batchYhat - batchY).pow(2).mean()
                 optim.zero_grad(set_to_none=True)
                 batchLoss.backward()
                 optim.step()
@@ -337,14 +435,13 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                 bestReconstruction = activeReconstruction.clone()
             
             # Step 7f: Early stopping (considered after minEpochs)
-            # Percentage decrease in MSE going back epsilonESWindow epochs
-            assert epsilonESWindow < minEpochs  # Otherwise will run out of epochs when calculating relative change
-            if (epoch + 1) >= minEpochs:
-                relativeChange = abs(MSEHistory[epoch] - MSEHistory[epoch - epsilonESWindow])/MSEHistory[epoch - epsilonESWindow]
-                if relativeChange < epsilon:
-                    # stop training
+            if earlyStopping:
+                verdict = esObj.update(PSNRHistory[epoch])
+                if verdict:
+                    # Stop training
                     thisEpochs = epoch + 1
                     break
+
         # End Step 7: Epochs over, back to main function (per image) body 
         # Step 8: Compute fitting time
         fittingTime = time.time() - start
@@ -434,7 +531,7 @@ def logINRs(nodeNumber=0, verbose=False):
             else:
                 # Fitting was a success
                 # MSE and PSNR histories are not being read from the dump because we are not plotting per-image INR loss curves. Too much CPU overhead, but could be done in the future.
-                bestReconstruction, finalYHat, stateDictSave, _, bestMSE, finalMSE, _, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, resolution, batchSize = INRImageDump
+                bestReconstruction, finalYHat, stateDictSave, MSEHistory, bestMSE, finalMSE, PSNRHistory, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, resolution, batchSize = INRImageDump
                 modelDir, reconstructionDir, imageTensorDir, _, metricsDir = getDirs(mode)
                 # Save the data
                 os.chdir(modelDir)
@@ -488,9 +585,16 @@ def logINRs(nodeNumber=0, verbose=False):
                 # Re-save the database after exception occurs
                 INRDBObject.to_pkl(visualizer)
 
+                # TODO: Remove this
+                plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
+                plt.xlabel("Epochs")
+                plt.ylabel("PSNR (dB)")
+                plt.title(f"PSNR history curve for image {index}")
+                plt.savefig(f"PSNRHistory.png")
+
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
-def main(startIdx, endIdx, nodeNumber, batchImages:bool=False): 
+def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # Step 0: Dump the arrays into the database
     _, _, _, _, metricsDir = getDirs("train") # Randomly specify the mode here, only the rec and models and tensors are separated by mode, not the DB and metrics.
 
@@ -498,15 +602,15 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # Initialize the metrics file
     with open(f"trainINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
         f.write("\n\n" + "-" * 12 + "INR FITTING RUN TRAINING SPLIT METRICS LOG" + "-" * 12)
-        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
     
     with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
         f.write("\n\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
-        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
 
     with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
         f.write("\n\n" + "-" * 12 + "INR FITTING RUN VALIDATION SPLIT METRICS LOG" + "-" * 12)
-        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}")
+        f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
 
     # Index corresponds to prefix of number on the model.
     # Step 1: Launch the background thread
@@ -571,46 +675,52 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         allModes.extend(valModes)
 
     # TODO: Refine this so you can train on any custom image.
-
-    # allImagePaths = [
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40752_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38256_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38016_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41079_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41733_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39224_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40972_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4138_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41621_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39409_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4139_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41717_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39826_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41591_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39429_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/38215_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40354_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/4202_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39402_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/39744_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/37612_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/40684_right.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41538_left.png",
-    # "/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41379_right.png"
-    # ]
-    #
-    # allIndices = [
-    # 183, 393, 1096, 332, 688, 10, 435, 1646, 2260, 751, 1824, 1309, 1929, 677, 491,
-    # 842, 1196, 125, 550, 1756, 1033, 1748, 1559, 663, 1940
-    # ]
-
-    # allModes = ['test'] * 25
-
-    allImagePaths = ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_data/test/dr/41079_right.png']
-    allIndices = [332]
-    allModes = ['test']
-
+    # INR Hyperparameter tuning: Buckets
+    # INR Index: 12399 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_769_right_train_dr_severity3.png                                       | Resolution: (206, 206) | Area: 42436
+    # INR Index: 368   | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/normal/eyePACS+IRF_train_10643_right_val_normal.png                                      | Resolution: (326, 326) | Area: 106276
+    # INR Index: 13002 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/kaggle1000_unsplit_1ffa9478-8d87-11e8-9daf-6045cb817f5b._train_cataracts.png | Resolution: (480, 480) | Area: 230400
+    # INR Index: 17229 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/ODIR+IRF_train_2927_left_train_normal.png                                       | Resolution: (592, 592) | Area: 350464
+    # INR Index: 1430  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/aptos2019_train_a6c9e96a10d7_test_dr_severity2.png                                   | Resolution: (640, 640) | Area: 409600
+    # INR Index: 15915 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/kaggle1000_unsplit_1ffa9468-8d87-11e8-9daf-6045cb817f5b._train_cataracts.png | Resolution: (732, 732) | Area: 535824
+    # INR Index: 857   | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/dr/ODIR_train_3955_left_val_dr.png                                                       | Resolution: (890, 890) | Area: 792100
+    # INR Index: 11700 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/messidor2_unsplit_20060412_52174_0200_PP_train_dr_severity2.png                     | Resolution: (904, 904) | Area: 817216
+    # INR Index: 3156  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/eyePACS+IRF_train_20942_right_train_normal.png                                  | Resolution: (1052, 1052) | Area: 1106704
+    # INR Index: 10272 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/kaggle_cataract_unsplit_cataract_027_train_cataracts.png                     | Resolution: (1196, 1196) | Area: 1430416
+    # INR Index: 589   | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/ODIR_train_22_right_test_dr.png                                                      | Resolution: (1230, 1230) | Area: 1512900
+    # INR Index: 12917 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/RFMID_train_346_train_dr.png                                                        | Resolution: (1396, 1396) | Area: 1948816
+    # INR Index: 9907  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/myopia/ODIR_train_1562_left_train_myopia.png                                           | Resolution: (1408, 1408) | Area: 1982464
+    # INR Index: 1254  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/ODIR_train_4386_left_test_dr.png                                                     | Resolution: (1560, 1560) | Area: 2433600
+    # INR Index: 2037  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065038_train_glaucoma.png                                | Resolution: (1662, 1662) | Area: 2762244
+    # INR Index: 5308  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/normal/ODIR+IRF_train_2642_right_test_normal.png                                        | Resolution: (1700, 1700) | Area: 2890000
+    # INR Index: 4330  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/ODIR_train_4156_left_test_dr.png                                                     | Resolution: (1860, 1860) | Area: 3459600
+    # INR Index: 12047 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/amd/HYAMD_unsplit_217795880_L_train_AMD_severity2.png                                  | Resolution: (1906, 1906) | Area: 3632836
+    # INR Index: 20570 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_32615_right_train_dr_severity1.png                                     | Resolution: (2008, 2008) | Area: 4032064
+    # INR Index: 22028 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_12398_left_train_dr_severity3.png                                      | Resolution: (2104, 2104) | Area: 4426816
+    # INR Index: 20697 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_33645_left_train_dr_severity3.png                                      | Resolution: (2258, 2258) | Area: 5098564
+    # INR Index: 1302  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/dr/eyePACS_test_106_left_val_dr_severity2.png                                            | Resolution: (2312, 2312) | Area: 5345344
+    # INR Index: 12131 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_15972_left_train_dr_severity1.png                                      | Resolution: (2458, 2458) | Area: 6041764
+    # INR Index: 20392 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/eyePACS+IRF_train_22458_left_train_normal.png                                   | Resolution: (2558, 2558) | Area: 6543364
+    # INR Index: 1290  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN074341_train_glaucoma.png                                | Resolution: (2676, 2676) | Area: 7160976
+    # INR Index: 2067  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/aptos2019_train_7bda86d95c5b_train_dr_severity2.png                                 | Resolution: (2730, 2730) | Area: 7452900
+    # INR Index: 23994 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_35483_right_train_dr_severity2.png                                     | Resolution: (2894, 2894) | Area: 8375236
+    # INR Index: 6282  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/eyePACS+IRF_train_22670_left_train_normal.png                                   | Resolution: (2990, 2990) | Area: 8940100
+    # INR Index: 6999  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/aptos2019_train_0953c0ac1735_train_dr_severity2.png                                 | Resolution: (3024, 3024) | Area: 9144576
+    # INR Index: 10626 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_20380_left_train_dr_severity2.png                                      | Resolution: (3190, 3190) | Area: 10176100
+    # INR Index: 20169 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_34204_left_train_dr_severity2.png                                      | Resolution: (3222, 3222) | Area: 10381284
+    # INR Index: 9622  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_22886_right_train_dr_severity3.png                                     | Resolution: (3360, 3360) | Area: 11289600
+    # INR Index: 2691  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/normal/RFMID_val_619_val_normal.png                                                      | Resolution: (3422, 3422) | Area: 11710084
+    # INR Index: 16222 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/eyePACS+IRF_train_20319_right_train_normal.png                                  | Resolution: (3546, 3546) | Area: 12574116
+    # INR Index: 5963  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_3317_left_train_dr_severity2.png                                      | Resolution: (3620, 3620) | Area: 13104400
+    # INR Index: 16788 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_38188_right_train_dr_severity1.png                                    | Resolution: (3714, 3714) | Area: 13793796
+    # INR Index: 1833  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/amd/RFMID_train_1892_train_amd.png                                                     | Resolution: (3806, 3806) | Area: 14485636
+    # INR Index: 14211 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN045807_train_glaucoma.png                                | Resolution: (3954, 3954) | Area: 15634116
+    # INR Index: 2943  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN052864_train_glaucoma.png                                | Resolution: (4050, 4050) | Area: 16402500
+    # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
+    # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
+    # Custom image training specification
+    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png"]
+    allIndices = [1656]
+    allModes = ["train"]
 
     # Sharding logic for distributed training between 5090 and 6000 and on greatlakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
@@ -672,7 +782,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
             f.write(f"Mean number of epochs trained for: {trainDict['epochsSum']/trainDict['numImages']}\n")
 
     if saveTest and testDict["numImages"] > 0:
-        with open(f"testINRmetrics.txt_{nodeType}node{nodeNumber}", "a") as f:
+        with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TEST Dataset\n")
             f.write(f"-------------------------------------\n")
             f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
@@ -700,7 +810,64 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # After all training is done, re-save the database to a new pickle object
     # INRDBObject.to_pkl(visualizer) 
     # TODO: This has been removed for multinode training to prevent race conditions. Write an auxiliary script or view the metrics to see which INRs need to be refitted.
-#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------      
+
+#----------------------------------------------------------------------------------------------------------
+# Robust Early Stopping Mechanism for noisy PSNR curves
+class INREarlyStopping:
+    """
+    Early stopping implementation for INR. 
+    1. Dispersion test (95th - 5th percentile)
+    2. Linear least squares slope test
+    """
+
+    def __init__(self, 
+                 minEpochs:int, 
+                 windowHorizon:int=100, 
+                 emaSmoothing:int=0.1, 
+                 dispersonEpsilon=0.01,
+                 slopeEpsilon=1e-5 # tight bounds on slope
+                 ):
+        self.minEpochs = minEpochs
+        self.windowHorizon = windowHorizon
+        self.emaSmoothing = emaSmoothing
+        self.dispersonEpsilon = dispersonEpsilon
+        self.slopeEpsilon = slopeEpsilon
+        
+        self.currentEpoch = 0
+        self.smoothedPSNRs = []
+
+    def update(self, thisEpochPSNR) -> bool:
+        """
+        Call this function at the end of each epoch when the PSNR is ready.
+        If it returns true, then command early stopping. Else, let the INR fitting continue.
+        """
+        # First, add the current PSNR to the history
+        if self.currentEpoch == 0:
+            self.smoothedPSNRs.append(thisEpochPSNR.item())
+        else:
+            self.smoothedPSNRs.append(self.emaSmoothing * thisEpochPSNR.item() + (1 - self.emaSmoothing) * self.smoothedPSNRs[-1])
+        
+        self.currentEpoch += 1
+        # If we're in warmup, return false straight away. 
+        if self.currentEpoch <= self.minEpochs:
+            return False
+        else:
+            # Need to have tracked at least window epochs
+            if len(self.smoothedPSNRs) < self.windowHorizon: 
+                return False
+            # Fetch last self.window entries
+            window = self.smoothedPSNRs[-self.windowHorizon:]
+            q95, q05 = np.percentile(window, [95, 5])
+
+            # Calculate least squares model of the data
+            x = np.arange(self.windowHorizon)
+            slope, intercept = np.polyfit(x, window, 1)
+            print(f"EARLY STOPPING: current epoch {self.currentEpoch} | dispersion: {q95 - q05} | Slope: {slope}")
+            if (q95 - q05) < self.dispersonEpsilon and abs(slope) < self.slopeEpsilon:
+                return True
+            
+
+#-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run INR Training on a specific chunk of data.")
@@ -718,3 +885,5 @@ if __name__ == "__main__":
     print(f"END DATE AND TIME: {end}")
     print(f"EXECUTION TIME: {end - start}")
     print("END OF LOG")
+
+

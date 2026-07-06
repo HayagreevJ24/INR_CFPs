@@ -2,13 +2,13 @@
 import torch
 from . import AbstractINRNetwork
 from torch import nn
-from gauss import GaussLayer
-from siren import SineLayer
+from . import gauss
+from . import siren
 import numpy as np
-from pathlib import Path
+
 
 class RealWIRELayer(nn.Module):
-    '''
+    """
     Gabor wavelet nonlinearity for implicit neural representations
     Only real (cosine) part is computed here
     Hyperparameters:
@@ -19,18 +19,18 @@ class RealWIRELayer(nn.Module):
     z_omega = omega_0 * (W_omega * x + b_omega)
     a = cos(z_omega) * exp(-(scale)^2)
     Because this is an MFN and not a composition of activations, we do not need variance compensating initializations.
-    '''
+    """
 
     def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
-        self.sineLayer = SineLayer(in_features, out_features, omega_0, is_first, init_weights=False, bias=bias, hyperparams_trainable=hyperparams_trainable, rngSeed=rngSeed)
-        self.gaussLayer = GaussLayer(in_features, out_features, s_0, bias=bias, hyperparams_trainable=hyperparams_trainable)
+        self.sineLayer = siren.SineLayer(in_features, out_features, omega_0, is_first, init_weights=False, bias=bias, hyperparams_trainable=hyperparams_trainable, rngSeed=rngSeed)
+        self.gaussLayer = gauss.GaussLayer(in_features, out_features, s_0, bias=bias, hyperparams_trainable=hyperparams_trainable)
 
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
         return self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
 
 class ComplexWIRELayer(nn.Module):
-    '''
+    """
     Gabor wavelet nonlinearity for implicit neural representations
     Both orthogonal components are computed here
     Hyperparameters:
@@ -40,7 +40,7 @@ class ComplexWIRELayer(nn.Module):
     - A single linear layer of complex dtype is set to process preactivations
     - output is exp(j*omega_0 * preactivations - (s_0 * preactivations)^2)
     (where j is the imaginary unit)
-    '''
+    """
 
     def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
@@ -102,15 +102,17 @@ class INR(AbstractINRNetwork):
             self.complex = kwargs["complex"]
             self.rngSeed = kwargs["rngSeed"]
             self.s_0 = kwargs["s_0"]
-            self.omega_0 = kwargs["omega_0"]
+            self.omega_0 = kwargs["w_0"]
             self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
             super().__init__(kwargs["prior_path"])
-        except KeyError:
-            print(f"Error: Please ensure required parameters are declared in kwargs:\n {self.__class__.__doc__}")
+        except KeyError as e:
+            print(f"\033[31mError: {e}\nPlease ensure required parameters are declared in kwargs:\n{self.__class__.__doc__}\033[0m")
+            exit(1)
         else:
             # All the keyword arguments are present, continue with initialization
             if self.complex:
                 self.nonlin = ComplexWIRELayer
+                self.hidden_features = int(self.hidden_features/np.sqrt(2)) # scale by sqrt(2) to keep weight footprint constant
             else:
                 self.nonlin = RealWIRELayer
 
@@ -123,10 +125,17 @@ class INR(AbstractINRNetwork):
             self.omega_0 = [self.omega_0] * (self.hidden_layers + 1) if self.outermost_linear else [self.omega_0] * (
                         self.hidden_layers + 2)
 
+        if isinstance(self.s_0, (list, tuple, set, np.ndarray, torch.Tensor)):
+            assert (len(self.s_0) == self.hidden_layers + 1 if self.outermost_linear else len(
+                self.s_0) == self.hidden_layers + 2), "Inconsistent s_0 schedule entries."
+        else:
+            # Manually make an array of hyperparameters to ease initialization for both non-scheduled and scheduled cases
+            self.s_0 = [self.s_0] * (self.hidden_layers + 1) if self.outermost_linear else [self.s_0] * (
+                        self.hidden_layers + 2)
+
         net = []
 
         # First layer
-        #  def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
         net.append(self.nonlin(
             self.in_features,
             self.hidden_features,
@@ -179,7 +188,11 @@ class INR(AbstractINRNetwork):
         super().load_from_prior()
 
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
-        return self.net(coords)
+        output = self.net(coords)
+        if self.complex:
+            return torch.real(output)
+        else:
+            return output
 
 
 

@@ -1,0 +1,14 @@
+
+Top 10 Files with Lowest Resolution
+Rank   | Resolution   | Area         | File Path
+----------------------------------------------------------------------------------------------------
+1      | 206x206      | 42436        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_769_right_train_dr_severity3.png
+2      | 206x206      | 42436        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_769_left_train_dr_severity3.png
+3      | 304x304      | 92416        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/normal/ODIR+IRF_train_3_left_test_normal.png
+4      | 304x304      | 92416        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/ODIR+IRF_train_2755_right_train_normal.png
+5      | 304x304      | 92416        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/ODIR+IRF_train_2887_left_train_normal.png
+6      | 304x304      | 92416        | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/normal/ODIR+IRF_train_2887_right_train_normal.png
+7      | 326x326      | 106276       | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/normal/eyePACS+IRF_train_10643_right_val_normal.png
+8      | 480x480      | 230400       | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/cataracts/kaggle1000_unsplit_1ffa9478-8d87-11e8-9daf-6045cb817f5b._train_cataracts.png
+9      | 490x490      | 240100       | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/unlabelled/aptos2019_test_d8468d108c02_unlabelled_unlabelled.png
+10     | 550x550      | 302500       | /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/unlabelled/aptos2019_test_91fb0a2a63fd_unlabelled_unlabelled.png

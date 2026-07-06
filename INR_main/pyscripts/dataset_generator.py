@@ -1,3 +1,4 @@
+#! /usr/bin/env /home/hayagjey/Desktop/INR_CFPs/INR_main/venv/bin/python
 # Stage 1: Generating the INR Dataset
 
 """
@@ -775,11 +776,3 @@ class BaselineDataset(Dataset):
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # ____________________________________________________________________________________________________________________________________________________________________________________
-
-# config 3 INR db binary database generation
-
-lowResSoftmaxDB = DatasetDB.from_pkl("/home/hayagjey/Desktop/INR_CFPs/INR_storage/low_res_INR_db/active_config_db/dbConfig.pkl")
-
-binary = DatasetDB.softmaxToBinary(lowResSoftmaxDB, "myopia")
-print(binary)
-binary.to_pkl(visualizer=False)

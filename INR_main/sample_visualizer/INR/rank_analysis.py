@@ -7,7 +7,7 @@ import os
 
 os.chdir(os.path.dirname(__file__))
 
-INRWeights = torch.load("1773_model.pth", map_location="cpu")
+INRWeights = torch.load("1656_model.pth", map_location="cpu")
 
 print(INRWeights)
 
