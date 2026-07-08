@@ -1,4 +1,5 @@
 # Helper Utilities that are meant to be run locally (NOT on the cluster).
+import math
 
 import matplotlib.pyplot as plt
 import pickle as pkl
@@ -356,45 +357,16 @@ def query(type:str, subset:str, N:int,  key:str, mode:str="descending"):
     print(f"\nResults written to 'query_{mode}.out'")
     print(f"Pickle file saved as 'top{N}dataArr.pkl'")
 
-def LRfunction(H:int, W:int, N:int, model='singularity'):
+def LRFunction(size: int) -> float:
     """
-    Returns the learning rate for the fixed epoch sampling model, with N determined as 30% of the largest image's resolution.
-    Params:
-    1. Height and Width of the image
-    2. Function model
-    Two models have been provided for use. The inverse-power law  (not recommended) and the singularity model. 
-    The singularity model is more appropriate because the LR continues to decrease sharply with increasing
-    coverage even past case 1(b) for M < N tested in concluded experiments.
-    This suggests that gradient variance explodes to infinity, requiring LR to steeply decrease. 
-    A singularity model is appropriate for this kind of behaviour. 
+    Uses the line of best fit constructed for log_10(res) vs log_10(LR) to smoothly interpolate between max LRs of the measured resolution buckets.
     """
-    # DO NOT CHANGE
-    # IPL MODEL
-    δ = 8.246171137e-3
-    ε = -1.024799744
-    # SINGULARITY MODEL
-    α = 0.0352614532
-    γ = 0.7101511214
-    ρmax = 1.0327318728
-    # LOG MODEL for very low res images (subsumed in singularity) where batch size needs to switch and LR returned is higher than what gives Max PSNR out of considerations of sharpness.
-    a = 2.081836676342898
-    # Calculation of coverage for both rho = 1 and rho < 1
-    ρ = min(H * W, N)/(H * W)
-    match model:
-        case "ipl": return δ * (ρ ** ε)
-        case "singularity": 
-            # As long as we're working with 512 * 512 batches, the singularity model does not need to be modified.
-            if (H * W) > 512**2:
-                return  α * (ρmax - ρ)**(γ)
-            else:
-                # refer to cases 2(b) and 2(c) -- batch size is being stepped down to 128 ** 2, changing dynamics.
-                # There are only 2 classes, when res = 512^2 and 224^2
-                if H == 512 and W == 512:
-                    return 2.55625e-4
-                else:
-                    # This flow is only supposed to deal with 224^2, but in case we missed some intermediates, an underestimate of the learning rate is better than an overestimate provided by the singularity model
-                    return 7.5e-6
-        case _: raise ValueError("Please ensure that the model is either inverse power law (ipl) or singularity.")
+    # resBuckets = np.array([206.0, 326.0, 480.0, 592.0, 640.0, 732.0, 890.0, 904.0, 1052.0, 1196.0, 1230.0, 1396.0, 1408.0, 1560.0, 1662.0, 1700.0, 1860.0, 1906.0, 2008.0, 2104.0, 2258.0, 2312.0, 2458.0, 2558.0, 2676.0, 2730.0, 2894.0, 2990.0, 3024.0, 3190.0, 3222.0, 3360.0, 3422.0, 3546.0, 3620.0, 3714.0, 3806.0, 3954.0, 4050.0, 4148.0, 4258.0])
+    # logLRs = np.array([-3.3, -2.9, -3.1, -2.7, -3.0, -2.9, -2.9, -2.9, -2.8, -2.8, -2.7, -2.9, -2.8, -2.9, -2.7, -2.9, -2.8, -2.6, -2.9, -2.7, -2.9, -3.0, -2.8, -2.7, -2.8, -3.0, -2.8, -2.8, -2.8, -2.6, -2.6, -2.7, -2.7, -2.6, -2.7, -2.8, -2.6, -3.0, -2.6, -2.6, -2.8])
+    # model: log_10(maxLR) = slope * log_10(res) + intercept
+    slope, intercept = 0.290543123721196, -3.755055357982855
+    return 10 ** (slope * math.log10(size) + intercept)
+
 
 def getBatchSize(H:int, W:int):
     """

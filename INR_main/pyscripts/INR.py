@@ -3,11 +3,13 @@
 """
 This file implements the class INR for implementing stage 2 of the INR UROP Project.
 """
+import copy
 # Auxiliary Imports
 import os
+import random
+
 import numpy as np
 import matplotlib
-import random
 import traceback
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
@@ -21,6 +23,7 @@ import queue
 import concurrent.futures  # This is critical to bypass the global interpreter lock and call processINRs in parallel
 import argparse
 from pathlib import Path
+import math
 import tqdm as tqdm
 
 # Configure remaining matplotlib settings
@@ -29,7 +32,7 @@ plt.gray()
 
 # PyTorch Main Libraries
 import torch.nn
-from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR, LRScheduler
+from torch.optim.lr_scheduler import LambdaLR
 from PIL import Image
 from torchvision import transforms
 #------------------------------------------------------------------------------------------------------------
@@ -43,10 +46,10 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Device being trained on for directory specifications: "gl" (greatlakes) or "local"
-nodeType = "local"
+nodeType = "gl"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
@@ -56,33 +59,25 @@ saveVal = True
 DATASETTYPE = "high"
 rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr", nodeType=nodeType) # directs to the main storage db
 numClasses = 6 # CHANGE THIS as needed
-pixelsPerEpoch = 2578987 # Only for high resolution images, otherwise equals their resolution.
-# TODO: TODO: Might have to re-do the dynamic learning rate for high_res images. For low_res images, it is fine.
-
-#----PART OF EXPERIMENT TO DETERMINE FEASIBLE ARCHITECTURE---DO NOT UNCOMMENT, IT WILL RESET THE TRAIN ARRAY#
-# Short the validation part for highest resolution images: COMMENT THIS OUT
-# with open("CONCLUDED EXPERIMENTS/dataInspection/top5dataArr_ascending.pkl", "rb") as f:
-#     expImageData = pickle.load(f)
-# myGenerator.trainArr = expImageData
-
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 2: Implement the model
 
 # 2a Configure Hyperparameters
 nonLinearity = 'wire'         # type of nonlinearity eg: 'wire', 'siren', 'relu'
-maxEpochs = 2000            # Number of passes over the entire image
+maxEpochs = 5000            # Number of passes over the entire image
 minEpochs = 500                 # Number of minimum epochs before early stopping considered
-earlyStopping = False
+earlyStopping = True
+maxPoints = 206 ** 2
 # Learning Rate defined in image loop (needs to be adjusted per image)
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
-omega_0 = 20
-s_0 = 10
-parallelProcessingCount = 1 # NOTE: Change this according to available GPU memory
+omega_0 = 10
+s_0 = 30
+parallelProcessingCount = 1 # NOTE: DO NOT CHANGE THIS - if you need to, move the model instantiation inside the worker.
 # Network parameters
 hiddenLayers = 4   # Number of Hidden Layers in the MLP
-hiddenFeatures = 128   # Number of perceptron units per Hidden Layer
+hiddenFeatures = 192   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -114,7 +109,6 @@ def genCoordinates(W, H) -> torch.Tensor:
 def getDirs(mode:str) -> tuple:
     if visualizer:
         modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR", nodeType=nodeType)
-        # TODO: Should be allowed to run without this restriction. Revamp over the weekend
         if mode == "test" or mode == "val":
             print("Note: With visualizer enabled, all files will be saved to the same directory without distinguishing between train, test, and cross-validation. Ensure your filenames are unique.")
     else:
@@ -154,30 +148,32 @@ if saveVal:
 
 #------------------------------------------------------------------------------------------------------------------------
 # Custom learning rate scheduler, produced using trial and error.
+class LRSchedulerObject:
+    """
+    LR Scheduler for INR fitting
+    Parameters:
+        holdEpochs: number of epochs for which maximum LR is held
+        maxEpochs: maximum number of total epochs for which images can train for
+        decayBase: base of exponential decay (s.t. LR will be decayBase * maxLR after maxEpochs)
+    """
 
-
-class LRHoldScheduler:
-    def __init__(self, exponentialBase, holdEpochs=300, flatEpochs=2000):
-        """
-        Custom learning rate scheduler that combines recommended SIREN exponential decay with a constant LR hold period.
-        Using this scheme, the learning rate does not decline too early, and the network can quickly capture global features before
-        moving on to high-frequency features with lower learning rates.
-        """
+    def __init__(self, decayBase:float, holdEpochs: int, maxEpochs: int):
         self.holdEpochs = holdEpochs
-        self.flatEpochs = flatEpochs
-        self.exponentialBase = exponentialBase
+        self.maxEpochs = maxEpochs
+        self.decayBase = decayBase
 
-    def computeLR(self, epoch: int):
-        if epoch <= self.holdEpochs:
-            return 1.0
+    def getLRMultiplier(self, thisEpoch:int) -> float:
+        # Case one: 0 <= thisEpoch <= holdEpochs: return 1
+        # Case two: holdEpochs < thisEpoch <= maxEpochs
+        if thisEpoch <= self.holdEpochs:
+            return 1
         else:
-            # at epoch = holdEpochs it should be base LR
-            # at epoch = flatEpochs it should be final LR
-            decayProgress = (epoch - self.holdEpochs)/(self.flatEpochs - self.holdEpochs)
-            return self.exponentialBase ** min(decayProgress, 1)
+            decayExponent = (thisEpoch - self.holdEpochs)/(self.maxEpochs - self.holdEpochs)
+            return float((self.decayBase) ** decayExponent)
+
 
 #------------------------------------------------------------------------------- UPDATED LOGIC USING PARALLEL PROCESSING BELOW -----------------------------------
-def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bool=False, batchImages:bool=False) -> None:
+def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, mode:str, synchronous:bool=False, batchImages:bool=False):
     """
     Processes an INR for a single image/an average INR for a batch of images residing at imagePath with global hyperparameters.
     Has the option to use the queue asynchronous logger to prevent GPU I/O bottlenecks. 
@@ -224,7 +220,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float()/255.0 # (C, H, W) and normalize to float32 tensor
             gt = img_tensor.to(device)
             gt = gt.unsqueeze(0) # for consistency in shapes
-            maxEpochs = 10000 # config v3 # TODO: edit this
+            maxEpochs = 10000 # config v3 # TODO: CHANGE THIS BACK to 10k after range find test and remove rangeTestLR from arguments
         else:
             # Batch processing
             # Read image paths and determine the lowest resolution
@@ -261,50 +257,26 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
             processedTensors = [batchTransform(thisTensor) for thisTensor in allImagesTensors]
             gt = torch.stack(processedTensors, dim=0)
             T, C, H, W = gt.shape
-            maxEpochs = 20 # Avoid landing in a valley for prior init.
+            maxEpochs = 350 # Avoid landing in a valley for prior init.
             # Loading configured into normalized float32 image.
             
-        # Step 3: Instantiate a model for each image and move it to the device
-        model = models.get_INR(
-                nonLinearity,
-                in_features=2,
-                out_features=3,
-                hidden_features=hiddenFeatures,
-                hidden_layers=hiddenLayers,
-                outermost_linear=True,
-                bias=True,
-                complex=True,
-                rngSeed=42,
-                w_0=omega_0,
-                s_0=s_0,
-                hyperparameters_trainable=False,
-                prior_path=None
-            )
+        # Step 3: Reset the state dictionary of the model to the prior/standard initialization]
+        model.reset_weights(initialWeights)
 
-        model.to(device)
-        # model = torch.compile(model) DO NOT ENABLE THIS - THREADS CONFLICT WITH EACH OTHER AND COMPILING FAILS
 
         # Step 4: Setup optimization
-        # pixelsPerEpoch = 2578987  if H * W > 2578987 else (H * W) # number of pixels seen per epoch, 30% of pixels of median image given that the image is large enough.
-        pixelsPerEpoch = 42436
         # Early stopping configuration
         if earlyStopping:
             esObj = INREarlyStopping(minEpochs)
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
+        # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = 1.5e-3
-        # TODO: TODO: Look for a page in the notebook titled "ISSUE WITH ZEROED OUT GRADIENTS: FAILURE MODE" and take the steps there to review and correct the issue.
-        # TODO: Replace the learningRate fetch command with the new function when done. With low_res, I've used 5e-3 because it worked in Reyansh's case.
-        maxPoints = 42436
+        learningRate = utils_local.LRFunction(H)
+        maxPoints = 206 ** 2
         optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
-        scheduler = LambdaLR(optim, lambda x: 0.1 ** (x/maxEpochs))
-
-        # TODO: Refine this: new LR scheduler
-        # LR Scheduler: Cosine Annealing LR (spends more time at a higher learning rate, exploring SIREN features, before stabilizing at a microscopic local minimum)
-        # optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
-        # numRestarts = 1 # same as CosineAnnealingLR
-        # scheduler = LambdaLR(optim, LRSchedulerObject.computeLR)
-
+        # schedulerObject = LRSchedulerObject(0.1, 500, maxEpochs)
+        # scheduler = LambdaLR(optim, schedulerObject.getLRMultiplier)
+        scheduler = None
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # To eliminate spectral bias in MSE loss, include data about edges in the loss function.
         # Step 5a: Compute the Scharr gradients (x edges and y edges)
@@ -350,91 +322,107 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         fittingTime = 0
         indices_all = torch.randperm(H * W, device=device, dtype=torch.long)
         startPointer = 0
+        # --------------------------------------------------------------------------------------------------------------
         # Step 7: TRAINING LOOP
-        for epoch in tqdm.tqdm(range(maxEpochs), unit='epochs', desc='training epochs'):
-            # For loop for epochs runs till maximum permitted, but early stopping might kill training before it hits this value.
-            # Step 7a: Generate the full set of indices to be trained on in this epoch. 
-            # 1D tensor of size (HW - 1) eg: (50175, ) for a 224 x 224 image.
-            # Sample pixelsPerEpoch pixels from indices
-            endPointer = startPointer + pixelsPerEpoch
+        # Structure: We define an epoch to be when the model has seen maxPoints coordinates and backpropagated on them.
+        for epoch in tqdm.tqdm(range(maxEpochs), unit='epochs', desc=f'Fitting INR for image {index}'):
+            # -----------------------------------------------------------------------------------------------------------
+            # Step 7a: Generate the maxPoints indices to be trained on in this epoch.
+            endPointer = startPointer + maxPoints
             if endPointer <= len(indices_all):
-                indices = indices_all[startPointer:endPointer]
+                epochIndices = indices_all[startPointer:endPointer]
                 startPointer = endPointer if endPointer < len(indices_all) else 0
             else:
                 # wrap around the index array
-                indices = torch.cat([indices_all[startPointer:], indices_all[:endPointer % len(indices_all)]])
+                epochIndices = torch.cat([indices_all[startPointer:], indices_all[:endPointer % len(indices_all)]])
                 startPointer = endPointer % len(indices_all)
                 # IMPORTANT: Reshuffle the data everytime you have cycled through the entire array
                 indices_all = torch.randperm(H * W, device=device)
+            # -----------------------------------------------------------------------------------------------------------
+            # Step 7b: select the indices from the coordinates and the ground truth
+            epochX = fullCoords[:, epochIndices, ...]  # Input to INR: co-ordinates of that batch # (1, maxPoints, 2)
+            epochY = groundTruth[:, epochIndices, ...]  # Output of INR: signal values of that batch # (T, maxPoints, 3)
+            if useScharr:
+                # Select the gradient of the ground truth image
+                epochGrad = gt_grad[:, epochIndices, ...] # Gradient of output w.r.t x and y of shape (T, maxPoints, 2)
+            # -----------------------------------------------------------------------------------------------------------
+            # Step 7c(i): Forward propagate
+            epochYHat = model(epochX) # (T, maxPoints, 3)
+            with torch.no_grad():
+                # Store the predicted values in the running reconstruction
+                activeReconstruction[:, epochIndices, ...] = epochYHat
+            # Step 7c(ii): Backpropagate
+            # Loss function: MSELoss
+            epochMSELoss = (epochYHat - epochY).pow(2).mean()
+            # Loss function: scharr gradient loss
+            if useScharr:
+                # First, calculate the greyscale output of the predictions
+                epochYhat_greyscale = epochYHat.mean(dim=2, keepdim=True)
+                # Epsilon method to analytically calculate gradient
+                perturbation = 1e-4
+                # Perturb along x direction
+                perturbedEpochX_alongX = epochX.clone()
+                perturbedEpochX_alongX[..., 0] += perturbation  # shift the x coords slightly
+                epochYhat_alongX = model(perturbedEpochX_alongX).mean(dim=2, keepdim=True)
+                # Perturb along y direction
+                perturbedEpochX_alongY = epochX.clone()
+                perturbedEpochX_alongY[..., 1] += perturbation
+                epochYhat_alongY = model(perturbedEpochX_alongY).mean(dim=2, keepdim=True)
 
-            # Much simpler solution: just sample with replacement
-            # indices = torch.randint(0, H * W, (pixelsPerEpoch, ), device=device) # SAMPLE WITH REPLACEMENT - PERFORMANCE GAINS
+                # Numerical approximation
+                epochYHat_dy = (epochYhat_alongY - epochYhat_greyscale) / perturbation
+                epochYHat_dx = (epochYhat_alongX - epochYhat_greyscale) / perturbation
+                epochYhat_grad = torch.cat([epochYHat_dx, epochYHat_dy], dim=2)  # shape (T, maxPoints, 2)
 
-            # Step 7b: Generate random permutations of co-ordinates from 0 to (H * W) - 1 split into batches
-            for thisBatch in range(0, pixelsPerEpoch, maxPoints):
-                batchIndices = indices[thisBatch:thisBatch + maxPoints] # Sample an entire batch of indices.
-                batchX = fullCoords[:, batchIndices, ...]  # Input to INR: co-ordinates of that batch # (1, batchSize, 2)
-                batchY = groundTruth[:, batchIndices, ...]  # Output of INR: signal values of that batch # (T, batchSize, 3)
-                if useScharr:
-                    # Compute sample the gradient of the image at the same positions
-                    batchGrad = gt_grad[:, batchIndices, ...] # Gradient of output w.r.t x and y of shape (T, batchSize, 2)
+                # Scharr MSE
+                epochScharrLoss = scharrWeight * (epochYhat_grad - epochGrad).pow(2).mean()
+            else:
+                epochScharrLoss = 0
 
-                # 7b(i) FORWARD PROPAGATE
-                # Affine operator + SIREN
-                batchYhat = model(batchX) # (T, batchsize, 3)
-                with torch.no_grad():
-                    activeReconstruction[:, batchIndices, ...] = batchYhat    # Store the predicted values in the reconstruction for this batch.
-                
-                # 7(b)(ii) BACKWARD PROPAGATE
-                # Compute loss function:
-                # first, if scharr loss is needed then need gradient of batchYHat w.r.t coords
-                if useScharr:
-                    # First, calculate the greyscale output of the predictions
-                    batchYhat_greyscale = batchYhat.mean(dim=2, keepdim=True)
-                    # Epsilon method to analytically calculate gradient
-                    perturbation = 1e-4
-                    # Perturb along x direction
-                    perturbedBatchX_alongX = batchX.clone()
-                    perturbedBatchX_alongX[..., 0] += perturbation # shift the x coords slightly
-                    batchYhat_alongX = model(perturbedBatchX_alongX).mean(dim=2, keepdim=True)
-                    # Perturb along y direction
-                    perturbedBatchX_alongY = batchX.clone()
-                    perturbedBatchX_alongY[..., 1] += perturbation
-                    batchYhat_alongY = model(perturbedBatchX_alongY).mean(dim=2, keepdim=True)
+            epochLoss = epochMSELoss + epochScharrLoss
+            # Compute gradients and optimize
+            optim.zero_grad(set_to_none=True)
+            epochLoss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=0.5)
+            optim.step()
 
-                    # Numerical approximation
-                    batchYHat_dy = (batchYhat_alongY - batchYhat_greyscale)/perturbation
-                    batchYHat_dx = (batchYhat_alongX - batchYhat_greyscale)/perturbation
-
-                    batchYhat_grad = torch.cat([batchYHat_dx, batchYHat_dy], dim=2) # shape (T, batchsize 2)
-
-                    # Compute Loss and Gradient Descent
-                    batchLoss = (batchYhat - batchY).pow(2).mean()  + scharrWeight * (batchYhat_grad - batchGrad).pow(2).mean()
-                else:
-                    batchLoss = (batchYhat - batchY).pow(2).mean()
-                optim.zero_grad(set_to_none=True)
-                batchLoss.backward()
-                optim.step()
-            # End Step 7b: for loop for batch. Back to whole epoch now.
-
-            # Step 7c: Save the current epoch's MSE values after all batches have been complete. 
+            # Step 7(d): Save the current epoch's metrics
             with torch.no_grad():
                     # At the end of each epoch, save the MSE and PSNR
-                    MSEHistory[epoch] = ((groundTruth - activeReconstruction) ** 2).mean().item()
-                    PSNRHistory[epoch] = 10 * torch.log10(1/MSEHistory[epoch])
+                    MSEHistory[epoch] = epochLoss
+                    PSNRHistory[epoch] = 10 * torch.log10(1/epochLoss)
             # Arrays have been preserved because we may want to plot loss curves for INR fitting later
             
-            # Step 7d: LR Scheduler
-            scheduler.step()
+            # Step 7(e): LR Scheduler
+            if scheduler is not None:
+                scheduler.step()
 
-            # Step 7e: Update high score (best) records
+            # Step 7(e): Custom High-Frequency Step down Scheduler
+            if epoch == 450:
+                # 1. The Step Down: Cut the learning rate by 10x for precision mapping
+                for param_group in optim.param_groups:
+                    param_group['lr'] /= 10.0
+
+                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+                optim.state.clear()
+
+            if epoch >= 2000 and (epoch % 750 == 0):
+                # Final polish: Keep cutting the LR by a factor of 10x and then 2x to lock in the microscopic details
+                for param_group in optim.param_groups:
+                    if epoch == 2000:
+                        param_group['lr'] /= 10.0
+                    else:
+                        param_group['lr'] /= 2.0
+                optim.state.clear()
+
+            # Step 7f: Update high score (best) records
             if MSEHistory[epoch] < bestMSE:
                 bestModel = {k: v.clone() for k, v in model.state_dict().items()}
                 bestMSE = MSEHistory[epoch]
                 bestPSNR = PSNRHistory[epoch]
                 bestReconstruction = activeReconstruction.clone()
             
-            # Step 7f: Early stopping (considered after minEpochs)
+            # Step 7g: Early stopping (considered after minEpochs)
             if earlyStopping:
                 verdict = esObj.update(PSNRHistory[epoch])
                 if verdict:
@@ -449,7 +437,7 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
         # Step 9: Compute the final inference, its PSNR, and MSE
         model.eval()
         output_chunks = []
-        limit = 400000 # Cannot process the entire H * W tensor in memory at once.
+        limit = H * W # Cannot process the entire H * W tensor in memory at once.
         with torch.no_grad():
             for k in range(0, fullCoords.shape[1], limit):
                 chunk = fullCoords[:, k:k+limit, :]
@@ -488,7 +476,6 @@ def processImageINR(imagePath:str|list[str], index:int, mode:str, synchronous:bo
                         mode,
                         (W, H), 
                         maxPoints))
-
         # Step 11: return IMMEDIATELY (so all tensors are cleared for the next image to occupy VRAM)
         if device == "cuda":
             torch.cuda.empty_cache() # https://stackoverflow.com/questions/59129812/how-to-avoid-cuda-out-of-memory-in-pytorch (results in fragmentation and watchdog kills CUDA process after several thousand images being fit perfectly)
@@ -515,7 +502,7 @@ def logINRs(nodeNumber=0, verbose=False):
         if INRImageDump is None:
             break    # Exit, activated during threadff
         else:
-            # Generate Paths (DBDir is not read here since only the pickle files are dumped there from the driver function.
+            # Generate Paths (DBDir is not read here since only the pickle files are dumped there from the driver function.)
             if len(INRImageDump) == 4:
                 # Fitting failed
                 _, _, _, _, metricsDir = getDirs("train")
@@ -531,16 +518,18 @@ def logINRs(nodeNumber=0, verbose=False):
             else:
                 # Fitting was a success
                 # MSE and PSNR histories are not being read from the dump because we are not plotting per-image INR loss curves. Too much CPU overhead, but could be done in the future.
-                bestReconstruction, finalYHat, stateDictSave, MSEHistory, bestMSE, finalMSE, PSNRHistory, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, resolution, batchSize = INRImageDump
+                bestReconstruction, finalYHat, stateDictSave, MSEHistory, bestMSE, finalMSE, PSNRHistory, bestPSNR, finalPSNR, fittingTime, thisEpochs, learningRate, imagePath, index, mode, resolution, maxPoints = INRImageDump
                 modelDir, reconstructionDir, imageTensorDir, _, metricsDir = getDirs(mode)
                 # Save the data
                 os.chdir(modelDir)
                 torch.save(stateDictSave, f"{index}_model.pth")
-                os.chdir(imageTensorDir)
-                # Images are received as float32 tensors of shape (H, W, C), unclipped (i.e., values can be slightly outside [0, 1]).
-                # File 1: Save the unclipped, float32 image tensors
-                torch.save(bestReconstruction, f"{index}_rec_tensor_unclipped.pt")
-                torch.save(finalYHat, f"{index}_inference_tensor_unclipped.pt")
+                # TODO: Disabled raw tensor storage for now.
+                # os.chdir(imageTensorDir)
+                # # Images are received as float32 tensors of shape (H, W, C), unclipped (i.e., values can be slightly outside [0, 1]).
+                # # File 1: Save the unclipped, float32 image tensors
+                # torch.save(bestReconstruction, f"{index}_rec_tensor_unclipped.pt")
+                # torch.save(finalYHat, f"{index}_inference_tensor_unclipped.pt")
+
                 os.chdir(reconstructionDir)
                 # Save the images as PNG for visualization and ConvNet training
                 # NEED TO MANUALLY QUANTIZE IT
@@ -553,7 +542,7 @@ def logINRs(nodeNumber=0, verbose=False):
                 # The images are quantized in uint8 before being saved.
 
                 os.chdir(metricsDir)
-                logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | Batch Size: {batchSize} | Resolution: {resolution}.\n"
+                logString = f"{mode.upper()} IMAGE {index}: {imagePath} | MSE: best: {bestMSE} | MSE: final: {finalMSE} | PSNR: best: {bestPSNR} | PSNR: final: {finalPSNR} | Time: {fittingTime} | Epochs: {thisEpochs} | Learning Rate: {learningRate} | maxPoints: {maxPoints} | Resolution: {resolution}.\n"
                 with open(f"{mode}INRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
                     f.write(logString)
                 if verbose:
@@ -585,12 +574,12 @@ def logINRs(nodeNumber=0, verbose=False):
                 # Re-save the database after exception occurs
                 INRDBObject.to_pkl(visualizer)
 
-                # TODO: Remove this
                 plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
                 plt.xlabel("Epochs")
                 plt.ylabel("PSNR (dB)")
                 plt.title(f"PSNR history curve for image {index}")
-                plt.savefig(f"PSNRHistory.png")
+                plt.savefig(f"PSNRHistory_{index}.png")
+                plt.clf()
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
@@ -718,11 +707,8 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
-    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png"]
-    allIndices = [1656]
-    allModes = ["train"]
 
-    # Sharding logic for distributed training between 5090 and 6000 and on greatlakes nodes.
+    # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
     # endIdx is inclusive i
     # eg: if len(allImagePaths) = 100, endIdx = 99, not 100. 
@@ -742,15 +728,35 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
           f"Total pending: {len(allImagePaths)}\n"
           f"Machine has been assigned indices: from {startIdx} to {endIdx} inclusive.\n")
 
+    # Load the model once outside the training loop
+    model = models.get_INR(
+        nonLinearity,
+        in_features=2,
+        out_features=3,
+        hidden_features=hiddenFeatures,
+        hidden_layers=hiddenLayers,
+        outermost_linear=True,
+        bias=True,
+        complex=False,
+        rngSeed=42,
+        w_0=omega_0,
+        s_0=s_0,
+        hyperparameters_trainable=False,
+        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_192_4.pth"
+    )
+
+    model.to(device)
+    initialWeights = copy.deepcopy(model.state_dict())
+    model = torch.compile(model)
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelProcessingCount) as executor:
         # Jobs list for all images
         # If batching is false, submit them to the executor one-by-one. Otherwise, submit the first image alone as a list of images.
         if batchImages:
-            futures = [executor.submit(processImageINR, random.sample(allImagePaths, 10), 0, "train", batchImages=batchImages)]
+            futures = [executor.submit(processImageINR, model, initialWeights, random.sample(allImagePaths, 10), 0, "train", batchImages=batchImages)]
         else:
             futures = [
-                executor.submit(processImageINR, thisImagePath, thisIndex, thisMode) for thisImagePath, thisIndex, thisMode in zip(allImagePaths, allIndices, allModes)
+                executor.submit(processImageINR, model, initialWeights, thisImagePath, thisIndex, thisMode) for thisImagePath, thisIndex, thisMode in zip(allImagePaths, allIndices, allModes)
             ]
         # If a GPU thread crashes, we need to be able to find out if it was OOM/some other error.
         for future in concurrent.futures.as_completed(futures):
@@ -772,7 +778,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         with open(f"trainINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TRAIN Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (maxPoints): {maxPoints}\n")
             f.write(f"Number of images: {trainDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {trainDict['recMSEsum']/trainDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {trainDict['recPSNRsum']/trainDict['numImages']}\n")
@@ -785,7 +791,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for TEST Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (maxPoints): {maxPoints}\n")
             f.write(f"Number of images: {testDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {testDict['recMSEsum']/testDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {testDict['recPSNRsum']/testDict['numImages']}\n")
@@ -798,7 +804,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
             f.write(f"SUMMARY METRICS for VAL Dataset\n")
             f.write(f"-------------------------------------\n")
-            f.write(f"Pixels per epoch (for images large enough, else equals their resolution): {pixelsPerEpoch}\n")
+            f.write(f"Pixels per epoch (maxPoints): {maxPoints}\n")
             f.write(f"Number of images: {valDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction MSE: {valDict['recMSEsum']/valDict['numImages']}\n")
             f.write(f"Mean Best Reconstruction PSNR: {valDict['recPSNRsum']/valDict['numImages']}\n")
@@ -822,30 +828,28 @@ class INREarlyStopping:
 
     def __init__(self, 
                  minEpochs:int, 
-                 windowHorizon:int=100, 
-                 emaSmoothing:int=0.1, 
-                 dispersonEpsilon=0.01,
+                 windowHorizon:int=500, 
+                 emaSmoothing:float=0.3,
                  slopeEpsilon=1e-5 # tight bounds on slope
                  ):
         self.minEpochs = minEpochs
         self.windowHorizon = windowHorizon
         self.emaSmoothing = emaSmoothing
-        self.dispersonEpsilon = dispersonEpsilon
         self.slopeEpsilon = slopeEpsilon
         
         self.currentEpoch = 0
-        self.smoothedPSNRs = []
+        self.smoothedMSEs = []
 
-    def update(self, thisEpochPSNR) -> bool:
+    def update(self, thisEpochMSE) -> bool:
         """
         Call this function at the end of each epoch when the PSNR is ready.
         If it returns true, then command early stopping. Else, let the INR fitting continue.
         """
         # First, add the current PSNR to the history
         if self.currentEpoch == 0:
-            self.smoothedPSNRs.append(thisEpochPSNR.item())
+            self.smoothedMSEs.append(thisEpochMSE.item())
         else:
-            self.smoothedPSNRs.append(self.emaSmoothing * thisEpochPSNR.item() + (1 - self.emaSmoothing) * self.smoothedPSNRs[-1])
+            self.smoothedMSEs.append(self.emaSmoothing * thisEpochMSE.item() + (1 - self.emaSmoothing) * self.smoothedMSEs[-1])
         
         self.currentEpoch += 1
         # If we're in warmup, return false straight away. 
@@ -853,18 +857,19 @@ class INREarlyStopping:
             return False
         else:
             # Need to have tracked at least window epochs
-            if len(self.smoothedPSNRs) < self.windowHorizon: 
+            if len(self.smoothedMSEs) < self.windowHorizon:
                 return False
             # Fetch last self.window entries
-            window = self.smoothedPSNRs[-self.windowHorizon:]
-            q95, q05 = np.percentile(window, [95, 5])
+            window = self.smoothedMSEs[-self.windowHorizon:]
 
             # Calculate least squares model of the data
             x = np.arange(self.windowHorizon)
             slope, intercept = np.polyfit(x, window, 1)
-            print(f"EARLY STOPPING: current epoch {self.currentEpoch} | dispersion: {q95 - q05} | Slope: {slope}")
-            if (q95 - q05) < self.dispersonEpsilon and abs(slope) < self.slopeEpsilon:
+            if abs(slope) < self.slopeEpsilon:
                 return True
+            else:
+                # INR fitting has not yet converged
+                return False
             
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

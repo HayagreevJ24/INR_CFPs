@@ -1,0 +1,17 @@
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 0: ['/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/normal/eyePACS+IRF_train_21032_right_val_normal.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_17844_right_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_21384_right_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/test/dr/eyePACS_test_26785_left_test_dr_severity1.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_30000_right_train_dr_severity1.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/glaucoma/G1020_unsplit_image_659_val_glaucoma.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/aptos2019_train_7b49041cbf17_train_dr_severity3.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_32765_left_train_dr_severity3.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_train_41299_left_train_dr_severity2.png', '/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/ODIR_train_234_right_train_dr.png'] | MSE: best: 0.021417642012238503 | MSE: final: 0.021346746012568474 | PSNR: best: 16.692283630371094 | PSNR: final: 16.706684112548828 | Time: 3.809870719909668 | Epochs: 350 | Learning Rate: 0.0005 | maxPoints: 42436 | Resolution: (1556, 1556).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.021417642012238503
+Mean Best Reconstruction PSNR: 16.692283630371094
+Mean Final Reconstruction MSE: 0.021346746012568474
+Mean Final Reconstruction PSNR: 16.706684112548828
+Mean INR fitting time: 3.809870719909668
+Mean number of epochs trained for: 350.0

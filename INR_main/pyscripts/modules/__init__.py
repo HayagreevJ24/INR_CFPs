@@ -20,7 +20,13 @@ class AbstractINRNetwork(nn.Module, ABC):
     def load_from_prior(self):
         if self.prior_path is not None:
             prior_weights = torch.load(self.prior_path, map_location=next(self.parameters()).device)
+            prior_weights = {k.replace("_orig_mod.", ""): v for k, v in prior_weights.items()}
             self.load_state_dict(prior_weights)
+
+    def reset_weights(self, stateDictObject):
+        stateDictObject = {k.replace("_orig_mod.", ""): v for k, v in stateDictObject.items()}
+        self.load_state_dict(stateDictObject)
+
 
     @abstractmethod
     def forward(self, coords: torch.Tensor):

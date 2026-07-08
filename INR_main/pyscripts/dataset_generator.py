@@ -295,12 +295,13 @@ class DatasetDB:
         return tempDBObj
 
     # Save to dict
-    def to_pkl(self, visualizer):
+    def to_pkl(self, visualizer, verbose=False):
         if visualizer:
             dumpPath = self.masterPath / ".." / "INR_main" / "sample_visualizer" / "INR" / "active_config_db" / "dbConfig_afterTraining.pkl"
         else:
             dumpPath = self.masterPath / f'{self.datasetType}_res_INR_db/active_config_db/dbConfig_afterTraining.pkl'
-        print(f"Writing database to {str(dumpPath)}.")
+        if verbose:
+            print(f"Writing database to {str(dumpPath)}.")
         # Build a dictionary of the important instance attributes that cannot be reconstructed without reinstantiation commands
         saveDict = {
             "masterPath": self.masterPath,
