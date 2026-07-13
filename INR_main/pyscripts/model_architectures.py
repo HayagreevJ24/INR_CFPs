@@ -221,7 +221,7 @@ class DeepSetEncoder(nn.Module):
         To be consistent with pyTorch conventions, we have permuted dimensions within the forward phase instead of asking the user to transpose the input
         """
         # First reshape (b, 4, 512, 513) to (b, 4, 513, 512), since we are convolving across channels=input connections, that is the nn.linear behavior that Conv1D is intended to replicate.
-        # Progression: (b, 512, 513) -> (b, 513, 512) -> (b, 1024, 512) -> (b, 1024)
+        # Progression: (b, 513, 512) -> (b, 1024, 512) -> (b, 1024)
         x = torch.permute(x, (0, 1, 3, 2))
         fusedActivations = []
         # Apply contracting path
@@ -267,7 +267,7 @@ class DeepSetEncoder(nn.Module):
         # embed = self.instanceNormLayer(embed)
         # option 2
         embed = self.LayerNormLayer(embed)
-        # Output is still (32, 1, 512)
+        # Output is still (b, 1, 512)
         embed = embed.squeeze(1)
         return embed
 #---------------------------------------------------------------

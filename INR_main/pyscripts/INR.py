@@ -46,7 +46,7 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # Device being trained on for directory specifications: "gl" (greatlakes) or "local"
-nodeType = "gl"
+nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
 visualizer = False
@@ -65,8 +65,8 @@ numClasses = 6 # CHANGE THIS as needed
 
 # 2a Configure Hyperparameters
 nonLinearity = 'wire'         # type of nonlinearity eg: 'wire', 'siren', 'relu'
-maxEpochs = 5000            # Number of passes over the entire image
-minEpochs = 500                 # Number of minimum epochs before early stopping considered
+maxEpochs = 10000            # Number of passes over the entire image
+minEpochs = 2500                 # Number of minimum epochs before early stopping considered
 earlyStopping = True
 maxPoints = 206 ** 2
 # Learning Rate defined in image loop (needs to be adjusted per image)
@@ -126,6 +126,7 @@ def getDirs(mode:str) -> tuple:
 # 2d: Load the saved databases - fixed for reproducibility
 _, _, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
 
+print(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 
 
@@ -320,28 +321,39 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         bestModel = model.state_dict()
         thisEpochs = maxEpochs       
         fittingTime = 0
-        indices_all = torch.randperm(H * W, device=device, dtype=torch.long)
+        indices_all = torch.randperm(H * W, device=device, dtype=torch.int)
+        # Shuffle the coords and groundtruth according to the permutation generated in indices_all
+        shuffledCoords = fullCoords[:, indices_all, ...]
+        shuffledGT = groundTruth[:, indices_all, ...]
         startPointer = 0
         # --------------------------------------------------------------------------------------------------------------
         # Step 7: TRAINING LOOP
         # Structure: We define an epoch to be when the model has seen maxPoints coordinates and backpropagated on them.
-        for epoch in tqdm.tqdm(range(maxEpochs), unit='epochs', desc=f'Fitting INR for image {index}'):
+        for epoch in range(maxEpochs):
             # -----------------------------------------------------------------------------------------------------------
             # Step 7a: Generate the maxPoints indices to be trained on in this epoch.
             endPointer = startPointer + maxPoints
             if endPointer <= len(indices_all):
+                epochX = shuffledCoords[:, startPointer:endPointer, ...]
+                epochY = shuffledGT[:, startPointer:endPointer, ...]
                 epochIndices = indices_all[startPointer:endPointer]
-                startPointer = endPointer if endPointer < len(indices_all) else 0
             else:
-                # wrap around the index array
-                epochIndices = torch.cat([indices_all[startPointer:], indices_all[:endPointer % len(indices_all)]])
-                startPointer = endPointer % len(indices_all)
-                # IMPORTANT: Reshuffle the data everytime you have cycled through the entire array
-                indices_all = torch.randperm(H * W, device=device)
+                # Reshuffle the indices after cycling through the entire array
+                startPointer = 0
+                indices_all = torch.randperm(H * W, device=device, dtype=torch.int)
+                shuffledCoords = fullCoords[:, indices_all, ...]
+                shuffledGT = groundTruth[:, indices_all, ...]
+                endPointer = maxPoints
+                epochX = shuffledCoords[:, startPointer:endPointer, ...]
+                epochY = shuffledGT[:, startPointer:endPointer, ...]
+                epochIndices = indices_all[startPointer:endPointer]
+            startPointer = endPointer
+
+
             # -----------------------------------------------------------------------------------------------------------
             # Step 7b: select the indices from the coordinates and the ground truth
-            epochX = fullCoords[:, epochIndices, ...]  # Input to INR: co-ordinates of that batch # (1, maxPoints, 2)
-            epochY = groundTruth[:, epochIndices, ...]  # Output of INR: signal values of that batch # (T, maxPoints, 3)
+            # epochX is the Input to INR: co-ordinates of that batch # (1, maxPoints, 2)
+            # epochY is the output of INR: signal values of that batch # (T, maxPoints, 3)
             if useScharr:
                 # Select the gradient of the ground truth image
                 epochGrad = gt_grad[:, epochIndices, ...] # Gradient of output w.r.t x and y of shape (T, maxPoints, 2)
@@ -383,7 +395,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             # Compute gradients and optimize
             optim.zero_grad(set_to_none=True)
             epochLoss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=0.5)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             optim.step()
 
             # Step 7(d): Save the current epoch's metrics
@@ -405,14 +417,17 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
 
                 # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
                 optim.state.clear()
-
-            if epoch >= 2000 and (epoch % 750 == 0):
-                # Final polish: Keep cutting the LR by a factor of 10x and then 2x to lock in the microscopic details
+            elif epoch == 2000:
                 for param_group in optim.param_groups:
-                    if epoch == 2000:
-                        param_group['lr'] /= 10.0
-                    else:
-                        param_group['lr'] /= 2.0
+                    param_group['lr'] /= 10.0
+
+                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+                optim.state.clear()
+
+            elif epoch > 2000 and (epoch - 2000) % 750 == 0:
+                # 3. The Micro-Polish: Gentle 2x cuts every 750 epochs thereafter
+                for param_group in optim.param_groups:
+                    param_group['lr'] /= 2.0
                 optim.state.clear()
 
             # Step 7f: Update high score (best) records
@@ -453,10 +468,10 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # 10(a) Prepare tensors to be stored by moving them to the CPU using the non-blocking operator
         with torch.no_grad():
             # Reshape and move the reconstructions - float32 tensors, unclipped.
-            bestReconstruction = activeReconstruction.reshape(H, W, C).to("cpu", non_blocking=True)
-            finalYHat = finalYHat.reshape(H, W, C).to("cpu", non_blocking=True)  # Remains asynchronous - GPU doesn't wait for data to move through PcIe bus.
+            bestReconstruction = activeReconstruction.reshape(H, W, C).to("cpu", non_blocking=False)
+            finalYHat = finalYHat.reshape(H, W, C).to("cpu", non_blocking=False)  # Remains asynchronous - GPU doesn't wait for data to move through PcIe bus.
             # Model state dict also has to be moved to GPU to prevent VRAM explosions, if saving takes too long and by then next set of images need it.
-            stateDictSave = {k: v.to('cpu', non_blocking=True) for k, v in bestModel.items()}
+            stateDictSave = {k: v.to('cpu', non_blocking=False) for k, v in bestModel.items()}
         # 10(b) Push the dump to the queue for logging.
         if not synchronous:
             saveQueue.put(item=(bestReconstruction,
@@ -574,12 +589,12 @@ def logINRs(nodeNumber=0, verbose=False):
                 # Re-save the database after exception occurs
                 INRDBObject.to_pkl(visualizer)
 
-                plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
-                plt.xlabel("Epochs")
-                plt.ylabel("PSNR (dB)")
-                plt.title(f"PSNR history curve for image {index}")
-                plt.savefig(f"PSNRHistory_{index}.png")
-                plt.clf()
+                # plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
+                # plt.xlabel("Epochs")
+                # plt.ylabel("PSNR (dB)")
+                # plt.title(f"PSNR history curve for image {index}")
+                # plt.savefig(f"PSNRHistory_{index}.png")
+                # plt.clf()
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
@@ -711,7 +726,14 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
     # endIdx is inclusive i
-    # eg: if len(allImagePaths) = 100, endIdx = 99, not 100. 
+    # eg: if len(allImagePaths) = 100, endIdx = 99, not 100.
+
+    # Index Sharding for gen 2 INR residual training
+    residuaIndices = np.array(list(range(9636, 9687)) + list(range(12310, 12374)) + list(range(15030, 15061)) + list(range(17710, 17748)) + list(range(20389, 20435)) + list(range(23096, 23122)) + list(range(25752, 25809)) + list(range(28427, 28496)) + list(range(31101, 31182)) + list(range(33804, 33868)))
+    allImagePaths = list(np.array(allImagePaths)[residuaIndices])
+    allModes = list(np.array(allModes)[residuaIndices])
+    allIndices = list(np.array(allIndices)[residuaIndices])
+    print(f"Residual Training: {len(allImagePaths)}")
 
     if endIdx is None:
         endIdx = len(allImagePaths) - 1 # No distribution of training

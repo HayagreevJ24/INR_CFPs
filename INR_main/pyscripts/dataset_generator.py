@@ -591,37 +591,54 @@ class EncClassDataset(Dataset):
         NOTE: Loading on CPU first avoids GPU memory fragmentation from individual transfers.
         """
         # Load to CPU first (map_location='cpu') instead of directly to GPU
-        state_dict = torch.load(INRWeightFilePath, map_location='cpu')
+        state_dict = torch.load(INRWeightFilePath, map_location='cuda')
         # state_dict = utils_local.canonicalizeWeights(state_dict)
         # Collect all linear layers
-        linear_layer_names = []
-        for name in state_dict:
-            if "linear" in name:
-                layer_name = name.rsplit(".", 1)[0]
-                linear_layer_names.append(layer_name)
-        linear_layer_names = sorted(set(linear_layer_names))
+        """
+        Example wire layer naming sequence: _orig_mod.net.0.sineLayer.linear.weight, _orig_mod.net.0.sineLayer.linear.bias, ..., _orig_mod.net.(l+1).gaussLayer.linear.weight, _orig_mod.net.(l + 1).gaussLayer.linear.bias
+        """
 
-        if len(linear_layer_names) > 2:
-            hidden_layer_names = linear_layer_names[1:]
+        # Generate hidden layer parameter IDs for processing
+        layerTensors = []
+        # layer ID becomes (_orig_mod.)net.l.sineLayer.linear or (_orig_mod.)net.l.gaussLayer.linear, etc.
+
+        if self.activationFunction == "wire":
+            # Filter out hidden layers from state_dict_keys
+            # Firs compute nHidden
+
+            lastLayerParameterCount = 4 if "gaussLayer" in list(state_dict.keys())[-1] else 2
+            nHidden = ((len(state_dict.keys()) - lastLayerParameterCount) // 4) - 1 # divide by 4 since one wire layer has 4 params: gauss w, gauss b, sine w, sine b, and subtract one to exclude the first layer that maps coords to hidden states
+
+            # Traverse the state dict keys and extract the hidden gauss, sine weights and biases:
+            for layerIdx in range(1, nHidden + 1):
+                sineLayer_w = state_dict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.weight"] # (d, d)
+                sineLayer_b = state_dict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.bias"][..., torch.newaxis] # (d, 1)
+                sineLayer_concat = torch.cat([sineLayer_w, sineLayer_b], dim=1) # (d, d + 1)
+
+                gaussLayer_w = state_dict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.weight"]  # (d, d)
+                gaussLayer_b = state_dict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.bias"][..., torch.newaxis]  # (d, 1)
+                gaussLayer_concat = torch.cat([gaussLayer_w, gaussLayer_b], dim=1)  # (d, d + 1)
+
+                # METHOD 1: Concatenate and process them as separate hidden layers
+                # layerTensors.extend([sineLayer_concat, gaussLayer_concat])
+                # METHOD 2: Concatenate them row-wise and process them as though they are one hidden layer
+                combined = torch.cat([sineLayer_concat, gaussLayer_concat], dim=0) # (2d, d + 1)
+                layerTensors.append(combined)
+        elif self.activationFunction == "siren":
+            ...
         else:
-            hidden_layer_names = linear_layer_names
+            raise ValueError(f"Unrecognized activation function passed to INR dataset class: {self.activationFunction}. Expected one of 'siren', 'wire'.")
 
-        layer_matrices = []
-        for lname in hidden_layer_names:
-            W = state_dict[f"{lname}.weight"].float()  # shape: [d, d]
-            b = state_dict[f"{lname}.bias"].float().unsqueeze(1)  # shape: [d,1]
-            M = torch.cat([W, b], dim=1)  # [d, d+1]
-            layer_matrices.append(M)
 
         # Stack to form [L, d, d+1]
-        inr_tensor = torch.stack(layer_matrices, dim=0)
+        inr_tensor = torch.stack(layerTensors, dim=0)
 
         # Pin memory for faster GPU transfer during training loop batching
-        inr_tensor = inr_tensor.pin_memory()
+        # inr_tensor = inr_tensor.pin_memory()
 
         return inr_tensor
 
-    def __init__(self, INRWeightPathArr: list[str], yTensor:torch.Tensor, imagePaths:list[str], INRImageKeys:list[int], device, nonBaselineOption="weights", transform=None):
+    def __init__(self, INRWeightPathArr: list[str], yTensor:torch.Tensor, imagePaths:list[str], INRImageKeys:list[int], device, nonBaselineOption="weights", activation="wire", transform=None):
         """
         Holds the INR paths, corresponding ground truth labels, absolute image paths, INR keys, and any transforms. Device is passed to correctly map processWeights
         Can only be accessed by the DatasetDB class: do not access externally.
@@ -636,6 +653,7 @@ class EncClassDataset(Dataset):
         self.device = device   # You cannot fork CUDA contexts and ask dataloaders to allocate CUDA memory. Move them to CUDA in the training loop.
         # CPU is powerful enough to do whatever processing is needed.
         self.nonBaselineOption = nonBaselineOption
+        self.activationFunction = activation # The layer naming scheme (sineLayer, gaussLayer, etc., depends on this)
         self.transform = transform
 
         # Data modality checks
@@ -727,7 +745,7 @@ class BaselineDataset(Dataset):
                 v2.ToImage(), # tv_Image tensor class that stays on CPU
                 PinMemoryFunctor(), # pin it so it is allocated on non-pageable memory for DMA
                 v2.ToDtype(torch.float32, scale=True),
-                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])]
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])] # efficientNet/retFound normalization
             )
 
         # Eager loading

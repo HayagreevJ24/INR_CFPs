@@ -20,7 +20,6 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
 import utils_local
-import numpy as np
 from datetime import datetime
 import copy 
 
@@ -53,9 +52,9 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "low"
+DATASETTYPE = "high"
 # Dataset configurations
-baselines = True
+baselines = False
 baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
@@ -69,8 +68,8 @@ classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", 
 
 if not baselines:
     # Set global variables with hyperparameters
-    batchSize = 32
-    epochs = 500
+    batchSize = 64
+    epochs = 1000
     # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-4
@@ -93,13 +92,13 @@ else:
 # Hyperparameters for encoder + classifier suite alone
 activationType = "SIREN_weighted"
 seed = 42
-INRnumberOfNeurons = 128
-INRnumHidden = 4
-branchedPath = [128, 256]
+INRnumberOfNeurons = 192
+INRnumHidden = 4 # WIRE sine layer + gauss layer
+branchedPath = [192, 512]
 intermEmbedDim = 512
 fusedPath = [512, 512]
 embedDims = 512
-ClassifierHiddenDims = [256, 128, 64]
+ClassifierHiddenDims = [embedDims, 256, 128, 64]
 numpy.random.seed(seed)
 torch.manual_seed(seed)
 torch.cuda.manual_seed(seed)
@@ -312,8 +311,8 @@ def setupModel():
             pass # train and implement this later
     else:
         encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
-        # classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
-        classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
+        classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
+        # classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
         optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
@@ -383,8 +382,6 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         for thisX, thisY, _, _ in trainDataLoader:
             # The shapes below are for INR, not baselines.
             thisX = thisX.to(device) # (b, 4, 512, 513)
-            # B, L, D1, D2 = thisX.shape # [b, 4, 512, 513]
-            # thisX = thisX.permute(0, 2, 1, 3).reshape(B, D1, L * D2)# NOT view(B, L * D1, D2), shape = (b, 512, 2052)
             thisY = thisY.to(device)
             optimizer.zero_grad()
             thisYHat = trainModel(thisX)
@@ -421,7 +418,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
             # Store the metric of choice
             valPerClassMetricArr.append(valPerClassMetrics[trackingMetric])
             valMacroMetricArr.append(valMacroMetrics[trackingMetric])
-            print(f"Macro {trackingMetric} at epoch {epoch} = {valMacroMetrics[trackingMetric]} | Validation loss: {avgValLoss}")
+            # print(f"Macro {trackingMetric} at epoch {epoch} = {valMacroMetrics[trackingMetric]} | Validation loss: {avgValLoss}")
             if plotLossEMAS:
                 # First epoch: no smoothing to apply
                 if epoch == 0:
