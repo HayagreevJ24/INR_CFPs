@@ -3,7 +3,9 @@
 """
 This file implements the classes FCClassifier, CNNClassifier, and Encoder architectures to use the parameters generated in the INR file.
 """
-# PyTorch Main Libraries
+ import warnings
+
+ # PyTorch Main Libraries
 
 import torch
 from torch import Tensor
@@ -43,7 +45,7 @@ class Encoder(nn.Module):
         x = self.layers(xChannelsFirst)
         x, _ = torch.max(x, 2)
         return x
-#---------------------------------------------------------------
+#------------------------------------------------------------------------------------------------------------------------------
 # Step 2: Improved Encoder Architecture - Multi-Branch DeepSet with Global Attention
 # Code for PSWE adapted from here: https://github.com/navid-naderi/PSWE/blob/main/pswe.py
 
@@ -79,7 +81,7 @@ class PSWE(nn.Module):
 
     def get_slice(self, x:Tensor) -> Tensor:
         """
-        Slices sanples from distribution X ~ P_X
+        Slices samples from distribution X ~ P_X
         Input: B x samples x in_features tensor
         """
         return self.theta(x)
@@ -133,143 +135,155 @@ class AttentionPooler(nn.Module):
 class DeepSetEncoder(nn.Module):
     """
     TRIAL 2A: CROSS-LAYER CONVOLUTION WITH SLICED-WASSERSTEIN EMBEDDING
-    
-    We cannot convolve over the features/neurons of the INR weights, because they do not represent voxel space or a temporal sequence. 
-    The PointNet architecture (DeepSet) is a fantastic choice because it is engineered to work on unrodered sets of points (neurons in our case) and maintain permutation invariance.
-    The layers are treated separately to isoalte semantic representations: layer 1 (Gabor like features) vs layer 4 (more complex eye pathology). 
+
+    The PointNet architecture (DeepSet) is a fantastic choice because it is engineered to work on unordered sets of points (neurons in our case) and maintain permutation invariance.
+    The layers are treated separately to isolate semantic representations: layer 1 (Gabor like features) vs layer 4 (more complex eye pathology).
     Architecture described below. Please see the paper for the diagram. 
-    
-    INPUT: x.shape = (batch, hidden layers, number of Hidden layer Neurons, number of hidden layer neurons + bias if bias = true)
-    OUTPUT: a.shape = (embeddingDims, )
+
+    Notation: Let:
+        - l: Number of INR hidden layers
+        - w: width of each linear layer in the INR
+        - r: Number of rows of each incoming* parameter tensor (r = 2w when SIREN and Gauss layers are stacked row-wise; otherwise r = w)
+        - c: Number of columns of each incoming parameter tensor: c = w + 1
+        - b: batch size
+        - e: embeddingDims
+    *: incoming: row and column refer to the axial orientation of the tensors coming in. They can be permuted for processing, but will still be referred to with the letters r and c only.
+    See comments in self.forward() for clarity
+
+    INPUT: x.shape = (b, l, r, c)
+    OUTPUT: a.shape = (b, e)
     
     """
-    def __init__(self, hiddenNeurons:int, hiddenLayers:int, branchHiddenDims:list[int], intermEmbedDim:int, lcrossHiddenDims:list[int], finalEmbeddingDim:int, pool:str="globalMax", bias:bool=True, batchNorm=True) -> None:
+    @staticmethod
+    def normFactory(method, channelDims):
+        if method == "batch":
+            return nn.BatchNorm1d(channelDims)
+        elif method == "instance":
+            return nn.InstanceNorm1d(channelDims, affine=True, track_running_stats=False)
+        else:
+            warnings.warn(f"Unknown norm method: {method}. Normalization will not be applied.")
+            return nn.Identity()
+
+    @staticmethod
+    def poolFactory(method, channelDims, hiddenNeurons, poolingDimIndex=2):
+        if method == "globalMax":
+            return lambda x: torch.max(x, dim=poolingDimIndex, keepdim=False)[0]
+        elif method == "globalAverage":
+            return lambda x: torch.mean(x, dim=poolingDimIndex, keepdim=False)
+        elif method == "PSWE":
+            return PSWE(channelDims, channelDims, hiddenNeurons)
+        elif method == "attention":
+            return  AttentionPooler(channelDims)
+        else:
+            raise ValueError(f"Unknown pooling method encountered in pooling factory: {method}")
+
+    def __init__(self, hiddenNeurons:int, hiddenLayers:int, branchHiddenDims:list[int], embeddingDims:int, pool:str="globalMax", compression="one-shot", preEmbedDim=None, fusedPath=None, normType:str="instance") -> None:
         """
         Initializes the DeepSet encoder for the INRs.
         :param hiddenNeurons: Number of neurons in the INR's hidden layers.
         :param hiddenLayers: Depth of INR MLP.
-        :param branchHiddenDims: List of abstract dimensions for each layer's shared MLP (expanding path)
-        :param intermEmbeddingDim: Output features for each layer's shared MLP.
-        :param lcrossHiddenDims: List of abstract dimensions for layer-fused MLP (contracting path), should have length hiddenLayers - 2 (representation invariant)
-        :param pool: type of pooling (globalMax, globalAverage, multi-Channel, average)
-        :param bias: whether the INRs were trained with bias enabled
+        :param branchHiddenDims: List of abstract dimensions for each layer's shared MLP
+        :param embeddingDims: Dimension of latent space/embedding space.
+        :param pool: globalMax, globalAverage, PSWE, attention - type of pooling for embeddings.
+        :param compression: After the shared MLP has been applied, either one-shot pooling or staggered pooling can be applied.
+        :param preEmbedDim: If compression is staggered, the output features of shared MLP will be preEmbedDim, and the layer fusion 1D Conv will convert it via :param fusedPath into :param embeddingDims
+        :param normType: batch or instance norm
         """
+        # --------------------------------------------------------------------------------------------------------------
         super().__init__()
-        # Step 1: Construct the branched (per-layer) contracting path
-        self.intermEmbedDim = intermEmbedDim
-        self.hiddenLayers = hiddenLayers
-        self.contractingNetwork = []
-        self.pool = pool
-        # Feature volume follows (hiddenNeurons + bias (if true), branchHiddenDims[0], ... branchHiddenDims[-1], inermEmbedDim)
-        for h in range(hiddenLayers):
-            contracting = []
-            for i in range(len(branchHiddenDims)):
-                if i == 0:
-                    contracting.append(nn.Conv1d(hiddenNeurons + 1 if bias else hiddenNeurons, branchHiddenDims[i], 1)) # We have used Conv1D as an alternative to nn.linear, so as to avoid reshaping tensors everytime. 
-                    # contracting.append(nn.Linear(hiddenNeurons + 1 if bias else hiddenNeurons, branchHiddenDims[i]))
-                    if batchNorm:
-                        contracting.append(nn.BatchNorm1d(branchHiddenDims[i]))
-                    contracting.append(nn.ReLU())
-                else:
-                    contracting.append(nn.Conv1d(branchHiddenDims[i-1], branchHiddenDims[i], 1)) 
-                    # contracting.append(nn.Linear(branchHiddenDims[i], branchHiddenDims[i+1]))
-                    if batchNorm:
-                        contracting.append(nn.BatchNorm1d(branchHiddenDims[i]))
-                    contracting.append(nn.ReLU())
-            contracting.append(nn.Conv1d(branchHiddenDims[-1], intermEmbedDim, 1))
-            self.contractingNetwork.append(nn.Sequential(*contracting))
-        # Step 2: Construct the cross-layer convolution path
-        crossLayerConv = []
-        if (len(lcrossHiddenDims) != hiddenLayers - 2):
-            raise RuntimeError(f"Expected cross-layer convolution hidden dims to have length SIREN hidden layers - 2 = {hiddenLayers} - 2, got {len(lcrossHiddenDims)} instead for kernel_size = 2.")
-        # Feature count follows (intermEmbeddingDim, lcrossHiddenDims[0], ..., lcrossHiddenDims[-1], finalEmbeddingDim)
-        # If we are using dual pool, then the intermediate embedding dimension is twice that of specified.
-        # eg: 1024 from attention, 1024 from max, so 2048 => allPooled.shape = (B, 2048)
-        if len(lcrossHiddenDims)  == 0:
-            # If hidden layers == 2, then the entire crossConv idea breaks down, since only one conv step is needed to go from intermEmbedDim to finalEmbedding dim.
-            # Result of this is the below for loop and last append head are invalid.
-            # Instead:
-            # 1) Conv1D
-            # 2) relu
-            # 3) batchNorm over finalEmbedding dimensions
-            crossLayerConv.append(nn.Conv1d(intermEmbedDim * 2 if pool[0:4] == "Dual" else intermEmbedDim, finalEmbeddingDim, 2))
-            crossLayerConv.append(nn.ReLU())
-            crossLayerConv.append(nn.BatchNorm1d(finalEmbeddingDim))
+        # Step 1: Representation Invariant checks + set input/output dims for the branch network
+        if compression == "staggered":
+            assert preEmbedDim is not None and fusedPath is not None, "With compression type == staggered, expected preEmbedDim and fusedPath kwargs into DeepSetEncoder.__init__()"
+            assert len(fusedPath) == hiddenLayers - 2, f"Expected fusedPath to have h - 2 = {hiddenLayers} - 2 = {hiddenLayers - 2} dims, got {len(fusedPath)} dims instead."
+            branchOutputDims = preEmbedDim
+        elif compression == "one-shot":
+            branchOutputDims = embeddingDims
         else:
-            for i in range(len(lcrossHiddenDims)):
-                if i == 0:
-                    crossLayerConv.append(nn.Conv1d(intermEmbedDim * 2 if pool[0:4] == "Dual" else intermEmbedDim, lcrossHiddenDims[0], 2))
-                    crossLayerConv.append(nn.ReLU())
-                else:
-                    crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[i - 1], lcrossHiddenDims[i], 2))
-                    crossLayerConv.append(nn.ReLU())
-                crossLayerConv.append(nn.BatchNorm1d(lcrossHiddenDims[i])) # BatchNorm over output dims, regardless of whether the input is intermEmbed or a hidden dim
+            raise ValueError(f"Unknown compression type: {compression}")
+        branchInputDims = hiddenNeurons + 1
+        # --------------------------------------------------------------------------------------------------------------
+        # Step 2: Build the contracting network
+        # Conv1D channel dimension: c --> branchHiddenDims[0] --> ... branchHiddenDims[-1] ---> branchOutputDims
+        # Conv1D sequence dimension: r --> r --> ... (kernel size = 1, does not change)
+        # NOTE: (b, l, r, c) --> unbind (b, r, c) --> permute to put c in dim 1, as Conv1D expects channel dim to be dim 1 --> (b, c, r)
+        self.allLayersContracting = []
+        for h in range(hiddenLayers):
+            # First hidden layer
+            contracting = [nn.Conv1d(branchInputDims, branchHiddenDims[0], kernel_size=1),
+                           self.normFactory(normType, branchHiddenDims[0]),
+                           nn.ReLU()]
+            # Remaining hidden layers
+            for i in range(len(branchHiddenDims) - 1):
+                contracting.extend([
+                    nn.Conv1d(branchHiddenDims[i], branchHiddenDims[i + 1], kernel_size=1), # Linear layer
+                                   self.normFactory(normType, branchHiddenDims[i + 1]),   # normalization
+                    nn.ReLU()                                                             # output
+                ])
+            # Output layer
+            contracting.extend([
+                nn.Conv1d(branchHiddenDims[-1], branchOutputDims, kernel_size=1),
+                nn.ReLU()  # ----> This is new, the last activation function wasn't there before
+            ])
+            # Assign it to process exactly one hidden layer. Each hidden layer gets its own contracting network.
+            self.allLayersContracting.append(nn.Sequential(*contracting))
+        # --------------------------------------------------------------------------------------------------------------
+        # Step 3: Neuron pooler for output of branched network for each hidden layer
+        self.branchPooler = self.poolFactory(pool, branchOutputDims, hiddenNeurons, 2)
+        # --------------------------------------------------------------------------------------------------------------
+        # Step 4: But the layer compressor: either one-shot (max pooling) or staggered
+        layerCompressor = []
+        if compression == "staggered":
+            compressorInput = preEmbedDim
+            compressorHidden = fusedPath
+            compressorOutput = embeddingDims
 
-            crossLayerConv.append(nn.Conv1d(lcrossHiddenDims[-1], finalEmbeddingDim, 2))
-        self.contractingNetworkFinal = nn.ModuleList(self.contractingNetwork)
-        self.expandingNetwork = nn.Sequential(*crossLayerConv)
-        # option 1
-        self.InstanceNormLayer = nn.InstanceNorm1d(1, affine=True) # Different from BatchNorm - instance norm does across L dim (so per b, per channel). We want the 512 latent features to be normalized, so that is the L dim, and the "num_features" dim is 1.
-        # option 2
-        self.LayerNormLayer = nn.LayerNorm(finalEmbeddingDim)
-        self.PSWEPooler = PSWE(intermEmbedDim, intermEmbedDim, hiddenNeurons)
-        self.AttentionPooler = AttentionPooler(intermEmbedDim)
+            # First hidden layer
+            layerCompressor.extend([
+                nn.Conv1d(compressorInput, compressorHidden[0], kernel_size=2),
+                self.normFactory(normType, compressorHidden[0]),
+                nn.ReLU()
+            ])
+            # Remaining hidden layers
+            for i in range(len(compressorHidden - 1)):
+                layerCompressor.extend([
+                    nn.Conv1d(compressorHidden[i], compressorHidden[i + 1], kernel_size=2),
+                    self.normFactory(normType, compressorHidden[i + 1]),
+                    nn.ReLU()
+                ])
+            # Output layer
+            layerCompressor.extend([
+                nn.Conv1d(compressorHidden[-1], compressorOutput, kernel_size=2),
+                nn.ReLU()
+            ])
+            self.compressor = nn.Sequential(*layerCompressor)
+        elif compression == "one-shot":
+            # feature dimension coming in must be e = embeddingDims. Look at line 200 --> branchOutputDims = embeddingDims
+            # size must be (b, e, l) --> (b, e)
+            self.compressor = self.poolFactory(pool, embeddingDims, hiddenLayers, 2)
+        # --------------------------------------------------------------------------------------------------------------
+        # Step 5: Finally, include a layerNorm for the embeddings
+        self.embedLayerNorm = nn.LayerNorm(embeddingDims)
 
     def forward(self, x:Tensor) -> Tensor:
         """
-        Expects x in the form (batchSize, number of neurons, number of neurons + bias (optional) as specified above). 
+        x.shape: (b, l, r, c)
+        out.shape: (b, e)
         To be consistent with pyTorch conventions, we have permuted dimensions within the forward phase instead of asking the user to transpose the input
         """
-        # First reshape (b, 4, 512, 513) to (b, 4, 513, 512), since we are convolving across channels=input connections, that is the nn.linear behavior that Conv1D is intended to replicate.
-        # Progression: (b, 513, 512) -> (b, 1024, 512) -> (b, 1024)
-        x = torch.permute(x, (0, 1, 3, 2))
-        fusedActivations = []
-        # Apply contracting path
-        for i, thisHiddenLayer in enumerate(torch.unbind(x, dim=1)):
-            all = self.contractingNetworkFinal[i](thisHiddenLayer)
-            # Shape of output is (b, 1024, 512)
-            # Pool across dimension 2 (neurons) to get a single (1024,) vector per layer
-            if self.pool == "globalMax":
-                allPooled, _ = torch.max(all, dim=2)
-            elif self.pool == "globalAverage":
-                allPooled = torch.mean(all, dim=2)
-            elif self.pool == "PSWE":
-                allPooled = self.PSWEPooler(all)
-            elif self.pool == "Attention":
-                allPooled = self.AttentionPooler(all)
-            elif self.pool == "DualMax":
-                # ATTENTION produces a (B, 1024) vector
-                # max pool produces another (B, 1024) vector
-                # concatenate them into (B, 2048)
-                pool1 , _ = torch.max(all, dim=2)
-                pool2 = self.AttentionPooler(all)
-                allPooled = torch.cat([pool1, pool2], dim=1)
-            elif self.pool == "DualAverage":
-                pool1 = torch.mean(all, dim=2)
-                pool2 = self.AttentionPooler(all)
-                allPooled = torch.cat([pool1, pool2], dim=1)
-                # IMPORTANT: for these dual pooling methods, the intermediate embedding dimension is automatically doubled inside the crossLayer conv declarations.
-
-            # Shape of output is (b, intermEmbedDim) (assume intermEmbedDim is 1024 for further shape chasing)
-            fusedActivations.append(allPooled)
-        # Concatenate along SEQUENCE dimension
-        fusedActivations = torch.stack(fusedActivations, dim=2)
-        # Now, fusedActivations has shape (b, 1024, 4)
-        # Apply expanding path
-        embed = self.expandingNetwork(fusedActivations)
-        # Now, the embedding has shape (b, 512, 1)
-        # Instance normalize it. The input to instance norm is (b, 1, 512). It will calculate the mean and variance for each sample across the 512 latent features.
-        # DO not use layer norm, we want to keep track of the global mean and variance across the training data.
-        # EITHER (32, 1, 512) option 1 in notebook or (32, 512, 1) option 2 LayerNorm in notebook.
-        # For both layerNorm and instance norm the 512 dimension is the last one
-        embed = embed.permute(0, 2, 1)
-        # option 1
-        # embed = self.instanceNormLayer(embed)
-        # option 2
-        embed = self.LayerNormLayer(embed)
-        # Output is still (b, 1, 512)
-        embed = embed.squeeze(1)
-        return embed
+        # feature dimension is dim = 1. Reshape so that c sits at dim = 1
+        x = torch.permute(x, dims=(0, 1, 3, 2))  # (b, l, c, r)
+        # Step 1: Apply contracting path for each hidden layer
+        branchedNetOut = []
+        for h, thisHiddenLayer in enumerate(torch.unbind(x, dim=1)):
+            layerOut = self.allLayersContracting[h](thisHiddenLayer) # (b, branchOutputDims, r)
+            # Pool along r (neuron dimension)
+            layerOutPooled = self.branchPooler(layerOut)             # (b, branchOutputDims)
+            branchedNetOut.append(layerOutPooled)
+        # Step 2: Stack the branched network's outputs for each layer
+        branchedNetOut = torch.stack(branchedNetOut, dim=2)           # (b, branchOutputDims, l)
+        # Step 3: Apply the layer compressor
+        latentEmbeddings = self.embedLayerNorm(self.compressor(branchedNetOut))  # (b, e)
+        return latentEmbeddings
 #---------------------------------------------------------------
 # Step 2: Implement the classification layer: variant one - using fully-connected networks.
 class FCClassifier(nn.Module):
@@ -340,14 +354,6 @@ class DownstreamModel(nn.Module):
     def load_state_dict(self, state_dict: dict, **kwargs):
         self.encoderModel.load_state_dict(state_dict["encoderWeights"])
         self.classifierModel.load_state_dict(state_dict["classifierWeights"])
-
-    def train(self, **kwargs):
-        self.encoderModel.train()
-        self.classifierModel.train()
-
-    def eval(self, **kwargs):
-        self.encoderModel.eval()
-        self.classifierModel.eval()
 
 
 
