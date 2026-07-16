@@ -4,6 +4,7 @@ from . import AbstractINRNetwork
 from torch import nn
 from . import gauss
 from . import siren
+from . import neuronLocalizationRBF
 import numpy as np
 
 
@@ -19,15 +20,26 @@ class RealWIRELayer(nn.Module):
     z_omega = omega_0 * (W_omega * x + b_omega)
     a = cos(z_omega) * exp(-(scale)^2)
     Because this is an MFN and not a composition of activations, we do not need variance compensating initializations.
+
+    If the RBF kernel is enabled, then the activations for each neuron are gated by a gaussian RBF with a learned mean and learned spread for each neuron.
     """
 
-    def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
+    def __init__(self, in_features, out_features, is_first, s_0, omega_0, RBFKernelSetup, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
         self.sineLayer = siren.SineLayer(in_features, out_features, omega_0, is_first, init_weights=False, bias=bias, hyperparams_trainable=hyperparams_trainable, rngSeed=rngSeed)
         self.gaussLayer = gauss.GaussLayer(in_features, out_features, s_0, bias=bias, hyperparams_trainable=hyperparams_trainable)
 
+        if hyperparams_trainable:
+            self.omega_0 = nn.Parameter(torch.tensor(self.omega_0))
+            self.s_0 = nn.Parameter(torch.tensor(self.s_0))
+
+        if RBFKernelSetup["use"]:
+            self.RBFKernel = neuronLocalizationRBF.RBFKernel(RBFKernelSetup["W"], RBFKernelSetup["H"], out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
+        else:
+            self.RBFKernel = nn.Identity()
+
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
-        return self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+        return self.RBFKernel() * self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
 
 class ComplexWIRELayer(nn.Module):
     """
@@ -40,9 +52,10 @@ class ComplexWIRELayer(nn.Module):
     - A single linear layer of complex dtype is set to process preactivations
     - output is exp(j*omega_0 * preactivations - (s_0 * preactivations)^2)
     (where j is the imaginary unit)
+    If the RBF kernel is enabled, then the activations for each neuron are gated by a gaussian RBF with a learned mean and learned spread for each neuron.
     """
 
-    def __init__(self, in_features, out_features, is_first, s_0, omega_0, bias=True, hyperparams_trainable=False, rngSeed=42):
+    def __init__(self, in_features, out_features, is_first, s_0, omega_0, RBFKernelSetup, bias=True, hyperparams_trainable=False, rngSeed=42):
         super().__init__()
         # Parameter rngSeed is legacy and meant for RealWIRELayer. Not used here but included as kwarg to keep ctor signature the same for both types of wavelet layers.
         self.omega_0 = omega_0
@@ -63,11 +76,17 @@ class ComplexWIRELayer(nn.Module):
             self.omega_0 = nn.Parameter(torch.tensor(self.omega_0))
             self.s_0 = nn.Parameter(torch.tensor(self.s_0))
 
+        # Set up the RBF kernel
+        if RBFKernelSetup["use"]:
+            self.RBFKernel = neuronLocalizationRBF.RBFKernel(RBFKernelSetup["W"], RBFKernelSetup["H"], out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
+        else:
+            self.RBFKernel = nn.Identity()
+
     def forward(self, coords):
         lin = self.linear(coords)
         omega = self.omega_0 * lin
         scale = self.s_0 * lin
-        return torch.exp(1j * omega - scale.abs().square())
+        return self.RBFKernel() * torch.exp(1j * omega - scale.abs().square())
 
 
 
@@ -80,6 +99,7 @@ class INR(AbstractINRNetwork):
     - hidden_features: width of hidden layers
     - hidden_layers: number of hidden layers of that width
     - outermost_linear: whether the activation is applied to the last layer
+    - RBFKernelSetup: the RBF kernel initialization dictionary, containing W, H, anisotropic, and trainable as keys.
     - bias: if the linear layers should contain bias terms
     - complex: if this boolean is set to true, then complex wire will be used, which projects features onto the imaginary axis in the hidden layers.
     - rngSeed: Seed to initialize the weights of the model
@@ -98,6 +118,7 @@ class INR(AbstractINRNetwork):
             self.hidden_features = kwargs["hidden_features"]
             self.hidden_layers = kwargs["hidden_layers"]
             self.outermost_linear = kwargs["outermost_linear"]
+            self.RBFKernelSetup = kwargs["RBFKernelSetup"]
             self.bias = kwargs["bias"]
             self.complex = kwargs["complex"]
             self.rngSeed = kwargs["rngSeed"]
@@ -142,6 +163,7 @@ class INR(AbstractINRNetwork):
             True,
             self.s_0[0],
             self.omega_0[0],
+            self.RBFKernelSetup,
             bias=self.bias,
             hyperparams_trainable=self.hyperparameters_trainable,
             rngSeed=self.rngSeed
@@ -156,6 +178,7 @@ class INR(AbstractINRNetwork):
                 False,
                 self.s_0[thisLayer + 1],
                 self.omega_0[thisLayer + 1],
+                self.RBFKernelSetup,
                 bias=self.bias,
                 hyperparams_trainable=self.hyperparameters_trainable,
                 rngSeed=self.rngSeed
@@ -177,6 +200,7 @@ class INR(AbstractINRNetwork):
                 False,
                 self.s_0[-1],
                 self.omega_0[-1],
+                self.RBFKernelSetup,
                 bias=self.bias,
                 hyperparams_trainable=self.hyperparameters_trainable,
                 rngSeed=self.rngSeed
