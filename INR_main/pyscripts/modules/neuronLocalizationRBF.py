@@ -1,4 +1,7 @@
 # This file implements the gaussian RBF Kernel designed to localize neuron localizations in coordinate space.
+from _curses import init_color
+from mimetypes import init
+
 import torch
 from torch import nn
 
@@ -9,8 +12,6 @@ class RBFKernel(nn.Module):
     The module computes the 2D distance to the learned mean, normalizes it using the learned spread, and applies a gaussian PDF function to the sum of squared distances.
 
     Parameters for initialization:
-    W (int): width of the image (dim = 1, horizontal)
-    H (int): height of the image (dim = 0, vertical)
     d (int): Output dimension of hidden layer
     anisotropic (bool): if True, separate spread parameters will be used for each direction. If not, a single spread parameter will be used (1-isotropic)
     trainable (bool, default True): decides whether the mean and spread parameters and trainable or not
@@ -25,8 +26,8 @@ class RBFKernel(nn.Module):
         yFlat = torch.linspace(-1, 1, H) # (H, )
         xMesh, yMesh = torch.meshgrid([xFlat, yFlat], indexing="xy") # (H, W), (H, W)
         # flatten them again (row major form)
-        xMesh = xMesh.flatten(-1, 1) # (H * W, 1)
-        yMesh = yMesh.flatten(-1, 1) # (H * W, 1)
+        xMesh = xMesh.reshape(-1, 1) # (H * W, 1)
+        yMesh = yMesh.reshape(-1, 1) # (H * W, 1)
         # Stack them into the final coordinate tensor
         coords = torch.cat((xMesh, yMesh), dim=1)[torch.newaxis, ...] # (1, W * H , 2)
         return coords
@@ -39,7 +40,7 @@ class RBFKernel(nn.Module):
         - gamma is pulled from a gaussian distribution
         """
 
-        mu = torch.rand(1, 1, 2, d) # mu_x and mu_y for d neurons along dim=3
+        mu = 2 * torch.rand(1, 1, 2, d) - 1 # mu_x and mu_y for d neurons along dim=3
         if anisotropic:
             # Need 2 gammas for 2 directions (x and y)
             gamma = torch.randn(1, 1, 2, d)
@@ -48,14 +49,41 @@ class RBFKernel(nn.Module):
 
         return mu, gamma
 
-    def __init__(self, W: int, H: int, d: int, anisotropic: bool=True, trainable:bool=True):
+    def init_coords(self, WNew, HNew) -> None:
+        """"
+        Method used to reinitialize self.perNeuronCoords for each image.
+        """
+        self.perNeuronCoords = self.genCoordinates(WNew, HNew)  # (1, W * H, 2) for a single neuron (needs to be broadcasted d times along dim = 3)
+        # Move it to the device retroactively
+        self.perNeuronCoords = self.perNeuronCoords.to(device=self.mu.device)
+
+    def shuffle_coords(self, shuffle_indices) -> None:
+        """
+        Method used to shuffle self.perNeuronCoords as soon as the coordinates in the main training loop are shuffled.
+        """
+        self.perNeuronCoords = self.perNeuronCoords[:, shuffle_indices, ...]
+
+    def init_epochIndices(self, start, end):
+        """
+        Method used to set epoch indices. The epoch indices will be used to slice the neuron coords tensor so during forward() the correct coords for that batch are
+        applied by the RBF kernel.
+        """
+        self.epochIndicesStart = start
+        self.epochIndicesEnd = end
+
+
+    def __init__(self, d: int, anisotropic: bool=True, trainable:bool=True):
         super().__init__()
-        self.perNeuronCoords = self.genCoordinates(W, H)    # (1, W * H, 2) for a single neuron (needs to be broadcasted d times along dim = 3)
+        self.perNeuronCoords = None # This is initialized using self.init_coords, the helper function. The helper function is also called for each new image.
         # Ensure it is moved to cuda by registering it in the buffer.
         self.register_buffer('coords', self.perNeuronCoords, persistent=False)
 
         self.mu, self.gamma = self.init_weights(d, anisotropic)
         self.anisotropic = anisotropic
+
+        # Epoch indices: set by init_epochIndices helper function
+        self.epochIndicesStart = None
+        self.epochIndicesEnd = None
 
         # Make the parameters trainable if needed
         if trainable:
@@ -69,13 +97,13 @@ class RBFKernel(nn.Module):
     def forward(self) -> torch.Tensor:
         # The forward method does not expect any parameters: it starts from the static lookup table
         """
-        "input" (i.e. coords) (1, H * W, 2)
+        "input" (i.e. coords) (1, maxPoints, 2)
         step 1: calculate the squared norm to the mean along each dimension
         step 2: scale that norm by gamma in each dimension (broadcast for 1-isotropic)
         step 3: apply exponential to the scaled squared norms
         """
-        scaledL2 = self.gamma * ((self.perNeuronCoords.unsqueeze(-1) - self.mu) ** 2)  # (1, H * W, 2, d) squared distances to mu in each dimension, scaled by gamma
-        basis = torch.sum(scaledL2, dim=2, keepdim=False) # (1, H * W, d)
+        scaledL2 = (self.gamma ** 2) * ((self.perNeuronCoords.unsqueeze(-1)[:, self.epochIndicesStart:self.epochIndicesEnd] - self.mu) ** 2)  # (1, maxPoints, 2, d) squared distances to mu in each dimension, scaled by gamma
+        basis = torch.sum(scaledL2, dim=2, keepdim=False) # (1, maxPoints, d)
         gate = torch.exp(-basis)
 
         return gate

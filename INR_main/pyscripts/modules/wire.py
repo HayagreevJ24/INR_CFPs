@@ -34,12 +34,15 @@ class RealWIRELayer(nn.Module):
             self.s_0 = nn.Parameter(torch.tensor(self.s_0))
 
         if RBFKernelSetup["use"]:
-            self.RBFKernel = neuronLocalizationRBF.RBFKernel(RBFKernelSetup["W"], RBFKernelSetup["H"], out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
+            self.RBFKernel = neuronLocalizationRBF.RBFKernel(out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
         else:
-            self.RBFKernel = nn.Identity()
+            self.RBFKernel = None
 
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
-        return self.RBFKernel() * self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+        if self.RBFKernel is not None:
+            return self.RBFKernel() * self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+        else:
+            return self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
 
 class ComplexWIRELayer(nn.Module):
     """
@@ -78,16 +81,18 @@ class ComplexWIRELayer(nn.Module):
 
         # Set up the RBF kernel
         if RBFKernelSetup["use"]:
-            self.RBFKernel = neuronLocalizationRBF.RBFKernel(RBFKernelSetup["W"], RBFKernelSetup["H"], out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
+            self.RBFKernel = neuronLocalizationRBF.RBFKernel(out_features, anisotropic=RBFKernelSetup["anisotropic"], trainable=RBFKernelSetup["trainable"])
         else:
-            self.RBFKernel = nn.Identity()
+            self.RBFKernel = None
 
     def forward(self, coords):
         lin = self.linear(coords)
         omega = self.omega_0 * lin
         scale = self.s_0 * lin
-        return self.RBFKernel() * torch.exp(1j * omega - scale.abs().square())
-
+        if self.RBFKernel is not None:
+            return self.RBFKernel() * torch.exp(1j * omega - scale.abs().square())
+        else:
+            return torch.exp(1j * omega - scale.abs().square())
 
 
 class INR(AbstractINRNetwork):
@@ -99,7 +104,7 @@ class INR(AbstractINRNetwork):
     - hidden_features: width of hidden layers
     - hidden_layers: number of hidden layers of that width
     - outermost_linear: whether the activation is applied to the last layer
-    - RBFKernelSetup: the RBF kernel initialization dictionary, containing W, H, anisotropic, and trainable as keys.
+    - RBFKernelSetup: the RBF kernel initialization dictionary, containing use, anisotropic, and trainable as keys.
     - bias: if the linear layers should contain bias terms
     - complex: if this boolean is set to true, then complex wire will be used, which projects features onto the imaginary axis in the hidden layers.
     - rngSeed: Seed to initialize the weights of the model
@@ -119,6 +124,11 @@ class INR(AbstractINRNetwork):
             self.hidden_layers = kwargs["hidden_layers"]
             self.outermost_linear = kwargs["outermost_linear"]
             self.RBFKernelSetup = kwargs["RBFKernelSetup"]
+            # Check sub-keys of RBF dictionary
+            try:
+                _ = self.RBFKernelSetup["use"] and self.RBFKernelSetup["anisotropic"] and self.RBFKernelSetup["trainable"]
+            except KeyError as e:
+                raise KeyError(f"Missing keys in RBF Setup dict: {e}")
             self.bias = kwargs["bias"]
             self.complex = kwargs["complex"]
             self.rngSeed = kwargs["rngSeed"]
@@ -210,6 +220,39 @@ class INR(AbstractINRNetwork):
 
         # Load the state dict of prior if available
         super().load_from_prior()
+
+    def changeImageResolution(self, Wnew, Hnew):
+        """
+        If the RBF Kernel is in use inside WireLayer, the resolution needs to change for each new image.
+        This is so that the kernel can re-initialize in-place within the same module without having to
+        create a new instance of the INR class.
+        """
+
+        for thisModule in self.net.modules():
+            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
+                # Invoke the change image resolution method for each module
+                thisModule.init_coords(Wnew, Hnew)
+
+    def reshuffleKernel(self, shuffle_indices):
+        """
+        If the RBF kernel is in use inside Wirelayer, the coords tensor will have to be shuffled along with the main loop with the same indices used to shuffle the main coords.
+        Thi will ensure that when we batch them inside each epoch, the correct coords are used for computing the RBF and gating them.
+        """
+        for thisModule in self.net.modules():
+            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
+                thisModule.shuffle_coords(shuffle_indices)
+
+    def setEpochIndices(self, startNew, endNew):
+        """
+        If the RBF kernel is in use inside Wirelayer, the part of neuronCoords used for gating depends on which pixels are being processed by the entire batch.
+        Eg: for a 1000 * 1000 image, only 42436 pixels will exist in the wire activations at each gradient step.
+        The same 42436 pixels also need to be sliced from coordinate space to gate (multiply with) the activations.
+        """
+
+        for thisModule in self.net.modules():
+            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
+                # Invoke the helper method for each module
+                thisModule.init_epochIndices(startNew, endNew)
 
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
         output = self.net(coords)
