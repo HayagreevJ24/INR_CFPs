@@ -4,7 +4,7 @@
 This file implements the class INR for implementing stage 3 of the INR UROP Project.
 This file also implements baseline classifier architecutres, because much of the code here is reusable.
 """
-
+import math
 # Auxiliary Imports
 import os
 import pickle as pkl
@@ -21,7 +21,7 @@ import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
 import utils_local
 from datetime import datetime
-import copy 
+import copy
 
 # Configure matplotlib settings
 plt.gray()
@@ -38,7 +38,7 @@ from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR
 # For RetFound
 import timm
 from huggingface_hub import hf_hub_download
-from huggingface_hub import login 
+from huggingface_hub import login
 
 # Dataset API
 from dataset_generator import DatasetDB
@@ -54,22 +54,20 @@ torch.device(device)
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "high"
 # Dataset configurations
-baselines = False
+baselines = True
 baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
 nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
-baselineType = "efficientNet_b0"
-numClasses = 6
-classNames = ["AMD", "Diabetic Retinopathy", "Glaucoma", "Cataracts", "Myopia", "Normal"]
-# For binary classifier ablation study
-# classNames = ["Diabetic Retinopathy", "Normal"]
+baselineType = "efficientNet_b0_scratch"
+numClasses = 2
+classNames = ["AMD", "Normal"]
 # Hyperparameters
 
 if not baselines:
     # Set global variables with hyperparameters
     batchSize = 64
-    epochs = 1000
+    epochs = 500
     # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-4
@@ -81,6 +79,11 @@ else:
                 epochs = 50
                 lr = 1e-4
                 weightDecay = 1e-5
+            case "efficientNet_b0_scratch":
+                batchSize = 64
+                epochs = 300
+                lr = 1e-3 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly (and the significand is rounded to 1)
+                weightDecay = 1e-4
             case "retFound":
                 # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
                 batchSize = 16
@@ -90,15 +93,15 @@ else:
 
 
 # Hyperparameters for encoder + classifier suite alone
-activationType = "SIREN_weighted"
+activationType = "wire"
 seed = 42
-INRnumberOfNeurons = 192
-INRnumHidden = 4 # WIRE sine layer + gauss layer
-branchedPath = [192, 512]
-intermEmbedDim = 512
-fusedPath = [512, 512]
-embedDims = 512
-ClassifierHiddenDims = [embedDims, 256, 128, 64]
+INRRows = 384
+INRCols = 192 + 1 # weights + bias
+INRLayers = 4
+branchedPath = [192, 128]
+embedDims = 256
+ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
+
 numpy.random.seed(seed)
 torch.manual_seed(seed)
 torch.cuda.manual_seed(seed)
@@ -143,7 +146,8 @@ def processDatasets() -> tuple:
                                                  batchSize,
                                                  device,
                                                  nonBaselineOption=nonBaselineOption,
-                                                 baselineOption=baselineOption)
+                                                 baselineOption=baselineOption,
+                                                 activationFunction=activationType)
 
     return *dataloaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
@@ -152,7 +156,7 @@ def processDatasets() -> tuple:
 # Cross Entropy focal loss to downweight easily classified examples
 class CrossEntropyFocalLoss(nn.Module):
     """
-    Weighted, tuned focal loss for multi-class classification problems. 
+    Weighted, tuned focal loss for multi-class classification problems.
     params:
     alpha: tensor of size (c, ) where c is the number of classes, representing class weightings.
     gamma: tuning parameter, float
@@ -167,7 +171,7 @@ class CrossEntropyFocalLoss(nn.Module):
         self.classes = c
         self.reduction = reduction
         self.baseCriterion = torch.nn.CrossEntropyLoss(reduction='none')
-    
+
     def forward(self, logits: torch.Tensor, gt: torch.Tensor, epoch: int):
         # This wrapper expects gt as a tensor of long64 labels, NOT one-hot encoded.
         # logits: (B, classes) gt: (B, )
@@ -189,9 +193,7 @@ class CrossEntropyFocalLoss(nn.Module):
         else:
             return focalLoss
 
-
-
-class EfficientNetOptimizer:
+class EfficientNetFineTuningOptimizer:
     """
     Optimizer class for fine-tuning EfficientNet on domain shifted CFP data.
     Functionality:
@@ -267,7 +269,27 @@ class EfficientNetOptimizer:
         if self.currentEpoch >= self.epochUnfreezeThreshold:
             self.shallowConvOpt.step()
             self.deepConvOpt.step()
-
+#-------------------------------------------------------------------------------------------------------------
+class EfficientNetScratchScheduler:
+    """
+    Custom LR scheduler to train efficientNet from scratch
+    - for the first warmupEpochs: linear increase up to maxLR to prevent batchNorm destabilization
+    - for the rest of the epochs, CosineAnnealing LR decay so it begins at maxLR for warmupEpochs and ends at minLR for maxEpochs
+    """
+    def __init__(self, warmupEpochs, maxEpochs, maxLR, minLR):
+        self.warmupEpochs = warmupEpochs
+        self.maxEpochs = maxEpochs
+        self.maxLR = maxLR
+        self.minLR = minLR
+        self.minFrac = minLR/maxLR
+    def getFrac(self, epoch):
+        if epoch < self.warmupEpochs:
+            if self.warmupEpochs == 0:
+                return 1
+            else:
+                return self.minFrac + ((1 - self.minFrac)/ self.warmupEpochs) * epoch
+        else:
+            return (self.minLR + 0.5 * (self.maxLR - self.minLR) * (1 + math.cos(((epoch - self.warmupEpochs) * math.pi) / (self.maxEpochs - self.warmupEpochs)))) / self.maxLR
 
 def setupModel():
     if baselines:
@@ -276,8 +298,16 @@ def setupModel():
             model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
             print("Successfully loaded EfficientNet B0 weights!")
             model = model.to(device)
-            optimizer = EfficientNetOptimizer(model, lr, weightDecay)
-            LRScheduler = None # TODO: DEFINE THIS
+            optimizer = EfficientNetFineTuningOptimizer(model, lr, weightDecay)
+            LRScheduler = None # Fine-tuning does not require an LR scheduler
+        elif baselineType == "efficientNet_b0_scratch":
+            model = models.efficientnet_b0(weights=None) # Do not load imageNet weights right now
+            model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
+            print("Successfully loaded EfficientNet backbone (without ImageNet 1K weights)")
+            model = model.to(device)
+            # Set up optimizer and scheduler
+            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-6).getFrac)
         elif baselineType == "retFound":
             login(token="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") # hf access token
             print("Downloading/Loading RETFound weights from HuggingFace...")
@@ -310,13 +340,21 @@ def setupModel():
         elif baselineType == "resNet_50":
             pass # train and implement this later
     else:
-        encoder = DeepSetEncoder(INRnumberOfNeurons, INRnumHidden, branchedPath, intermEmbedDim, fusedPath, embedDims, pool="Attention", bias=True, batchNorm=True).to(device)
+        encoder = DeepSetEncoder(
+            hiddenRows=INRRows,
+            hiddenColumns=INRCols,
+            hiddenLayers=INRLayers,
+            branchHiddenDims=branchedPath,
+            embeddingDims=embedDims,
+            pool=("globalAverage", "globalAverage"), # We recommend using globalMax for both stages for rapid convergence.
+            compression="one-shot",
+            normType="none"
+        ).to(device)
         classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
-        # classifier = ProbeClassifier(hiddenDims=[embedDims, 256, 128], numClasses=numClasses).to(device)
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
         optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
-        LRScheduler = None # TODO: Implement later
+        LRScheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-7)
 
     # Loss function weights redefined for v3 dataset image counts.
     # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
@@ -327,7 +365,7 @@ def setupModel():
     # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)], dtype=torch.float32)
+    weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 
     # Return the setup
@@ -335,6 +373,7 @@ def setupModel():
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
 def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00):
+
     print("Starting Training Process....")
     # Initialize the training loss array(s)
     trainLossArr = []
@@ -367,11 +406,11 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
     if checkpoint:
         checkpointMetric = "accuracy" # TODO: Change this into a global variable later
         print(f"Validation checkpoint for INR classifier on {checkpointMetric} is enabled.")
-        bestModel = None
+        bestModel_stateDict = None
         bestEpoch = 0
         bestCheckpointMetric = float("-inf")
-
-    for epoch in tqdm(range(epochs), desc="Training Epochs"):
+    epochPBar = tqdm(range(epochs), desc="Training Epochs")
+    for epoch in epochPBar:
         onEpochStart(epoch)
         if not baselines:
             trainModel.train()
@@ -432,16 +471,18 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
                     macroEMA = valMacroMetrics[trackingMetric] * smoothing + valMacroMetricEMAArr[-1] * (1 - smoothing)
                     valMacroMetricEMAArr.append(macroEMA)
 
-
-        # Checkpointing logic for encoder + classifier (not baseline)
+        # Update the progress bar with the latest loss
+        epochPBar.set_postfix(loss=f"{avgLoss}")
+        # Checkpointing logic for encoder
         if checkpoint:
             if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
                 bestCheckpointMetric = valMacroMetrics[checkpointMetric]
-                bestModel = copy.deepcopy(trainModel.state_dict())
+                bestModel_stateDict = copy.deepcopy(trainModel.state_dict())
                 bestEpoch = epoch
-            
 
-    # Display and save loss trend.
+
+    # ------------------------------------------------------------------------------------------------------------------
+    # PLOTTING the loss and metrics
     fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(14, 5))
     axes[0].plot(epochArr, trainLossArr, color="blue", label="Training Loss")
     axes[0].plot(epochArr, valLossArr, color="red", label="Validation Loss")
@@ -503,11 +544,10 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
     os.chdir(assetsDir)
     plt.savefig("TrackedMetricsTrend.png", dpi=300, bbox_inches='tight')
 
-    # Save the best checkpoint
+    # Save the models: best (for checkpointing) and final
     if checkpoint:
-        torch.save(bestModel, f"trainModel_{bestEpoch}.pth")
-    else:
-        torch.save(trainModel.state_dict(), f"trainModel.pth")
+        torch.save(bestModel_stateDict, f"{assetsDir}/checkpoint/trainModel_checkpoint_{bestEpoch}.pth")
+    torch.save(trainModel.state_dict(), f"{assetsDir}/final/trainModel_final.pth")
 
     # Save training hyperparameters
     trainInformationDict = {
@@ -530,20 +570,26 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         trainInformationDict["trainableParams"] = [thisParam for thisParam in trainModel.parameters() if thisParam.requires_grad]
     else:
         trainInformationDict["INRActivation"] = type,
-        trainInformationDict["INRnumHidden"] = INRnumHidden,
-        trainInformationDict["INRnumberOfNeurons"] = INRnumberOfNeurons,
+        trainInformationDict["INRLayers"] = INRLayers,
+        trainInformationDict["INRWeightShape"] = (INRRows, INRCols)
         trainInformationDict["encoderType"] = type(trainModel.encoderModel),
         trainInformationDict["classifierType"] = type(trainModel.classifierModel),
         trainInformationDict["encoderBranchedPath"] = branchedPath,
-        trainInformationDict["intermEmbedDim"] = intermEmbedDim,
-        trainInformationDict["fusedPath"] = fusedPath,
-        trainInformationDict["embedDims"] = embedDims
+        trainInformationDict["embedDims"] = embedDims,
         trainInformationDict["classifierHiddenDims"] = ClassifierHiddenDims
 
     with open("trainInformation.pkl", "wb") as f:
         pkl.dump(trainInformationDict, f)
 
-    return trainModel
+
+    # Returning from function: Return the final model (trainModel), and instantiate another model and populate it with bestModel_stateDict
+    if checkpoint:
+        bestModel, _, _, _ = setupModel()
+        bestModel.load_state_dict(bestModel_stateDict)
+    else:
+        bestModel = None
+
+    return trainModel, bestModel # Final model, best model
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 4: Evaluate
@@ -611,7 +657,7 @@ def eval(model, dataLoader, device):
                 classTNs[c] += 1
 
     # Compute accuracy, sensitivity, specificity, and F1 score for the whole multi-class problem.
-    # Micro-metrics: Sum raw TPs, FNs, FPs, TNs across classes. 
+    # Micro-metrics: Sum raw TPs, FNs, FPs, TNs across classes.
     # Macro-metrics: Unweighted average of binary classification metircs per class.
     # accuracy = (TPs + TNs)/(total images)
     # sensitivity = TPs/(TPs + FNs)
@@ -650,7 +696,7 @@ def eval(model, dataLoader, device):
     }
 
     # Compute Confusion matrix
-    # Confusion matrix is a heat map spanning predicted class on one and actual class along another. The values are the number of images of the actual class with the given predicted class. 
+    # Confusion matrix is a heat map spanning predicted class on one and actual class along another. The values are the number of images of the actual class with the given predicted class.
     # classNames = ["AMD", "Cataract", "Diabetic Retinopathy", "Glaucoma", "Myopia", "Normal"]
     for x, y in zip(allPreds, allLabels):
         confusionMatrix[y][x] += 1
@@ -704,7 +750,7 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
             f.write(metrics_string.strip())  # Use .strip() to remove leading/trailing whitespace
             # Now, write the individual predictions of the model, the labels, image paths, and INR keys
             f.write("\n----------------------------------------------------\n")
-            f.write("Individual Prediction Data:\n") 
+            f.write("Individual Prediction Data:\n")
             f.write(f"{'INR Dataset Key':<15} | {'File Path':<105} | {'Prediction':<25} | {'Ground Truth':<25}\n")
             f.write("-" * 174 + "\n")
             for (thisPred, thisLabel, thisPath, thisKey) in zip(allPreds, allLabels, allPaths, allImageKeys):
@@ -725,11 +771,11 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     plt.tight_layout()
     image_path = os.path.join(assetsDir, f"{dataset_name.lower()}ConfusionMatrix.png")
     try:
-        plt.savefig(image_path, dpi=300) 
+        plt.savefig(image_path, dpi=300)
     except Exception as e:
         print(f"Error saving {dataset_name} confusion matrix to file: {e}\n")
     else:
-        print(f"Successfully saved {dataset_name} confusion matrix to {image_path}\n")  
+        print(f"Successfully saved {dataset_name} confusion matrix to {image_path}\n")
 # ------------------------------------------------------------------------------------------------------------
 # Step 7: Visualizing the Latent Space using dimensionality reduction techniques
 
@@ -780,7 +826,7 @@ def main():
     trainModel, optimizer, LRScheduler, criterion = setupModel()
 
     # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    trainModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    finalModel, checkpointModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
 
     # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
@@ -799,13 +845,22 @@ def main():
     #     trainModel[1].load_state_dict(classifierDict)
     # # # # TODO: stop commenting here
 
-    trainMetrics = eval(trainModel, trainDataloader, device)
-    testMetrics = eval(trainModel, testDataLoader, device)
-    valMetrics = eval(trainModel, valDataLoader, device)
+    # Final evaluation and save
+    if checkpoint:
+        trainMetrics = eval(checkpointModel, trainDataloader, device)
+        testMetrics = eval(checkpointModel, testDataLoader, device)
+        valMetrics = eval(checkpointModel, valDataLoader, device)
+        log_metrics(trainMetrics, "train_checkpoint", f"{assetsDir}/checkpoint")
+        log_metrics(testMetrics, "test_checkpoint", f"{assetsDir}/checkpoint")
+        log_metrics(valMetrics, "val_checkpoint", f"{assetsDir}/checkpoint")
 
-    log_metrics(trainMetrics, "train", assetsDir)
-    log_metrics(testMetrics, "test", assetsDir)
-    log_metrics(valMetrics, "val", assetsDir)
+    # Save the final model regardless. If checkpointing is enabled both are saved in their own subdirectories.
+    trainMetrics = eval(finalModel, trainDataloader, device)
+    testMetrics = eval(finalModel, testDataLoader, device)
+    valMetrics = eval(finalModel, valDataLoader, device)
+    log_metrics(trainMetrics, "train_final", f"{assetsDir}/final")
+    log_metrics(testMetrics, "test_final", f"{assetsDir}/final")
+    log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
 
     # # Dimensionality reduction for encoder starts here
     # assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="classifier", purpose="metrics")
