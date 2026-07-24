@@ -15,7 +15,6 @@ The following dataloader generation capabilities are provided for the class:
 3) Baseline classifier
 
 """
-import os
 # Important Imports
 import warnings
 from pathlib import Path
@@ -23,10 +22,12 @@ import random
 from typing import MutableSequence
 import pickle as pkl
 
+
 from PIL import Image
 # PyTorch API
 import torch
-from datasets.utils import tqdm
+from tqdm import tqdm
+
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
 
@@ -313,7 +314,7 @@ class DatasetDB:
             "testArr": self.testArr,
             "valArr": self.valArr
         }
-        # TODO: Make sure that INR is reading from the active config directory
+
         with open(dumpPath, "wb") as f:
             pkl.dump(saveDict, f)
 
@@ -424,8 +425,8 @@ class DatasetDB:
                 testImagesDir = self.masterPath / f"{self.datasetType}_res_data/test/{self.classNames[argspecIndex]}"
                 testImagePaths = sorted([p.resolve() for p in testImagesDir.iterdir() if p.is_file() and p.suffix.lower() in [".png", ".jpg", ".jpeg"]])
                 if args[i][2] != "all":
-                    testImagePaths = random.sample(testImagePaths, args[argspecIndex][2])
-                    self.numTest += args[argspecIndex][2]
+                    testImagePaths = random.sample(testImagePaths, args[i][2])
+                    self.numTest += args[i][2]
                 else:
                     self.numTest += len(testImagePaths)
                 for j, thisImage in enumerate(testImagePaths):
@@ -436,8 +437,8 @@ class DatasetDB:
                 valImagePaths = sorted([p.resolve() for p in valImagesDir.iterdir() if
                                      p.is_file() and p.suffix.lower() in [".png", ".jpg", ".jpeg"]])
                 if args[i][3] != "all":
-                    valImagePaths = random.sample(valImagePaths, args[argspecIndex][3])
-                    self.numVal += args[argspecIndex][3]
+                    valImagePaths = random.sample(valImagePaths, args[i][3])
+                    self.numVal += args[i][3]
                 else:
                     self.numVal += len(valImagePaths)
                 for j, thisImage in enumerate(valImagePaths):
@@ -485,7 +486,7 @@ class DatasetDB:
 
 
      # Torch API Interface: Dataset and dataloader production
-    def getDataLoaders(self, baselines: bool,  batchSize:int, device, nonBaselineOption = "weights", baselineOption="images") -> tuple[DataLoader, DataLoader, DataLoader]:
+    def getDataLoaders(self, baselines: bool,  batchSize:int, device, nonBaselineOption = "weights", baselineOption="images", activationFunction="wire") -> tuple[DataLoader, DataLoader, DataLoader]:
         """
         nonBaselineOption is by default weights, i.e., the hidden layers are processed and provided.
         Can also be activations to exploit function space data.
@@ -550,7 +551,8 @@ class DatasetDB:
                     yTensor=processedData[splitType]["classIndices"],
                     keyArr=processedData[splitType]["INRIndices"],
                     device=device,
-                    baselineOption=baselineOption
+                    baselineOption=baselineOption,
+
                 )
             else:
                 datasetObjects[splitType] = EncClassDataset(
@@ -560,6 +562,7 @@ class DatasetDB:
                     INRImageKeys=processedData[splitType]["INRIndices"],
                     device=device,
                     nonBaselineOption=nonBaselineOption,
+                    activation=activationFunction,
                     transform=None
                 )
 
@@ -578,10 +581,29 @@ class DatasetDB:
 # _______________________________________________________________________________________________
 # Part 2a: Implement the Encoder + Classifier data loader.
 class EncClassDataset(Dataset):
+    def stackWeights(self, INRWeightFilePaths: list[str]) -> dict[str, torch.Tensor]:
+        """
+        Processes INR weights for a batch of images.
+        Weights and biases of corresponding layers are stacked along a batch dimension to pass into torch.vmap and torch.func.
+        Inputs:
+            1. List of INR Weight file paths
+        Outputs:
+            INRTensorStackedDict: A dictionary containing tensors stacked along the weight dimension.
+        """
 
-    def processActivations(self, INRWeightFilePath: str) -> torch.Tensor:
-        pass
-        # TODO
+        allWeightDicts = []
+
+        for path in tqdm(INRWeightFilePaths, unit="weight dicts", desc="Stacking INR weight dictionaries for activation probing"):
+            rawDict = torch.load(path, map_location=self.device)
+            # Clean the compile prefix and prepend the wrapper's attribute name
+            weightDict = {f"baseModel.{k.replace('_orig_mod.', '')}": v for k, v in rawDict.items()}
+            allWeightDicts.append(weightDict)
+
+        # Stack the weight dictionary at corresponding key positions
+        stackedWeightDictionary = {k: torch.stack([d[k] for d in allWeightDicts], dim=0) for k in allWeightDicts[0].keys()}
+
+        return stackedWeightDictionary
+
 
     def processWeights(self, INRWeightFilePath: str) -> torch.Tensor:
         """
@@ -591,7 +613,7 @@ class EncClassDataset(Dataset):
         NOTE: Loading on CPU first avoids GPU memory fragmentation from individual transfers.
         """
         # Load to CPU first (map_location='cpu') instead of directly to GPU
-        state_dict = torch.load(INRWeightFilePath, map_location='cuda')
+        state_dict = torch.load(INRWeightFilePath, map_location=self.device)
         # state_dict = utils_local.canonicalizeWeights(state_dict)
         # Collect all linear layers
         """
@@ -630,7 +652,7 @@ class EncClassDataset(Dataset):
             raise ValueError(f"Unrecognized activation function passed to INR dataset class: {self.activationFunction}. Expected one of 'siren', 'wire'.")
 
 
-        # Stack to form [L, d, d+1]
+        # Stack to form [L, d (or 2d), d+1]
         inr_tensor = torch.stack(layerTensors, dim=0)
 
         # Pin memory for faster GPU transfer during training loop batching
@@ -643,11 +665,9 @@ class EncClassDataset(Dataset):
         Holds the INR paths, corresponding ground truth labels, absolute image paths, INR keys, and any transforms. Device is passed to correctly map processWeights
         Can only be accessed by the DatasetDB class: do not access externally.
         """
-        # TODO: Once probing is complete, rewrite dataset to process the weights just like in the Baseline Dataset class, based on whether input to model is weights or activations.
-        # TODO: Accept just INR indices into the dataset object, and migrate processWeights and processActivations to this dataset class.
         # TODO: Finally, inside of getitem or __init__ for the Dataset, create and store xTensor(s). Two options either lazy load (which allows for num_workers/dataloader interface, just gotta change map_location everywhere to CPU and move to device in training loop), or load everything into ctor and just index inside of __getitem__.
         self.INRWeightPathArr = INRWeightPathArr
-        self.yTensor = yTensor
+        self.yTensor = yTensor.pin_memory()
         self.imagePaths = imagePaths
         self.INRImageKeys: list[int] = INRImageKeys
         self.device = device   # You cannot fork CUDA contexts and ask dataloaders to allocate CUDA memory. Move them to CUDA in the training loop.
@@ -656,38 +676,55 @@ class EncClassDataset(Dataset):
         self.activationFunction = activation # The layer naming scheme (sineLayer, gaussLayer, etc., depends on this)
         self.transform = transform
 
-        # Data modality checks
-        # Unlike baseline, single step processing can be done using function call, don't need transforms and functors.
-        # ["weights", "activations"]
+        # TODO: REMOVE THIS - BALANCED SUBSET OF THE DATA
+        # # Find unique indices
+        # uniqueIndices = torch.unique(self.yTensor)
+        # classSamples = torch.tensor(list(len(torch.where(yTensor == thisVal)[0]) for thisVal in uniqueIndices))
+        # n_samples = torch.min(classSamples).item()
+        #
+        # # Sample n_samples from each class
+        # sampleIndices = []
+        # for thisClass in uniqueIndices:
+        #     sampleIndices.append(torch.where(yTensor == thisClass)[0][0:n_samples])
+        # sampleIndices = torch.cat(sampleIndices, dim=0).numpy()
+        #
+        # self.INRWeightPathArr = np.array(self.INRWeightPathArr)[sampleIndices].tolist()
+        # self.yTensor = self.yTensor[sampleIndices]
+        # self.imagePaths = np.array(self.imagePaths)[sampleIndices].tolist()
+        # self.INRImageKeys = np.array(self.INRImageKeys)[sampleIndices].tolist()
+        # TODO: Stop Removing here
 
-        # NOTE: Eager loading on CPU with pinned memory to avoid GPU memory fragmentation.
-        # Batches will be moved to GPU in the training loop as needed.
-        # This pattern ensures coalesced memory transfers instead of individual ones.
+        # IMPORTANT: INRTensorArr Loading scheme
+        # 1. softmax labels are always pinned to DMA
+        # 2. INR weights are processed within the dataset eagerly
+        # 3. INR activations are probed inside train_encoder+classifier.py
 
-        # Eager loading on CPU:
         if self.nonBaselineOption == "weights":
+            # Eager loading
             INRTensorArr = list(map(self.processWeights, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing weights on CPU (pinned for GPU transfer)")))
+            self.INRTensors = torch.stack(INRTensorArr, dim=0)
         elif self.nonBaselineOption == "activations":
-            INRTensorArr = list(map(self.processActivations, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing activations on CPU (pinned for GPU transfer)")))
+            # INR Tensors are generated inside the training loop, not in the dataloader or dataset.
+            # The only task delegated to the dataloader is the quick stacking of weights
+            self.stackedINRWeightDict = self.stackWeights(self.INRWeightPathArr)
         else:
             raise ValueError(
                 f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
-        self.INRTensors = torch.stack(INRTensorArr, dim=0)
 
 
     def __len__(self):
         return len(self.yTensor)
 
     def __getitem__(self, index: int):
-        # if self.nonBaselineOption == "weights":
-        #     thisX = self.processWeights(self.INRWeightPathArr[index])
-        # elif self.nonBaselineOption == "activations":
-        #     thisX = self.processActivations(self.INRWeightPathArr[index])
-        # else:
-        #     raise ValueError(f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
 
-        thisX = self.INRTensors[index].to(device=self.device, non_blocking=True)
-        thisY = self.yTensor[index].to(device=self.device, non_blocking=True)
+        if self.nonBaselineOption == "weights":
+            # Eager loading: fetch the tensor already sitting on the GPU
+            thisX = self.INRTensors[index]
+        elif self.nonBaselineOption == "activations":
+            # Outsource probing to the training loop: Just return the INR index directly
+            thisX = index
+            # thisX = self.processActivations(self.INRWeightPathArr[index])
+        thisY = self.yTensor[index]
         thisPath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisPath, thisImageKey

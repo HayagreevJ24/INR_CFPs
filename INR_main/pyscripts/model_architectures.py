@@ -3,7 +3,8 @@
 """
 This file implements the classes FCClassifier, CNNClassifier, and Encoder architectures to use the parameters generated in the INR file.
 """
- import warnings
+import warnings
+from typing import Any
 
  # PyTorch Main Libraries
 
@@ -20,7 +21,9 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 torch.device(device)
 #-----------------------------------------------
 # Hyperparameters
-dropoutProb = 0
+encoderDropoutProb = 0
+attentionDropoutProb = 0
+classifierDropoutProb = 0
 kernelSizeEnc = 1
 #-----------------------------------------------
 # Step 1: Implement the encoder to transform the INR into a latent embedding which is then fed into the classifier model.
@@ -119,18 +122,65 @@ class AttentionPooler(nn.Module):
         Small feedforward attention network to pool embeddings of size (B, intermEmbedDim, hiddenNeurons) to (B, intermEmbedDim)
         Assume for all shapes below that intermEmbedDim = 1024, hiddenNeurons = 512 for the sake of clarity.
         """
+        self.intermEmbedDim = intermEmbedDim
         self.attentionFFN = nn.Sequential(
                 nn.Conv1d(intermEmbedDim, intermEmbedDim // 2, kernel_size=1), # (B, C=1024, L=512) --> (B, C=512, L=512)
                 nn.BatchNorm1d(intermEmbedDim // 2),
                 nn.GELU(),
+                nn.Dropout1d(p=attentionDropoutProb),
                 nn.Conv1d(intermEmbedDim//2, 1, kernel_size=1), # (B, 512, 512) --> (B, 1, 512)
-                nn.Softmax(dim=2)
             )
     def forward(self, x):
-        weights = self.attentionFFN(x)
+        logits = self.attentionFFN(x)
+        logits_scaled = logits / ((self.intermEmbedDim // 2) ** 0.5) # divide by the sqrt of in_channels into conv1D before the softmax to keep variance constant
+        weights = torch.nn.functional.softmax(logits_scaled, dim=-1)
         pooled = torch.bmm(x, weights.transpose(1, 2)) # (B, 1024, 512) * (B, 512, 1) = B, 1024, 1
         pooled = pooled.squeeze(-1) # (B, 1024)
         return pooled
+
+class TopKAveragePooler(nn.Module):
+    """
+    Top-K average pooling that sorts the pooling dimension by L2 activation magnitude and only average pools the top-k of them.
+    This pooling method is useful for subtle, high-frequency features that are washed out by average pooling and for which max pool is too aggressive.
+    """
+
+    def __init__(self, k: int):
+        super().__init__()
+        super().__init__()
+        self.k = k
+
+    def forward(self, x):
+        """
+        Input: (B, preEmbedDim, hiddenNeurons) or (B, preEmbedDim, hiddenLayers) which will be generically referred to as (b, c, l)
+        Pooling happens along dim = 2 (neuron/layer dimension)
+        """
+        assert x.shape[-1] >= self.k, f"Expected at least k ({self.k}) elements along dim -1 for sampling top-K pooling, got only {x.shape[-1]}"
+        # Calculate the magnitude of the feature map along dim = 2
+        L2mags = torch.sum(x ** 2, dim=1, keepdim=False) # (b, l)
+        sortIndices = torch.argsort(L2mags, dim=1, descending=True)[:, torch.newaxis, :self.k].expand(-1, x.shape[1], -1) # (b, c, k)
+        # Apply the sortIndices to extract the updated feature map from x
+        xUpdated = torch.gather(x, dim=2, index=sortIndices)
+        return torch.mean(xUpdated, dim=2, keepdim=False) # (b, c)
+
+class MeanAndSTDPooler(nn.Module):
+    """
+    Pooling method that collapses a sequence of neurons or hidden layers for all features using standard mean pooling, but also adds the standard deviation of each feature on.
+    Input: (B, finalEmbedDim, hiddenNeurons) or (B, preEmbedDim, hiddenLayers) which will be generically referred to as (b, c, l)
+    Pooling happens along l dimension. The standard deviations are added on along the c dimension to form (b, 2c)
+    """
+    def __init__(self):
+        super().__init__()
+        pass
+
+    @staticmethod
+    def forward(x: torch.Tensor) -> torch.Tensor:
+        # Input shape: (b, c, l)
+        meanPoolFeatures = torch.mean(x, dim=2, keepdim=False) # (b, c)
+        stdFeatures = torch.std(x, dim=2, unbiased=False, keepdim=False) # (b, c)
+        # Stack the mean and standard deviation to double the output feature channel
+        return torch.cat([meanPoolFeatures, stdFeatures], dim=1)
+
+
 
 class DeepSetEncoder(nn.Module):
     """
@@ -160,6 +210,8 @@ class DeepSetEncoder(nn.Module):
             return nn.BatchNorm1d(channelDims)
         elif method == "instance":
             return nn.InstanceNorm1d(channelDims, affine=True, track_running_stats=False)
+        elif method in ("none", "null"):
+            return nn.Identity()
         else:
             warnings.warn(f"Unknown norm method: {method}. Normalization will not be applied.")
             return nn.Identity()
@@ -167,20 +219,29 @@ class DeepSetEncoder(nn.Module):
     @staticmethod
     def poolFactory(method, channelDims, hiddenNeurons, poolingDimIndex=2):
         if method == "globalMax":
-            return lambda x: torch.max(x, dim=poolingDimIndex, keepdim=False)[0]
+            maxPoolLayer = nn.AdaptiveMaxPool1d(1)
+            flatLayer = nn.Flatten(start_dim=1)
+            return [maxPoolLayer, flatLayer]
         elif method == "globalAverage":
-            return lambda x: torch.mean(x, dim=poolingDimIndex, keepdim=False)
+            avgPoolLayer = nn.AdaptiveAvgPool1d(1)
+            flatLayer = nn.Flatten(start_dim=1)
+            return [avgPoolLayer, flatLayer]
         elif method == "PSWE":
-            return PSWE(channelDims, channelDims, hiddenNeurons)
+            return [PSWE(channelDims, channelDims, hiddenNeurons)]
         elif method == "attention":
-            return  AttentionPooler(channelDims)
+            return [AttentionPooler(channelDims)]
+        elif method[0] == "topK":
+            return [TopKAveragePooler(method[1])]
+        elif method == "meanAndStd":
+            return [MeanAndSTDPooler()]
         else:
             raise ValueError(f"Unknown pooling method encountered in pooling factory: {method}")
 
-    def __init__(self, hiddenNeurons:int, hiddenLayers:int, branchHiddenDims:list[int], embeddingDims:int, pool:str="globalMax", compression="one-shot", preEmbedDim=None, fusedPath=None, normType:str="instance") -> None:
+    def __init__(self, hiddenRows:int, hiddenColumns:int, hiddenLayers:int, branchHiddenDims:list[int], embeddingDims:int, pool:tuple=("globalMax", "globalMax"), compression="one-shot", preEmbedDim=None, fusedPath=None, normType:str="instance") -> None:
         """
         Initializes the DeepSet encoder for the INRs.
-        :param hiddenNeurons: Number of neurons in the INR's hidden layers.
+        :param hiddenRows: Number of weights along inputted rows of each INR layer.
+        :param hiddenCols: Number of weights along inputted columns of rows of each INR layer.
         :param hiddenLayers: Depth of INR MLP.
         :param branchHiddenDims: List of abstract dimensions for each layer's shared MLP
         :param embeddingDims: Dimension of latent space/embedding space.
@@ -200,7 +261,7 @@ class DeepSetEncoder(nn.Module):
             branchOutputDims = embeddingDims
         else:
             raise ValueError(f"Unknown compression type: {compression}")
-        branchInputDims = hiddenNeurons + 1
+        branchInputDims = hiddenColumns
         # --------------------------------------------------------------------------------------------------------------
         # Step 2: Build the contracting network
         # Conv1D channel dimension: c --> branchHiddenDims[0] --> ... branchHiddenDims[-1] ---> branchOutputDims
@@ -209,7 +270,7 @@ class DeepSetEncoder(nn.Module):
         self.allLayersContracting = []
         for h in range(hiddenLayers):
             # First hidden layer
-            contracting = [nn.Conv1d(branchInputDims, branchHiddenDims[0], kernel_size=1),
+            contracting: Any = [nn.Conv1d(branchInputDims, branchHiddenDims[0], kernel_size=1),
                            self.normFactory(normType, branchHiddenDims[0]),
                            nn.ReLU()]
             # Remaining hidden layers
@@ -217,18 +278,20 @@ class DeepSetEncoder(nn.Module):
                 contracting.extend([
                     nn.Conv1d(branchHiddenDims[i], branchHiddenDims[i + 1], kernel_size=1), # Linear layer
                                    self.normFactory(normType, branchHiddenDims[i + 1]),   # normalization
-                    nn.ReLU()                                                             # output
+                    nn.ReLU(),                                                         # output
+                    nn.Dropout(p=encoderDropoutProb)                                         # dropout to mitigate overfitting
                 ])
             # Output layer
-            contracting.extend([
+            contracting.append(
                 nn.Conv1d(branchHiddenDims[-1], branchOutputDims, kernel_size=1),
-                nn.ReLU()  # ----> This is new, the last activation function wasn't there before
-            ])
+            )
+            # Pooler
+            contracting.extend(
+                self.poolFactory(pool[0], branchOutputDims, hiddenRows, 2)
+            )
             # Assign it to process exactly one hidden layer. Each hidden layer gets its own contracting network.
             self.allLayersContracting.append(nn.Sequential(*contracting))
-        # --------------------------------------------------------------------------------------------------------------
-        # Step 3: Neuron pooler for output of branched network for each hidden layer
-        self.branchPooler = self.poolFactory(pool, branchOutputDims, hiddenNeurons, 2)
+        self.allLayersContracting = nn.ModuleList(self.allLayersContracting)
         # --------------------------------------------------------------------------------------------------------------
         # Step 4: But the layer compressor: either one-shot (max pooling) or staggered
         layerCompressor = []
@@ -244,7 +307,7 @@ class DeepSetEncoder(nn.Module):
                 nn.ReLU()
             ])
             # Remaining hidden layers
-            for i in range(len(compressorHidden - 1)):
+            for i in range(len(compressorHidden) - 1):
                 layerCompressor.extend([
                     nn.Conv1d(compressorHidden[i], compressorHidden[i + 1], kernel_size=2),
                     self.normFactory(normType, compressorHidden[i + 1]),
@@ -253,13 +316,14 @@ class DeepSetEncoder(nn.Module):
             # Output layer
             layerCompressor.extend([
                 nn.Conv1d(compressorHidden[-1], compressorOutput, kernel_size=2),
-                nn.ReLU()
+                nn.ReLU(),
+                nn.Flatten(start_dim=1)
             ])
             self.compressor = nn.Sequential(*layerCompressor)
         elif compression == "one-shot":
             # feature dimension coming in must be e = embeddingDims. Look at line 200 --> branchOutputDims = embeddingDims
             # size must be (b, e, l) --> (b, e)
-            self.compressor = self.poolFactory(pool, embeddingDims, hiddenLayers, 2)
+            self.compressor = nn.Sequential(*self.poolFactory(pool[1], embeddingDims, hiddenLayers, 2))
         # --------------------------------------------------------------------------------------------------------------
         # Step 5: Finally, include a layerNorm for the embeddings
         self.embedLayerNorm = nn.LayerNorm(embeddingDims)
@@ -275,9 +339,7 @@ class DeepSetEncoder(nn.Module):
         # Step 1: Apply contracting path for each hidden layer
         branchedNetOut = []
         for h, thisHiddenLayer in enumerate(torch.unbind(x, dim=1)):
-            layerOut = self.allLayersContracting[h](thisHiddenLayer) # (b, branchOutputDims, r)
-            # Pool along r (neuron dimension)
-            layerOutPooled = self.branchPooler(layerOut)             # (b, branchOutputDims)
+            layerOutPooled = self.allLayersContracting[h](thisHiddenLayer) # (b, branchOutputDims)
             branchedNetOut.append(layerOutPooled)
         # Step 2: Stack the branched network's outputs for each layer
         branchedNetOut = torch.stack(branchedNetOut, dim=2)           # (b, branchOutputDims, l)
@@ -294,14 +356,14 @@ class FCClassifier(nn.Module):
         if len(hiddenDims) > 1:
             for i in range(len(hiddenDims) - 1):    # Number of hidden layers
                 layers.append(nn.Linear(hiddenDims[i], hiddenDims[i+1], bias=True))  # W[i].shape = (hiddenDims[i + 1], hiddenDims[i]) b[i].shape = (hiddenDims[i + 1],) (xWt + b)
-                layers.append(nn.BatchNorm1d(hiddenDims[i+1]))    # Batch Normalize the output
+                # layers.append(nn.BatchNorm1d(hiddenDims[i+1]))    # Batch Normalize the output
                 layers.append(nn.ReLU())                          # relu activation for hidden layers
-                layers.append(nn.Dropout(p=dropoutProb))
+                layers.append(nn.Dropout(p=classifierDropoutProb))
 
-            layers.append(nn.Linear(hiddenDims[-1], numClasses))
+        layers.append(nn.Linear(hiddenDims[-1], numClasses))
 
-            if not outputLogits:
-                layers.append(torch.nn.Softmax(dim=-1))
+        if not outputLogits:
+            layers.append(torch.nn.Softmax(dim=-1))
         self.net = nn.Sequential(*layers)
 
     # Define the forward propagation function

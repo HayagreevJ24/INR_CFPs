@@ -8,12 +8,15 @@ import math
 # Auxiliary Imports
 import os
 import pickle as pkl
+import time
 from pathlib import Path
 
 import numpy.random
+import torchvision.models
 from sympy import true
 from tqdm import tqdm
 import matplotlib
+from INR import genCoordinates
 
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
@@ -31,7 +34,9 @@ import torch
 import torch.nn, torch.optim
 import torch.nn as nn
 import torchvision.models as models
-from torch.utils.data import DataLoader, Dataset
+from torch.func import vmap, functional_call
+from torch.utils.data import DataLoader
+import torch.multiprocessing as mp
 # For retFound fine-tuning
 from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR
 
@@ -43,27 +48,30 @@ from huggingface_hub import login
 # Dataset API
 from dataset_generator import DatasetDB
 
+# Early stopping class from INR
+from INR import INREarlyStopping as EarlyStopping
+
 #-------------------------------------------------------------------
 # Set PyTorch Device for Hardware Acceleration
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail)
-torch.device(device)
 
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "high"
 # Dataset configurations
-baselines = True
+baselines = False
 baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
-nonBaselineOption = "weights" # One from weights, activations.
+nonBaselineOption = "activations" # One from weights, activations.
 
 checkpoint = True
-baselineType = "efficientNet_b0_scratch"
+earlyStopping = True
+baselineType = "resNet_18"
 numClasses = 2
-classNames = ["AMD", "Normal"]
+classNames = ["AMD",  "Normal"]
 # Hyperparameters
-
+minEpochs = 150
 if not baselines:
     # Set global variables with hyperparameters
     batchSize = 64
@@ -80,9 +88,9 @@ else:
                 lr = 1e-4
                 weightDecay = 1e-5
             case "efficientNet_b0_scratch":
-                batchSize = 64
-                epochs = 300
-                lr = 1e-3 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly (and the significand is rounded to 1)
+                batchSize = 512
+                epochs = 350
+                lr = 5e-4 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
                 weightDecay = 1e-4
             case "retFound":
                 # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
@@ -90,15 +98,34 @@ else:
                 epochs = 50
                 lr = 5e-4
                 weightDecay = 1e-4
+            case "resNet_18":
+                batchSize = 512
+                epochs = 350
+                lr = 1e-4
+                weightDecay = 1e-4
 
 
 # Hyperparameters for encoder + classifier suite alone
 activationType = "wire"
 seed = 42
-INRRows = 384
-INRCols = 192 + 1 # weights + bias
+
+if nonBaselineOption == "weights":
+    INRRows = 384
+    INRCols = 192 + 1 # weights + bias
+elif nonBaselineOption == "activations":
+    INRRows = 8192 # K
+    probeGridWidth = INRRows
+    probeGridHeight = 1
+    for i in range(math.isqrt(INRRows), 0, -1):
+        if INRRows % i == 0:
+            probeGridWidth = i
+            probeGridHeight = INRRows // i
+            break
+    INRCols = 192    # Add two if posEncode is enabled
 INRLayers = 4
 branchedPath = [192, 128]
+preEmbedDims = 256
+fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
 embedDims = 256
 ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
 
@@ -269,7 +296,7 @@ class EfficientNetFineTuningOptimizer:
         if self.currentEpoch >= self.epochUnfreezeThreshold:
             self.shallowConvOpt.step()
             self.deepConvOpt.step()
-#-------------------------------------------------------------------------------------------------------------
+#---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 class EfficientNetScratchScheduler:
     """
     Custom LR scheduler to train efficientNet from scratch
@@ -290,7 +317,7 @@ class EfficientNetScratchScheduler:
                 return self.minFrac + ((1 - self.minFrac)/ self.warmupEpochs) * epoch
         else:
             return (self.minLR + 0.5 * (self.maxLR - self.minLR) * (1 + math.cos(((epoch - self.warmupEpochs) * math.pi) / (self.maxEpochs - self.warmupEpochs)))) / self.maxLR
-
+#---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def setupModel():
     if baselines:
         if baselineType == "efficientNet_b0":
@@ -307,7 +334,7 @@ def setupModel():
             model = model.to(device)
             # Set up optimizer and scheduler
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
-            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-6).getFrac)
+            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(5, epochs, lr, 1e-5).getFrac)
         elif baselineType == "retFound":
             login(token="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") # hf access token
             print("Downloading/Loading RETFound weights from HuggingFace...")
@@ -337,8 +364,14 @@ def setupModel():
             # Optimizer operates according to custom lambda for retFound
             optimizer = torch.optim.AdamW(list(model.head.parameters()), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
-        elif baselineType == "resNet_50":
-            pass # train and implement this later
+        elif baselineType == "resNet_18":
+            model = torchvision.models.resnet18()
+            model.fc = nn.Linear(model.fc.in_features, numClasses)
+            model = model.to(device)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
+        else:
+            raise ValueError(f"Unrecognized baseline option: {baselineOption}")
     else:
         encoder = DeepSetEncoder(
             hiddenRows=INRRows,
@@ -348,6 +381,8 @@ def setupModel():
             embeddingDims=embedDims,
             pool=("globalAverage", "globalAverage"), # We recommend using globalMax for both stages for rapid convergence.
             compression="one-shot",
+            preEmbedDim=preEmbedDims,
+            fusedPath=fusedPath,
             normType="none"
         ).to(device)
         classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
@@ -355,6 +390,36 @@ def setupModel():
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
         optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
         LRScheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-7)
+
+    # See EncClassDataset.__init__() and __getitem__(), line 780 onwards.
+    # Weights are stacked WITHIN the dataset. Activations are computed in the training loop for the encoder and classifier.
+    # The training loop requires a persistent INR model for this.
+    if not baselines and nonBaselineOption == "activations":
+        from modules import models as INRFactory
+        persistentINRModel = INRFactory.get_INR(
+                "wire",
+                in_features=2,
+                out_features=3,
+                hidden_features=192,
+                hidden_layers=4,
+                outermost_linear=True,
+                RBFKernelSetup={
+                    "use": False,
+                    "W": -1,
+                    "H": -1,
+                    "anisotropic": True,
+                    "trainable": True
+                },
+                bias=True,
+                complex=False,
+                rngSeed=42,
+                w_0=10,
+                s_0=30,
+                hyperparameters_trainable=False,
+                prior_path=None
+            ).to(device)
+    else:
+        persistentINRModel = None
 
     # Loss function weights redefined for v3 dataset image counts.
     # TODO: Change the weight tensor for the focal loss when working with different classifier configurations
@@ -369,16 +434,102 @@ def setupModel():
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
 
     # Return the setup
-    return model, optimizer, LRScheduler, criterion
+    return model, persistentINRModel, optimizer, LRScheduler, criterion
+#---------------------------------------------------------------------------------------------------------------------------------------
+# State-less model class that can probe a base INR model
+class INRProber(nn.Module):
+    def __init__(self, baseModel, posEncode: bool, useInputLayerActivations: bool):
+        super().__init__()
+        self.baseModel = baseModel
+        self.posEncode = posEncode
+        self.startLayerIdx = 0 if useInputLayerActivations else 1
+        self.endLayerIdx = INRLayers + 1
+
+    def forward(self, probeCoords: torch.Tensor) -> torch.Tensor:
+        layerWiseAct = []
+        layerInput = probeCoords
+        for i, thisLayer in enumerate(self.baseModel.net):
+            with torch.no_grad():
+                layerInput = thisLayer(layerInput)
+            if self.startLayerIdx <= i < self.endLayerIdx:
+                if self.posEncode:
+                    layerWiseAct.append(torch.cat([layerInput, probeCoords], dim=2))
+                else:
+                    layerWiseAct.append(layerInput)
+        # Stack across the layer dimension; shape (INRLayers, INRRows, INRCols)
+        activations = torch.cat(layerWiseAct, dim=0)
+        return activations
+
+def processBatchActivations(persistentINRModel,
+                            stackedWeightDict: dict[str, torch.Tensor],
+                            probeCoords: torch.Tensor,
+                            reshuffleCoords:bool = False,
+                            augmentBatch: bool = False, 
+                            labels: torch.Tensor | None = None,
+                            useInputLayerActivations: bool = False,
+                            posEncode: bool = False) -> torch.Tensor:
+    """
+    Helper function that computes activations for a persistent INR model in the training loop.
+    params:
+    1. persistentINRModel: Reference to the INR model used to compute the activations. This model is preserved through the training loop to avoid model init overhead.
+    2. batchINRWeights: the stacked weight dictionary containing key value pairs where keys are all the keys in each INR's weight dict and values are the stacked tensors from each image's INR weights.
+    3. probeCoords: Reference to the normalized coordinate tensor generated in the training loop
+    4. reshuffleCoords: Whether to reshuffle probe coords locally for each batch or not (overfitting measure)
+    5. augmentBatch: Whether to apply data augmentation by applying affine transforms to the coordinates
+    6. labels: required if augmentBatch is enabled (to match the augmented training examples to their right gt class)
+    7. useInputLayerActivations: bool - whether to use input layer activations (which have the same dims as those of the hidden layers) or not
+    8. posEncode: If enabled, the coordinate meshgrid will be stacked at the end of the activation hidden features.
+    output:
+        INRTensor: Output tensor of size (batchSize (or batchSize + augmentedSize if augmentBatch is enabled),
+                                          INRLayers (or INRLayers + 1 if useInputLayerActivations is enabled),
+                                          K (globals['INRRows']),
+                                          INRCols (or INRCols + 2) if useInputLayer) representing INR activations
+    """
+
+    # Sanity checks
+    assert (not augmentBatch or labels), f"If augment batch is enabled, labels need to be passed in."
+
+    # As long as augment is not implemented
+    if augmentBatch:
+        raise NotImplementedError(f"Data augmentation for activations is pending implementation.")
+
+
+    # Step 1: Reshuffle the probe coords if needed
+    if reshuffleCoords:
+        # Shape is (1, INRRows, 2). Reshuffle in place
+        permutation = torch.randperm(INRRows)
+        probeCoords = probeCoords[:, permutation, :]
+
+
+    # Step 2: Wrap the base model in the probing class
+    prober = INRProber(persistentINRModel, posEncode, useInputLayerActivations)
+
+    # Step 3: use vmap and torch.func to process all batchsize forward passes in parallel
+    def probeFunction(batchedParams, coords):
+        return functional_call(prober, batchedParams, args=(coords, ))
+    batchedProbe = vmap(probeFunction, in_dims=(0, None)) # broadcast coords across batchsize
+    # Execute
+    batchTensor = batchedProbe(stackedWeightDict, probeCoords)
+
+    return batchTensor
+
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
-def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00):
+def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00):
 
     print("Starting Training Process....")
     # Initialize the training loss array(s)
     trainLossArr = []
     if plotLossEMAS:
         trainLossEMAArr = []
+
+    # Sanity check the persistentINR model to ensure the INR factory returned it correctly
+    if not baselines and nonBaselineOption == "activations":
+        assert persistentINRModel is not None
+        # Generate probe coordinates
+
+        probeCoords = genCoordinates(probeGridWidth, probeGridHeight).to(device)  # (1, INRRows, 2)
+        print(f"Persistent INR initialization successful. Activations will be computed during training.")
 
     # Since efficientNet's special optimizer has the on_epoch_start() function that isn't present in other optimizers, we need to figure out if this attribute is present
     # If it is not, then default to a lambda that takes the epoch and does nothing with it
@@ -402,6 +553,8 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
     epochArr = [i for i in range(epochs)]
 
     # Early stopping Mechanism: re-engineered to be compatible with baseline as well
+    esObject = EarlyStopping(minEpochs, 35, 0.3, slopeEpsilon=1e-4)
+
     # Checkpointing metric: Validation Accuracy (must be changed here manually, no global variable)
     if checkpoint:
         checkpointMetric = "accuracy" # TODO: Change this into a global variable later
@@ -419,22 +572,38 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         totalTrainLoss = 0
         # Backpropagation on training set
         for thisX, thisY, _, _ in trainDataLoader:
-            # The shapes below are for INR, not baselines.
-            thisX = thisX.to(device) # (b, 4, 512, 513)
-            thisY = thisY.to(device)
+            if not baselines and nonBaselineOption == "activations":
+                # Need to generate the activations within the training loop
+                thisX = processBatchActivations(
+                    persistentINRModel,
+                    {
+                        k: v[thisX].to(device, non_blocking=True)
+                        for k, v in trainDataLoader.dataset.stackedINRWeightDict.items()
+                    },
+                    probeCoords,
+                    reshuffleCoords=False,
+                    augmentBatch=False,
+                    labels=thisY,
+                    useInputLayerActivations=False,
+                    posEncode=False
+                )
+            else:
+                # The shapes below are for INR, not baselines.
+                thisX = thisX.to(device, non_blocking=True) # (b, 4, 512, 513)
+            thisY = thisY.to(device, non_blocking=True) # The dataloaders are either __init__'ing everything on CUDA or pinned memory depending on nonBaselineOption, so this is safe in all cases.
             optimizer.zero_grad()
             thisYHat = trainModel(thisX)
             trainLoss = criterion(thisYHat, thisY, epoch) # forward is operator() for criterion functor
             trainLoss.backward()
             optimizer.step()
-            totalTrainLoss += trainLoss.item()
+            totalTrainLoss += trainLoss
         avgLoss = totalTrainLoss / len(trainDataLoader)
-        trainLossArr.append(avgLoss)
+        trainLossArr.append(avgLoss.item())
         if plotLossEMAS:
             if epoch == 0:
-                trainLossEMAArr.append(avgLoss)
+                trainLossEMAArr.append(avgLoss.item())
             else:
-                trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
+                trainLossEMAArr.append(avgLoss.item() * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
 
         # If a scheduler is available for the given global model setting, use it here.
         if LRScheduler is not None:
@@ -444,7 +613,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         if evaluateVal:
             # Do not update running mean and variance
             trainModel.eval()
-            avgValLoss, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, valDataLoader, device)
+            avgValLoss, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, persistentINRModel, valDataLoader, device)
 
             # Store the validation loss
             valLossArr.append(avgValLoss)
@@ -473,12 +642,20 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
         # Update the progress bar with the latest loss
         epochPBar.set_postfix(loss=f"{avgLoss}")
-        # Checkpointing logic for encoder
+        # Checkpointing logic
         if checkpoint:
             if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
                 bestCheckpointMetric = valMacroMetrics[checkpointMetric]
                 bestModel_stateDict = copy.deepcopy(trainModel.state_dict())
                 bestEpoch = epoch
+
+        # Early stopping logic
+        verdict = esObject.update(avgLoss)
+        if verdict:
+            trainedFor = epoch + 1
+            epochArr = epochArr[:epoch + 1]
+            break
+        trainedFor = epochs
 
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -547,12 +724,12 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
     # Save the models: best (for checkpointing) and final
     if checkpoint:
         torch.save(bestModel_stateDict, f"{assetsDir}/checkpoint/trainModel_checkpoint_{bestEpoch}.pth")
-    torch.save(trainModel.state_dict(), f"{assetsDir}/final/trainModel_final.pth")
+    torch.save(trainModel.state_dict(), f"{assetsDir}/final/trainModel_final_{trainedFor}.pth")
 
     # Save training hyperparameters
     trainInformationDict = {
         "lr": lr,
-        "lrScheduler": LRScheduler,
+        "lrScheduler": type(LRScheduler),
         "batchSize": batchSize,
         "maxEpochs": epochs,
         "weightDecay": weightDecay,
@@ -560,6 +737,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         "trackedMetric": trackingMetric if evaluateVal else None,
         "checkpoint": checkpoint,
         "checkpointMetric": checkpointMetric if checkpoint else None,
+        "trainedFor": trainedFor, 
         "modelType": "baseline" if baselines else "encoder+classifier",
         "modality": baselineOption if baselines else nonBaselineOption,
         "seed": seed
@@ -569,7 +747,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
         trainInformationDict["modelArchitecture"] = baselineType
         trainInformationDict["trainableParams"] = [thisParam for thisParam in trainModel.parameters() if thisParam.requires_grad]
     else:
-        trainInformationDict["INRActivation"] = type,
+        trainInformationDict["INRActivation"] = activationType,
         trainInformationDict["INRLayers"] = INRLayers,
         trainInformationDict["INRWeightShape"] = (INRRows, INRCols)
         trainInformationDict["encoderType"] = type(trainModel.encoderModel),
@@ -584,7 +762,7 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
     # Returning from function: Return the final model (trainModel), and instantiate another model and populate it with bestModel_stateDict
     if checkpoint:
-        bestModel, _, _, _ = setupModel()
+        bestModel, _, _,  _, _ = setupModel()
         bestModel.load_state_dict(bestModel_stateDict)
     else:
         bestModel = None
@@ -593,9 +771,10 @@ def train(trainModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoa
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 4: Evaluate
-def eval(model, dataLoader, device):
+def eval(model, persistentINRModel, dataLoader, device):
     """
-    mode: list[nn.module]|nn.module: the model(s) to evaluate the dataset on
+    model: list[nn.module]|nn.module: the model(s) to evaluate the dataset on
+    persistentINRModel: The INR model to generate activations on the fly
     dataLoader: dataLoader object containing data points wth ground truth
     device: cpu/cuda
     """
@@ -618,10 +797,30 @@ def eval(model, dataLoader, device):
     model.eval()
     criterion = torch.nn.CrossEntropyLoss() # Unweighted Cross Entropy loss
 
+    # Set up for probing
+    if not baselines and nonBaselineOption == "activations":
+        probeCoords = genCoordinates(probeGridWidth, probeGridHeight).to(device)  # (1, INRRows, 2)
     with torch.no_grad():
         for thisX, thisY, thisImagePath, thisImageKey in dataLoader:
-            thisX = thisX.to(device)
-            thisY = thisY.to(device)
+            if not baselines and nonBaselineOption == "activations":
+                # Need to generate the activations within the training loop
+                thisX = processBatchActivations(
+                    persistentINRModel,
+                    {
+                        k: v[thisX].to(device, non_blocking=True)
+                        for k, v in dataLoader.dataset.stackedINRWeightDict.items()
+                    },
+                    probeCoords,
+                    reshuffleCoords=False,
+                    augmentBatch=False,
+                    labels=thisY,
+                    useInputLayerActivations=False,
+                    posEncode=False
+                )
+            else:
+                # The shapes below are for INR, not baselines.
+                thisX = thisX.to(device, non_blocking=True) # (b, 4, 512, 513)
+            thisY = thisY.to(device, non_blocking=True)
             allPaths.extend(thisImagePath) # thisImagePath is a tuple, append all the elements to allPaths individually
             allImageKeys.extend(thisImageKey)
             # B, L, D1, D2 = thisX.shape
@@ -823,10 +1022,10 @@ def main():
     trainDataloader, testDataLoader, valDataLoader, assetsDir = processDatasets()
 
     # Set up the model
-    trainModel, optimizer, LRScheduler, criterion = setupModel()
+    trainModel, persistentINRModel, optimizer, LRScheduler, criterion = setupModel()
 
     # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    finalModel, checkpointModel = train(trainModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    finalModel, checkpointModel = train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
 
     # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
@@ -847,17 +1046,17 @@ def main():
 
     # Final evaluation and save
     if checkpoint:
-        trainMetrics = eval(checkpointModel, trainDataloader, device)
-        testMetrics = eval(checkpointModel, testDataLoader, device)
-        valMetrics = eval(checkpointModel, valDataLoader, device)
+        trainMetrics = eval(checkpointModel, persistentINRModel, trainDataloader, device)
+        testMetrics = eval(checkpointModel, persistentINRModel, testDataLoader, device)
+        valMetrics = eval(checkpointModel, persistentINRModel, valDataLoader, device)
         log_metrics(trainMetrics, "train_checkpoint", f"{assetsDir}/checkpoint")
         log_metrics(testMetrics, "test_checkpoint", f"{assetsDir}/checkpoint")
         log_metrics(valMetrics, "val_checkpoint", f"{assetsDir}/checkpoint")
 
     # Save the final model regardless. If checkpointing is enabled both are saved in their own subdirectories.
-    trainMetrics = eval(finalModel, trainDataloader, device)
-    testMetrics = eval(finalModel, testDataLoader, device)
-    valMetrics = eval(finalModel, valDataLoader, device)
+    trainMetrics = eval(finalModel, persistentINRModel, trainDataloader, device)
+    testMetrics = eval(finalModel, persistentINRModel, testDataLoader, device)
+    valMetrics = eval(finalModel, persistentINRModel, valDataLoader, device)
     log_metrics(trainMetrics, "train_final", f"{assetsDir}/final")
     log_metrics(testMetrics, "test_final", f"{assetsDir}/final")
     log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
@@ -876,6 +1075,7 @@ def main():
     print("END OF LOG")
 
 if __name__ == "__main__":
+    mp.set_start_method("spawn", force=True)
     main()
 
 #----------------------------------------------------------------------------------------------------

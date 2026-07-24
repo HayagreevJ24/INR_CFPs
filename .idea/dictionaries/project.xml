@@ -1,11 +1,21 @@
 <component name="ProjectDictionaryState">
   <dictionary name="project">
     <words>
+      <w>Afrom</w>
+      <w>Hnew</w>
       <w>Scharr</w>
+      <w>Wnew</w>
+      <w>batchinrweights</w>
       <w>genexpr</w>
+      <w>inrcols</w>
       <w>inrindex</w>
       <w>inrindices</w>
+      <w>inrlayers</w>
       <w>inrpy</w>
+      <w>inrrows</w>
+      <w>inrtensor</w>
+      <w>inrtensorarr</w>
+      <w>persistentinrmodel</w>
       <w>scharr</w>
     </words>
   </dictionary>

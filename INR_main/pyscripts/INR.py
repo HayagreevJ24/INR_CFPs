@@ -11,6 +11,7 @@ import random
 import numpy as np
 import matplotlib
 import traceback
+
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
 from modules import models
@@ -23,7 +24,8 @@ import queue
 import concurrent.futures  # This is critical to bypass the global interpreter lock and call processINRs in parallel
 import argparse
 from pathlib import Path
-import math
+import torch._dynamo
+torch._dynamo.config.allow_unspec_int_on_nn_module = True
 import tqdm as tqdm
 
 # Configure remaining matplotlib settings
@@ -49,7 +51,7 @@ torch.device(device)
 nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = False
+visualizer = True
 if visualizer:
     print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
@@ -77,7 +79,7 @@ s_0 = 30
 parallelProcessingCount = 1 # NOTE: DO NOT CHANGE THIS - if you need to, move the model instantiation inside the worker.
 # Network parameters
 hiddenLayers = 4   # Number of Hidden Layers in the MLP
-hiddenFeatures = 192   # Number of perceptron units per Hidden Layer
+hiddenFeatures = 1024   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -261,18 +263,18 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             maxEpochs = 350 # Avoid landing in a valley for prior init.
             # Loading configured into normalized float32 image.
             
-        # Step 3: Reset the state dictionary of the model to the prior/standard initialization]
+        # Step 3a: Reset the state dictionary of the model to the prior/standard initialization]
         model.reset_weights(initialWeights)
-
+        # Step 3b: Reinitialize the RBF kernel's weights to match the new image resolution
+        model.changeImageResolution(W, H)
 
         # Step 4: Setup optimization
         # Early stopping configuration
         if earlyStopping:
             esObj = INREarlyStopping(minEpochs)
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
-        # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
-        # learningRate = utils_local.LRfunction(H, W, pixelsPerEpoch, 'singularity')
-        learningRate = utils_local.LRFunction(H)
+        # TODO: Removed for the sake of testing large gamma for RBF, reimplement with LR Range test
+        learningRate = utils_local.LRFunction(H)/5.333
         maxPoints = 206 ** 2
         optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
         # schedulerObject = LRSchedulerObject(0.1, 500, maxEpochs)
@@ -325,11 +327,13 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # Shuffle the coords and groundtruth according to the permutation generated in indices_all
         shuffledCoords = fullCoords[:, indices_all, ...]
         shuffledGT = groundTruth[:, indices_all, ...]
+        # Shuffle the coords in the RBF kernel
+        model.reshuffleKernel(indices_all)
         startPointer = 0
         # --------------------------------------------------------------------------------------------------------------
         # Step 7: TRAINING LOOP
         # Structure: We define an epoch to be when the model has seen maxPoints coordinates and backpropagated on them.
-        for epoch in range(maxEpochs):
+        for epoch in tqdm.tqdm(range(maxEpochs), unit="epochs", desc=f"fitting INR epochs for image {index}"):
             # -----------------------------------------------------------------------------------------------------------
             # Step 7a: Generate the maxPoints indices to be trained on in this epoch.
             endPointer = startPointer + maxPoints
@@ -337,16 +341,20 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
                 epochX = shuffledCoords[:, startPointer:endPointer, ...]
                 epochY = shuffledGT[:, startPointer:endPointer, ...]
                 epochIndices = indices_all[startPointer:endPointer]
+                # Set epoch indices for RBF kernel
+                model.setEpochIndices(startPointer, endPointer)
             else:
                 # Reshuffle the indices after cycling through the entire array
                 startPointer = 0
                 indices_all = torch.randperm(H * W, device=device, dtype=torch.int)
                 shuffledCoords = fullCoords[:, indices_all, ...]
                 shuffledGT = groundTruth[:, indices_all, ...]
+                model.reshuffleKernel(indices_all)
                 endPointer = maxPoints
                 epochX = shuffledCoords[:, startPointer:endPointer, ...]
                 epochY = shuffledGT[:, startPointer:endPointer, ...]
                 epochIndices = indices_all[startPointer:endPointer]
+                model.setEpochIndices(startPointer, endPointer)
             startPointer = endPointer
 
 
@@ -409,26 +417,26 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             if scheduler is not None:
                 scheduler.step()
 
-            # Step 7(e): Custom High-Frequency Step down Scheduler
-            if epoch == 450:
-                # 1. The Step Down: Cut the learning rate by 10x for precision mapping
-                for param_group in optim.param_groups:
-                    param_group['lr'] /= 10.0
-
-                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
-                optim.state.clear()
-            elif epoch == 2000:
-                for param_group in optim.param_groups:
-                    param_group['lr'] /= 10.0
-
-                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
-                optim.state.clear()
-
-            elif epoch > 2000 and (epoch - 2000) % 750 == 0:
-                # 3. The Micro-Polish: Gentle 2x cuts every 750 epochs thereafter
-                for param_group in optim.param_groups:
-                    param_group['lr'] /= 2.0
-                optim.state.clear()
+            # # Step 7(e): Custom High-Frequency Step down Scheduler
+            # if epoch == 450:
+            #     # 1. The Step Down: Cut the learning rate by 10x for precision mapping
+            #     for param_group in optim.param_groups:
+            #         param_group['lr'] /= 10.0
+            #
+            #     # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+            #     optim.state.clear()
+            # elif epoch == 2000:
+            #     for param_group in optim.param_groups:
+            #         param_group['lr'] /= 10.0
+            #
+            #     # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+            #     optim.state.clear()
+            #
+            # elif epoch > 2000 and (epoch - 2000) % 750 == 0:
+            #     # 3. The Micro-Polish: Gentle 2x cuts every 750 epochs thereafter
+            #     for param_group in optim.param_groups:
+            #         param_group['lr'] /= 2.0
+            #     optim.state.clear()
 
             # Step 7f: Update high score (best) records
             if MSEHistory[epoch] < bestMSE:
@@ -452,10 +460,12 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # Step 9: Compute the final inference, its PSNR, and MSE
         model.eval()
         output_chunks = []
-        limit = H * W # Cannot process the entire H * W tensor in memory at once.
+        limit = 500000 # Cannot process the entire H * W tensor in memory at once.
         with torch.no_grad():
             for k in range(0, fullCoords.shape[1], limit):
                 chunk = fullCoords[:, k:k+limit, :]
+                # Set RBF kernel indices
+                model.setEpochIndices(k, k+limit)
                 output_chunks.append(model(chunk))
         finalYHat = torch.cat(output_chunks, dim=1)
         finalMSE = ((groundTruth - finalYHat) ** 2).mean()
@@ -579,22 +589,22 @@ def logINRs(nodeNumber=0, verbose=False):
 
                 # Finally, need to modify INR Dataset Object once the image is trained.
                 splitArrAlias = getattr(INRDBObject, f"{mode}Arr")
-                splitCountAlias = getattr(INRDBObject, f"num{mode.capitalize()}")
+                splitCountAlias = getattr(INRDBObject, f"{mode.lower()}Fitted")
 
-                for allImageTuples in splitArrAlias:
-                    if allImageTuples[1] == imagePath:
-                        allImageTuples[3] = True
+                for i, allImageTuples in enumerate(splitArrAlias):
+                    if allImageTuples[1] == Path(imagePath).name:
+                        splitArrAlias[i] = (allImageTuples[:3], True)
                         setattr(INRDBObject, f"num{mode.capitalize()}", splitCountAlias + 1)
                     break
                 # Re-save the database after exception occurs
                 INRDBObject.to_pkl(visualizer)
 
-                # plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
-                # plt.xlabel("Epochs")
-                # plt.ylabel("PSNR (dB)")
-                # plt.title(f"PSNR history curve for image {index}")
-                # plt.savefig(f"PSNRHistory_{index}.png")
-                # plt.clf()
+                plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
+                plt.xlabel("Epochs")
+                plt.ylabel("PSNR (dB)")
+                plt.title(f"PSNR history curve for image {index}")
+                plt.savefig(f"PSNRHistory_{index}.png")
+                plt.clf()
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
@@ -723,17 +733,15 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
 
+    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png"]
+    allIndices = [1656]
+    allModes = ["train"]
+
+
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
     # endIdx is inclusive i
     # eg: if len(allImagePaths) = 100, endIdx = 99, not 100.
-
-    # Index Sharding for gen 2 INR residual training
-    residuaIndices = np.array(list(range(9636, 9687)) + list(range(12310, 12374)) + list(range(15030, 15061)) + list(range(17710, 17748)) + list(range(20389, 20435)) + list(range(23096, 23122)) + list(range(25752, 25809)) + list(range(28427, 28496)) + list(range(31101, 31182)) + list(range(33804, 33868)))
-    allImagePaths = list(np.array(allImagePaths)[residuaIndices])
-    allModes = list(np.array(allModes)[residuaIndices])
-    allIndices = list(np.array(allIndices)[residuaIndices])
-    print(f"Residual Training: {len(allImagePaths)}")
 
     if endIdx is None:
         endIdx = len(allImagePaths) - 1 # No distribution of training
@@ -758,13 +766,20 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         hidden_features=hiddenFeatures,
         hidden_layers=hiddenLayers,
         outermost_linear=True,
+        RBFKernelSetup= {
+            "use": True,
+            "W": -1,
+            "H": -1,
+            "anisotropic": True,
+            "trainable": True
+        },
         bias=True,
         complex=False,
         rngSeed=42,
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_192_4.pth"
+        prior_path=None
     )
 
     model.to(device)
@@ -843,9 +858,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
 # Robust Early Stopping Mechanism for noisy PSNR curves
 class INREarlyStopping:
     """
-    Early stopping implementation for INR. 
-    1. Dispersion test (95th - 5th percentile)
-    2. Linear least squares slope test
+    Early stopping implementation for INR using least squares slope of smoothed loss.
     """
 
     def __init__(self, 

@@ -1,9 +1,8 @@
 # This file implements the gaussian RBF Kernel designed to localize neuron localizations in coordinate space.
-from _curses import init_color
-from mimetypes import init
-
+import math
 import torch
 from torch import nn
+
 
 class RBFKernel(nn.Module):
     """
@@ -32,20 +31,31 @@ class RBFKernel(nn.Module):
         coords = torch.cat((xMesh, yMesh), dim=1)[torch.newaxis, ...] # (1, W * H , 2)
         return coords
 
-    @staticmethod
-    def init_weights(d, anisotropic:bool) -> tuple[torch.Tensor, torch.Tensor]:
+
+    def init_weights(self, d, anisotropic:bool) -> tuple[torch.Tensor, torch.Tensor]:
         """
         Initializes the center (mu) and spread (gamma) parameters for the RBF.
-        - mu is pulled from a uniform distribution between [-1, 1]
+        - mu is initialized in a grid normalized grid of dimensions sqrt(d), sqrt(d), which scales to patchify the larger image space.
+        (This type of init for mu ensures that the centers don't cluster around 0, which is what would happen when mu is pulled from a uniform distribution)
         - gamma is pulled from a gaussian distribution
         """
 
-        mu = 2 * torch.rand(1, 1, 2, d) - 1 # mu_x and mu_y for d neurons along dim=3
+        # Find the dimensions of the neuron coordinate grid (neuronPatches), dW and dH
+        dW = d
+        dH = 1
+        for i in range(math.isqrt(d), 0, -1):
+            if d % i == 0:
+                dW = i
+                dH = d // i
+                break
+        # Initialize mu directly from the coordinate grid
+        mu = self.genCoordinates(dW, dH) # (1, d, 2)
+        mu = torch.permute(mu, (0, 2, 1)).unsqueeze(0).contiguous() # (1, 1, 2, d) mu_x and mu_y for d neurons along dim = 3
         if anisotropic:
             # Need 2 gammas for 2 directions (x and y)
-            gamma = torch.randn(1, 1, 2, d)
+            gamma = torch.full((1, 1, 2, d), fill_value=1)
         else:
-            gamma = torch.randn(1, 1, 1, d)
+            gamma = torch.full((1, 1, 1, d), fill_value=1)
 
         return mu, gamma
 
@@ -88,7 +98,7 @@ class RBFKernel(nn.Module):
         # Make the parameters trainable if needed
         if trainable:
             self.mu = nn.Parameter(self.mu, requires_grad=True)
-            self.gamma = nn.Parameter(self.gamma, requires_grad=True)
+            self.gamma = nn.Parameter(self.gamma, requires_grad=False)
         else:
             # If they are not instantiated as parameters, register them in the module buffer so they are handled properly.
             self.register_buffer('mu', self.mu, persistent=True)
@@ -102,7 +112,7 @@ class RBFKernel(nn.Module):
         step 2: scale that norm by gamma in each dimension (broadcast for 1-isotropic)
         step 3: apply exponential to the scaled squared norms
         """
-        scaledL2 = (self.gamma ** 2) * ((self.perNeuronCoords.unsqueeze(-1)[:, self.epochIndicesStart:self.epochIndicesEnd] - self.mu) ** 2)  # (1, maxPoints, 2, d) squared distances to mu in each dimension, scaled by gamma
+        scaledL2 = (self.gamma ** 2) * ((self.perNeuronCoords[:, self.epochIndicesStart:self.epochIndicesEnd, ...].unsqueeze(-1) - self.mu) ** 2)  # (1, maxPoints, 2, d) squared distances to mu in each dimension, scaled by gamma ** 2
         basis = torch.sum(scaledL2, dim=2, keepdim=False) # (1, maxPoints, d)
         gate = torch.exp(-basis)
 

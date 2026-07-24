@@ -60,6 +60,7 @@ class INR(AbstractINRNetwork):
             self.complex = kwargs["complex"]
             self.s_0 = kwargs["s_0"]
             self.hyperparameters_trainable = kwargs["hyperparameters_trainable"]
+            self.prior_path = kwargs['prior_path']
             super().__init__(self.prior_path)
         except KeyError as e:
             print(f"\033[31mError: {e}\nPlease ensure required parameters are declared in kwargs:\n{self.__class__.__doc__}\033[0m")
