@@ -619,7 +619,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
     
     with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
-        f.write("\n\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
+        f.write("\nimport time\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
         f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
 
     with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:

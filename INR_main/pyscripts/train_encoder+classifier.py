@@ -8,7 +8,6 @@ import math
 # Auxiliary Imports
 import os
 import pickle as pkl
-import time
 from pathlib import Path
 
 import numpy.random
@@ -80,29 +79,31 @@ if not baselines:
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-4
     weightDecay = 1e-4
+    labelSmoothing = 0.05
 else:
     match baselineType:
-            case "efficientNet_b0":
-                batchSize = 64
-                epochs = 50
-                lr = 1e-4
-                weightDecay = 1e-5
-            case "efficientNet_b0_scratch":
-                batchSize = 512
-                epochs = 350
-                lr = 5e-4 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
-                weightDecay = 1e-4
-            case "retFound":
-                # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
-                batchSize = 16
-                epochs = 50
-                lr = 5e-4
-                weightDecay = 1e-4
-            case "resNet_18":
-                batchSize = 512
-                epochs = 350
-                lr = 1e-4
-                weightDecay = 1e-4
+        case "efficientNet_b0":
+            batchSize = 64
+            epochs = 50
+            lr = 1e-4
+            weightDecay = 1e-5
+        case "efficientNet_b0_scratch":
+            batchSize = 512
+            epochs = 350
+            lr = 5e-4 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
+            weightDecay = 1e-4
+        case "retFound":
+            # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
+            batchSize = 16
+            epochs = 50
+            lr = 5e-4
+            weightDecay = 1e-4
+        case "resNet_18":
+            batchSize = 512
+            epochs = 350
+            lr = 1e-4
+            weightDecay = 1e-4
+    labelSmoothing = 0
 
 
 # Hyperparameters for encoder + classifier suite alone
@@ -113,7 +114,7 @@ if nonBaselineOption == "weights":
     INRRows = 384
     INRCols = 192 + 1 # weights + bias
 elif nonBaselineOption == "activations":
-    INRRows = 8192 # K
+    INRRows = 16384 # K
     probeGridWidth = INRRows
     probeGridHeight = 1
     for i in range(math.isqrt(INRRows), 0, -1):
@@ -123,7 +124,7 @@ elif nonBaselineOption == "activations":
             break
     INRCols = 192    # Add two if posEncode is enabled
 INRLayers = 4
-branchedPath = [192, 128]
+branchedPath = [96, 64]
 preEmbedDims = 256
 fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
 embedDims = 256
@@ -189,7 +190,7 @@ class CrossEntropyFocalLoss(nn.Module):
     gamma: tuning parameter, float
     c: number of classes
     """
-    def __init__(self, alpha: torch.Tensor, gammaMin: float, gammaMax: float, c:int, reduction:str='mean'):
+    def __init__(self, alpha: torch.Tensor, gammaMin: float, gammaMax: float, c:int, labelSmoothing: float,  reduction:str='mean'):
         assert alpha.shape[0] == c # Representation invariant
         super(CrossEntropyFocalLoss, self).__init__()
         self.alpha = alpha.to(device)
@@ -197,7 +198,7 @@ class CrossEntropyFocalLoss(nn.Module):
         self.gammaMax = gammaMax
         self.classes = c
         self.reduction = reduction
-        self.baseCriterion = torch.nn.CrossEntropyLoss(reduction='none')
+        self.baseCriterion = torch.nn.CrossEntropyLoss(reduction='none', label_smoothing=labelSmoothing)
 
     def forward(self, logits: torch.Tensor, gt: torch.Tensor, epoch: int):
         # This wrapper expects gt as a tensor of long64 labels, NOT one-hot encoded.
@@ -431,7 +432,7 @@ def setupModel():
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
     weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
-    criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses)
+    criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
     # Return the setup
     return model, persistentINRModel, optimizer, LRScheduler, criterion
@@ -443,7 +444,7 @@ class INRProber(nn.Module):
         self.baseModel = baseModel
         self.posEncode = posEncode
         self.startLayerIdx = 0 if useInputLayerActivations else 1
-        self.endLayerIdx = INRLayers + 1
+        self.endLayerIdx = baseModel.hidden_layers + 1
 
     def forward(self, probeCoords: torch.Tensor) -> torch.Tensor:
         layerWiseAct = []
@@ -539,7 +540,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
     # Initialize the validation loss and metric arrays.
 
     if evaluateVal:
-        trackingMetric = "sensitivity" # TODO: Make the tracking metric a global variable.
+        trackingMetric = "auc" # TODO: Make the tracking metric a global variable.
         print(f"Validation evaluation is enabled: loss and metric of choice ({trackingMetric}) will be tracked.")
         valLossArr = []
         valPerClassMetricArr = []
@@ -581,7 +582,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                         for k, v in trainDataLoader.dataset.stackedINRWeightDict.items()
                     },
                     probeCoords,
-                    reshuffleCoords=False,
+                    reshuffleCoords=True,
                     augmentBatch=False,
                     labels=thisY,
                     useInputLayerActivations=False,
@@ -866,7 +867,6 @@ def eval(model, persistentINRModel, dataLoader, device):
     from torchmetrics.classification import MulticlassAUROC
     metric = MulticlassAUROC(num_classes=numClasses, average='none')
     auc = metric(allLogits, allLabels.cuda())
-    # Add precision and interpretation to this metric
 
     perClassMetrics = {
         "accuracy": (classTPs + classTNs)/(classTPs + classFNs + classFPs + classTNs),
@@ -874,7 +874,7 @@ def eval(model, persistentINRModel, dataLoader, device):
         "precision": (classTPs/(classTPs + classFPs)),
         "specificity": (classTNs / (classTNs + classFPs)),
         "f1": ((2 * classTPs) / (2 * classTPs + classFPs + classFNs)),
-        "auc": auc
+        "auc": auc.cpu().numpy()
     }
 
     overallMicroMetrics = {
