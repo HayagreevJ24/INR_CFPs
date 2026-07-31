@@ -5,12 +5,14 @@ import matplotlib.pyplot as plt
 import pickle as pkl
 import os
 import numpy as np
+import pandas as pd
 import torch
 from cpuinfo import cpuinfo
 from PIL import Image
 import cv2
 import torchvision
-from safetensors import numpy
+from torch.func import vmap
+from torchmetrics.functional.classification import multiclass_auroc
 from tqdm import tqdm
 import pickle
 mountedPath = os.path.join(os.getcwd(), '..', 'INR_storage') # PLATFORM DEPENDENT - this should contain the path to the main directory with INR DBs and the datasets as subdirectories.
@@ -440,5 +442,114 @@ def softmaxToBinary(inPkl: str, positiveIndex:int) -> list:
     assert len(oldDB) == len(newDB)
     return newDB
 
+#-----------------------------------------------------------------------------------------------------------------------
+def AUCBootstrapTest(modelLogits: torch.Tensor, baselineLogits: torch.Tensor, gt: torch.Tensor, signifiance=0.05, n_it=1000):
+    """
+    Function calculates a confidence% CI for the difference AUC_model - AUC_baseline using bootstrapping.
+    Inputs: logits of the model and the baseline in that order, followed by the one-sided significance level for the test, and the number of bootstrap iterations.
+    Method:
+    1. Resample the test set with replacement
+    2. Evaluate the statistic AUC_model - AUC_baseline for this resample.
+    3. Repeat n_it times to build a bootstrapped distribution of AUC differences.
+    4. Compute the left-hand significance'th percentile eg: 1st percentile. This will be the left end of a 1 - 2*significance bootstrap CI.
+    5. If this percentile is strictly greater than 0, it means the p value < significance level, so we have significant evidence for AUC_model - AUC_baseline > 0.
+    """
+
+    # Generate bootstrap indices from the gt: vectorize (n_it, num_samples) times
+    num_samples = len(gt)
+    bootstrapIndices = torch.randint(
+        low=0,
+        high=num_samples,
+        size=(n_it, num_samples),
+        device=gt.device
+    )
+    # Resample gt and the logits
+    gt_bootstrap = gt[bootstrapIndices]
+    baselineLogits_bootstrap = baselineLogits[bootstrapIndices]
+    modelLogits_bootstrap = modelLogits[bootstrapIndices]
+
+    def getAUCs(logits, gt):
+        aucs = torch.zeros(gt.shape[0])
+        for i in range(gt.shape[0]):
+            aucs[i] = multiclass_auroc(logits[i], gt[i], num_classes=logits.shape[-1], average='macro').item()
+        return aucs
+
+    modelAUCs = getAUCs(modelLogits_bootstrap, gt_bootstrap)
+    baselineAUCs = getAUCs(baselineLogits_bootstrap, gt_bootstrap)
+    diff = (modelAUCs - baselineAUCs)
+
+    # The p value is the number of bootstrapped AUC differences in null hyp (<= 0) divided by n_it
+    pValue = (diff <= 0).float().mean().item()
+    decision = "reject" if pValue < signifiance else "do not reject"
+    CI = torch.quantile(diff, torch.tensor([signifiance, 1 - signifiance])) # 1 - 2*sig CI
+    print(f"Results of AUROC Bootstrap test"
+          f"\np value: {pValue}"
+          f"\nDecision under {signifiance} threshold: {decision}"
+          f"\n{(1 - 2 * signifiance) * 100}% CI for AUC ROC diff (model - baseline): {(CI.tolist())}")
+
+def AUROC_test():
+    modelLogits = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modelLogits.pt", map_location="cuda")
+    baselineLogits = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/baselineLogits.pt", map_location="cuda")
+    gt = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/gt.pt", map_location="cuda")
+
+    AUCBootstrapTest(modelLogits, baselineLogits, gt)
 
 
+# TODO: Implement these two later today for an n-class problem in general (func should return n one-sample CIs for the metric for each class, then for the micro and finally for macro)
+def oneSampleCI(modelLogits: torch.Tensor, gt: torch.Tensor, metric: str, confidence:float, n_it=1000):
+    """
+    Returns a one-sample bootstrapped confidence interval for a given metric.
+    """
+def diffCI():
+    pass
+
+#----------------------------------------------------------------------------------------------------------------------
+
+def splitSeverityByResolution(resBuckets=4) -> dict:
+    import re
+    """
+    Takes a metrics file containing the predictions and ground truth labels, and splits into resolution regimes.
+    For each resolution regime, the class-wise and macro sensitivity are evaluated and printed.
+    }
+    """
+
+    for bucket in [1, 2, 3, 4, "ungraded"]:
+        metricsFileName = f"/home/hayagjey/Desktop/INR_CFPs/INR_main/high_res_assets/classifier_assets/cohorts/severity_{bucket}test_cohort_severityMetrics.txt"
+        with open(metricsFileName, "r") as f:
+            allLines = f.readlines()[35:] # Ignore the first 35 lines
+        allLines = np.array(list(map(lambda line: [item for item in re.split(r"\s*\|\s*", line.strip())], allLines)))
+        # array format: index | filepath | pred | gt
+
+        # Split the array into resBuckets buckets.
+        # First, convert all the file paths in col 1 into resolutions
+        fpathToRes = np.vectorize(lambda filePath: Image.open(filePath.replace("low", "high")).size[0])
+        resolutions = fpathToRes(allLines[:, 1])
+        # Sort both arrays by resolution
+        sortIndices = np.argsort(resolutions)
+        resolutions = resolutions[sortIndices]
+        allLines = allLines[sortIndices]
+
+        # Generate buckets
+        bucketStartIndices = np.linspace(0, len(resolutions), resBuckets + 1, endpoint=True, dtype=np.int32)
+
+        # [0, 2, 4, 6, 8, 10]
+        for i in range(resBuckets):
+            startIndex = bucketStartIndices[i]
+            endIndex = bucketStartIndices[i + 1]
+            minRes, maxRes = np.min(resolutions[startIndex:endIndex]), np.max(resolutions[startIndex:endIndex])
+            preds = allLines[startIndex:endIndex][:, 2]
+            gts = allLines[startIndex:endIndex][:, 3]
+            # structure: pred | gt
+            TP = ((preds == "DR") & (gts == "DR")).sum()
+            FN = ((preds == "Normal") & (gts == "DR")).sum()
+            FP = ((preds == "DR") & (gts == "Normal")).sum()
+            TN = ((preds == "Normal") & (gts == "Normal")).sum()
+
+            dr_F1 = (2 * TP)/(2 * TP + FP + FN)
+            normal_F1 = (2 * TN)/(2 * TN + FN + FP)
+            macro_F1 = (dr_F1 + normal_F1) / 2
+
+            print(
+                f"\nSEVERITY BUCKET {bucket} MIN RES: {minRes} MAX RES: {maxRes} total images: {len(preds)}\n TP: {TP} FN : {FN}\nFP: {FP} TN: {TN}\nDR recall: {TP / (TP + FN)} Normal recall: {TN / (TN + FP)} macro recall: {(TP / (TP + FN) + TN / (TN + FP)) / 2} macro F1: {macro_F1}")
+
+splitSeverityByResolution()
