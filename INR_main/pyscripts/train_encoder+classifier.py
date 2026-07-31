@@ -9,6 +9,7 @@ import math
 import os
 import pickle as pkl
 from pathlib import Path
+from typing import final
 
 import numpy.random
 import torchvision.models
@@ -62,13 +63,13 @@ DATASETTYPE = "high"
 # Dataset configurations
 baselines = False
 baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
-nonBaselineOption = "activations" # One from weights, activations.
+nonBaselineOption = "weights" # One from weights, activations.
 
 checkpoint = True
 earlyStopping = True
-baselineType = "resNet_18"
+baselineType = "efficientNet_b0"
 numClasses = 2
-classNames = ["AMD",  "Normal"]
+classNames = ["DR", "Normal"]
 # Hyperparameters
 minEpochs = 150
 if not baselines:
@@ -79,7 +80,7 @@ if not baselines:
     # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
     lr = 1e-4
     weightDecay = 1e-4
-    labelSmoothing = 0.05
+    labelSmoothing = 0.0
 else:
     match baselineType:
         case "efficientNet_b0":
@@ -124,7 +125,7 @@ elif nonBaselineOption == "activations":
             break
     INRCols = 192    # Add two if posEncode is enabled
 INRLayers = 4
-branchedPath = [96, 64]
+branchedPath = [192, 128]
 preEmbedDims = 256
 fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
 embedDims = 256
@@ -380,7 +381,7 @@ def setupModel():
             hiddenLayers=INRLayers,
             branchHiddenDims=branchedPath,
             embeddingDims=embedDims,
-            pool=("globalAverage", "globalAverage"), # We recommend using globalMax for both stages for rapid convergence.
+            pool=("globalMax", "globalMax"), # We recommend using globalMax for both stages for rapid convergence.
             compression="one-shot",
             preEmbedDim=preEmbedDims,
             fusedPath=fusedPath,
@@ -431,7 +432,7 @@ def setupModel():
     # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
+    weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
     # Return the setup
@@ -614,7 +615,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         if evaluateVal:
             # Do not update running mean and variance
             trainModel.eval()
-            avgValLoss, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, persistentINRModel, valDataLoader, device)
+            avgValLoss, _, _, _, _, _, valPerClassMetrics, _, valMacroMetrics, _ = eval(trainModel, persistentINRModel, valDataLoader, device)
 
             # Store the validation loss
             valLossArr.append(avgValLoss)
@@ -868,6 +869,7 @@ def eval(model, persistentINRModel, dataLoader, device):
     metric = MulticlassAUROC(num_classes=numClasses, average='none')
     auc = metric(allLogits, allLabels.cuda())
 
+
     perClassMetrics = {
         "accuracy": (classTPs + classTNs)/(classTPs + classFNs + classFPs + classTNs),
         "sensitivity": (classTPs / (classTPs + classFNs)),
@@ -900,12 +902,12 @@ def eval(model, persistentINRModel, dataLoader, device):
     for x, y in zip(allPreds, allLabels):
         confusionMatrix[y][x] += 1
 
-    return averageLoss, allPreds, allLabels, allPaths, allImageKeys, perClassMetrics, overallMicroMetrics, overallMacroMetrics, confusionMatrix
+    return averageLoss, allPreds, allLabels, allPaths, allImageKeys, allLogits, perClassMetrics, overallMicroMetrics, overallMacroMetrics, confusionMatrix
 #------------------------------------------------------------------------------------------------------------
 # Step 6: Log and Save Metrics
-def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list[str]=None):
+def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list[str]=None, filePrefix=""):
     # Extract the data from the metrics tuple
-    averageLoss, allPreds, allLabels, allPaths, allImageKeys, perClassMetrics, overallMicroMetrics, overallMacroMetrics, confusionMatrix = metrics_tuple
+    averageLoss, allPreds, allLabels, allPaths, allImageKeys, allLogits, perClassMetrics, overallMicroMetrics, overallMacroMetrics, confusionMatrix = metrics_tuple
 
     # Build the formatted string
     metrics_string = f"""
@@ -943,7 +945,7 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     print(metrics_string)
 
     # Write to file
-    file_path = os.path.join(assetsDir, f"{dataset_name.lower()}Metrics.txt")
+    file_path = os.path.join(assetsDir, f"{filePrefix}{dataset_name.lower()}Metrics.txt")
     try:
         with open(file_path, "w") as f:
             f.write(metrics_string.strip())  # Use .strip() to remove leading/trailing whitespace
@@ -968,13 +970,19 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     plt.xlabel("Predicted Class")
     plt.ylabel("Actual Class")
     plt.tight_layout()
-    image_path = os.path.join(assetsDir, f"{dataset_name.lower()}ConfusionMatrix.png")
+    image_path = os.path.join(assetsDir, f"{filePrefix}{dataset_name.lower()}ConfusionMatrix.png")
     try:
         plt.savefig(image_path, dpi=300)
     except Exception as e:
         print(f"Error saving {dataset_name} confusion matrix to file: {e}\n")
     else:
         print(f"Successfully saved {dataset_name} confusion matrix to {image_path}\n")
+
+    # TODO: For AUROC significance test - uncomment when you don't need to save preds and logits
+    # Canonicalize the preds and logits according to their INR key
+    # indices = torch.argsort(torch.tensor(allImageKeys))
+    # torch.save(allLabels[indices], f"{filePrefix}{dataset_name.lower()}_ordered_labels.pt")
+    # torch.save(allLogits[indices], f"{filePrefix}{dataset_name.lower()}_ordered_logits.pt")
 # ------------------------------------------------------------------------------------------------------------
 # Step 7: Visualizing the Latent Space using dimensionality reduction techniques
 
@@ -1029,19 +1037,13 @@ def main():
     # TODO: Stop uncommenting here
 
     # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
-    # if baselines:
-    #     if baselineType == "efficientNet_b0":
-    #         os.chdir(os.path.join(assetsDir, "efficientNet_b0"))
-    #     elif baselineType == "retFound":
-    #         os.chdir(os.path.join(assetsDir, "retFound"))
-    #     baselineDict = torch.load("baseline.pth", map_location=device)
-    #     trainModel[0].load_state_dict(baselineDict) # Just one model in the model suite
-    # else:
-    #     os.chdir(assetsDir)
-    #     encoderDict = torch.load("encoder_499.pth", map_location=device)
-    #     trainModel[0].load_state_dict(encoderDict)
-    #     classifierDict = torch.load("classifier_499.pth", map_location=device)
-    #     trainModel[1].load_state_dict(classifierDict)
+    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/high_res_assets/classifier_assets/checkpoint/trainModel_checkpoint_9.pth"  # SPECIFY
+    # if modelFPath is None:
+    #     raise AssertionError("Please specify the model you want to load for standalone evaluation.")
+    # stateDict = torch.load(modelFPath, map_location=device)
+    # trainModel.load_state_dict(stateDict)
+    # checkpointModel = trainModel
+    # finalModel = trainModel
     # # # # TODO: stop commenting here
 
     # Final evaluation and save
@@ -1060,6 +1062,32 @@ def main():
     log_metrics(trainMetrics, "train_final", f"{assetsDir}/final")
     log_metrics(testMetrics, "test_final", f"{assetsDir}/final")
     log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
+
+    # # EVALUATE ACROSS RESOLUTION COHORTS
+    # pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR",
+    #                                          purpose="DB")) / "active_config_db/dbConfig.pkl"
+    # datasetObject: DatasetDB = DatasetDB.from_pkl(pickleDir)
+    # testLoaders_res = datasetObject.getSplitDataLoaders("test", "resolution", 4, baselines, batchSize, device, nonBaselineOption, baselineOption, activationType)
+    # for i, thisLoader in enumerate(testLoaders_res):
+    #     minRes = thisLoader.minRes
+    #     maxRes = thisLoader.maxRes
+    #     prefix = f"({i}, {minRes}, {maxRes})"
+    #     metrics = eval(checkpointModel, persistentINRModel, thisLoader, device)
+    #     log_metrics(metrics, f"test_cohort_resolution", f"{assetsDir}/cohorts", filePrefix=prefix)
+    
+    
+
+    # # EVALUATE ACROSS SEVERITY COHORTS
+    # pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR",
+    #                                              purpose="DB")) / "active_config_db/dbConfig.pkl"
+    # datasetObject: DatasetDB = DatasetDB.from_pkl(pickleDir)
+    # testLoaders_severity = datasetObject.getSplitDataLoaders("test", "severity", 5, baselines, batchSize, device, nonBaselineOption, baselineOption, activationType)
+    # for i, thisLoader in enumerate(testLoaders_severity):
+    #     prefix = f"severity_{thisLoader.severity}"
+    #     metrics = eval(checkpointModel, persistentINRModel, thisLoader, device)
+    #     log_metrics(metrics, f"test_cohort_severity", f"{assetsDir}/cohorts", filePrefix=prefix)
+        
+
 
     # # Dimensionality reduction for encoder starts here
     # assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="classifier", purpose="metrics")
