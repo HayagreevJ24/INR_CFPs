@@ -22,7 +22,7 @@ import random
 from typing import MutableSequence
 import pickle as pkl
 
-
+import numpy as np
 from PIL import Image
 # PyTorch API
 import torch
@@ -30,6 +30,7 @@ from tqdm import tqdm
 
 from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2
+import concurrent.futures
 
 
 # _______________________________________________________________________________________________
@@ -525,8 +526,6 @@ class DatasetDB:
         "val": ...
         """
 
-        for a in splits:
-            print(a)
         for splitType in splits:
             processedData[splitType]["INRIndices"] = list(imageTuple[0] for imageTuple in splits[splitType])
             processedData[splitType]["classIndices"] = torch.argmax(torch.tensor([imageTuple[2] for imageTuple in splits[splitType]]), dim=1)
@@ -577,6 +576,155 @@ class DatasetDB:
                                        prefetch_factor=None)
 
         return trainDataLoader, testDataLoader, valDataLoader
+
+    # Torch API continued: Function to split test set cohort according to external parameter
+    def getSplitDataLoaders(self, split:str, param:str, buckets:int, baselines: bool, batchSize:int, device:str, nonBaselineOption:str = "weights", baselineOption:str = "activations", activationFunction:str = "wire"):
+        """
+        Produces <buckets> dataloaders by splitting the specified cohort according to specified <param>
+        Param can be one of:
+        1. resolution (height or width, all images are square)
+        2. severity: for classes (eg: DR or AMD) for which some part of the source data contains severity information in the filename
+        Further parameters will be implemented as needed in the future.
+        """
+
+        # First, checks on external param and buckets
+        assert param in ["resolution", "severity"], f"Invalid parameter: expected one from \"resolution\" and \"severity\", got {param} instead"
+        assert split.lower() in ["train", "test", "val"]
+        if param == "resolution":
+            assert buckets <= len(getattr(self, f"{split.lower()}Arr")), f"Population cannot be less than number of buckets"
+        # Bucket constraint for severity is a bit more nuanced, since not all filenames carry severity labels
+
+        # Nested dictionary structure
+        """
+        [bucket1dict, bucket2dict, ..., bucket<buckets>dict]
+        bucket<i>dict = {ImageFileNames : [...], recImageFileNames: [...], InfImageFileNames: [...], ... tensors, classIndices, INRIndices}
+        """
+
+        processedBuckets = []
+        datasetObjects = []
+        dataLoaderObjects = []
+
+        # Obtain alias to the image array of the split that needs to be processed (train/test/val)
+        imageTupleArray = np.array(getattr(self, f"{split.lower()}Arr"), dtype=object)
+
+        # Generate bucket indices for this split
+        if param == "resolution":
+            # Convert relative paths of images to absolute paths
+            absolutePaths =  self.getAbsolutePaths(
+                relativePaths=[thisTuple[1] for thisTuple in imageTupleArray],
+                mode=split.lower(),
+                classIndices= torch.argmax(torch.tensor([thisTuple[2] for thisTuple in imageTupleArray]), dim=1)
+            )
+            # Read the resolutions of the images whose paths are specified above
+            def getRes(absolutePath: str) -> int:
+                with Image.open(absolutePath) as f:
+                    return f.size[0] * f.size[1]
+
+            resolutions = np.array(list(map(getRes , absolutePaths)))
+            # Sort the imageTuples by their resolutions
+            resolutions_sorted = np.sort(resolutions)
+
+            sortIndices = np.argsort(resolutions)
+            imageTupleArray = imageTupleArray[sortIndices].tolist()
+            # Obtain (buckets - 1) start indices to slice the sorted imageTupleArray: each number indicates the start index of its bucket
+            bucketIndices = np.linspace(0, len(imageTupleArray), buckets, endpoint=False, dtype=np.int32).tolist()
+            # Add the one past the end of the array index (imaginary start index of next bucket past the end)
+            bucketIndices.append(len(imageTupleArray))
+        elif param == "severity":
+            # The images first need to be ordered by increasing severity, and then the imageTupleArray has to be sorted according to formed indices
+            # order: severity1 < severity2 < severity n < no severity
+            # NOTE: number of buckets is IGNORED since the buckets must equal number of severity levels in the split + 1 more bucket for non-graded images
+            # Create custom sorting function
+
+            def getSeverity(imageTuple) -> float:
+                imageName = Path(imageTuple[1]).stem
+                if "severity" in imageName:
+                    return int(imageName[-1])
+                else:
+                    if "dr" in imageName:
+                        return 300  # ungraded dr images
+                    else:
+                        return 999  # normal images
+
+            severityLevels = np.array([getSeverity(thisImageTuple) for thisImageTuple in imageTupleArray])
+            # Order the array
+            sortIndices = np.argsort(severityLevels)
+            severityLevels = severityLevels[sortIndices]
+            imageTupleArray = imageTupleArray[sortIndices].tolist()
+
+            # Obtain bucket (severity grade) start indices; eg: severitylevels = [1, 1, 1..., 1, 2, 2, ..., 300, 300, 300, ... 999, 999, 999] should be [0, first index of 2, first index of 3, ...]
+            _, bucketIndices = np.unique(severityLevels, return_index=True)
+            bucketIndices = bucketIndices.tolist()
+            bucketIndices.append(len(imageTupleArray))
+            buckets = len(bucketIndices) - 2 # Overwrite the argument to obtain all severity levels. If the user doesn't want non graded images for eg they can just discard that dataloader.
+
+            # To include the 999 (normal) examples for each DR bucket.
+            normalStart_inclusive = bucketIndices[-2]
+            normalEnd_exclusive = bucketIndices[-1]
+        else:
+            raise NotImplementedError # Other params will be added as needed in the future
+
+
+        # Once the bucket indices have been obtained, start creating dataset objects
+        for bucketNumber in range(buckets):
+            bucketStart_inclusive = bucketIndices[bucketNumber]
+            bucketEnd_exclusive = bucketIndices[bucketNumber + 1]
+            bucketImageTuples = imageTupleArray[bucketStart_inclusive:bucketEnd_exclusive]
+            if param == "severity":
+                bucketImageTuples += imageTupleArray[normalStart_inclusive:normalEnd_exclusive]
+
+            # Create the bucketDict
+            bucketDict = {
+                "INRIndices": (tempIndexList := list(imageTuple[0] for imageTuple in bucketImageTuples)),
+                "classIndices": (tempClassTensor := torch.argmax(torch.tensor([imageTuple[2] for imageTuple in bucketImageTuples]), dim=1)),
+                "ImageFileNames": self.getAbsolutePaths(list(imageTuple[1] for imageTuple in bucketImageTuples), split, tempClassTensor),
+                "recImageFileNames": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "recImageFileNames") for thisINRIndex in tempIndexList),
+                "InfImageFileNames": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "InfImageFileNames") for thisINRIndex in tempIndexList),
+                "recTensors": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "recTensors") for thisINRIndex in tempIndexList),
+                "InfTensors": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "InfTensors") for thisINRIndex in tempIndexList),
+                "modelPaths": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "modelPaths") for thisINRIndex in tempIndexList)
+            }
+            processedBuckets.append(bucketDict)
+
+        for i, thisBucketDict in enumerate(processedBuckets):
+            if baselines:
+                datasetObjects.append(BaselineDataset(
+                    imagePathArr=thisBucketDict["ImageFileNames"],
+                    recImagePathArr=thisBucketDict["recImageFileNames"],
+                    InfImagePathArr=thisBucketDict["InfImageFileNames"],
+                    recTensorPathArr=thisBucketDict["recTensors"],
+                    InfTensorPathArr=thisBucketDict["InfTensors"],
+                    yTensor=thisBucketDict["classIndices"],
+                    keyArr=thisBucketDict["INRIndices"],
+                    device=device,
+                    baselineOption=baselineOption,
+
+                ))
+            else:
+                datasetObjects.append(EncClassDataset(
+                    INRWeightPathArr=thisBucketDict["modelPaths"],
+                    yTensor=thisBucketDict["classIndices"],
+                    imagePaths=thisBucketDict["ImageFileNames"],
+                    INRImageKeys=thisBucketDict["INRIndices"],
+                    device=device,
+                    nonBaselineOption=nonBaselineOption,
+                    activation=activationFunction,
+                    transform=None
+                ))
+        # Create dataloaders
+        for i, thisDataset in enumerate(datasetObjects):
+            dataLoaderObjects.append(DataLoader(thisDataset, batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False, prefetch_factor=None))
+            # Add additional attributes governing the split to be read in the eval loop
+            dataLoaderObjects[i].splitType = split
+            if param == "resolution":
+                bucketStart_inclusive = bucketIndices[i]
+                bucketEnd_exclusive = bucketIndices[i + 1]
+                dataLoaderObjects[i].minRes = resolutions_sorted[bucketStart_inclusive]
+                dataLoaderObjects[i].maxRes = resolutions_sorted[bucketEnd_exclusive - 1]
+            elif param == "severity":
+                dataLoaderObjects[i].severity = i + 1 if i < 4 else "ungraded"
+
+        return dataLoaderObjects
 
 # _______________________________________________________________________________________________
 # Part 2a: Implement the Encoder + Classifier data loader.
@@ -790,13 +938,29 @@ class BaselineDataset(Dataset):
 
         if self.baselineOption == "images":
             # xArr is the array of file descriptors for either images, recs, infr, recTensors, or InfrTensors.
-            xArr = list(map(self.transforms, tqdm(self.imagePaths, unit="images", desc=f"Processing and loading original images on CPU (pinned memory)")))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+                xArr = list(tqdm(
+                    executor.map(self.transforms, self.imagePaths),
+                    total=len(self.imagePaths),
+                    unit="images",
+                    desc="Processing and loading images concurrently on CPU (pinned memory)"
+                ))
         elif self.baselineOption == "reconstructions":
-            xArr = list(map(self.transforms, tqdm(self.recImagePathArr, unit="images",
-                                                  desc=f"Processing and loading reconstruction images on CPU (pinned memory)")))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+                xArr = list(tqdm(
+                    executor.map(self.transforms, self.recImagePathArr),
+                    total=len(self.recImagePathArr),
+                    unit="images",
+                    desc="Processing and loading reconstruction images concurrently on CPU (pinned memory)"
+                ))
         elif self.baselineOption == "inference":
-            xArr = list(map(self.transforms, tqdm(self.InfImagePathArr, unit="images",
-                                                  desc=f"Processing and loading inference images on CPU (pinned)")))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+                xArr = list(tqdm(
+                    executor.map(self.transforms, self.InfImagePathArr),
+                    total=len(self.InfImagePathArr),
+                    unit="images",
+                    desc="Processing and loading inference images concurrently on CPU (pinned memory)"
+                ))
         elif self.baselineOption == "recTensors":
              xArr = list(torch.load(thisRecTensorPath, map_location='cpu').pin_memory().permute(2, 0, 1) for thisRecTensorPath in tqdm(self.recTensorPathArr, unit="tensors", desc=f"Loading and processing reconstruction tensors on CPU (pinned for GPU transfer)"))
         elif self.baselineOption == "infrTensors":
