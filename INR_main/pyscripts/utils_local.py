@@ -5,13 +5,12 @@ import matplotlib.pyplot as plt
 import pickle as pkl
 import os
 import numpy as np
-import pandas as pd
+from pathlib import Path
 import torch
 from cpuinfo import cpuinfo
 from PIL import Image
 import cv2
 import torchvision
-from torch.func import vmap
 from torchmetrics.functional.classification import multiclass_auroc
 from tqdm import tqdm
 import pickle
@@ -89,75 +88,110 @@ def setDevice(device:str, deviceUnavailFail:bool, verbose=True) -> torch.device:
             exit(1)
     return device
 
-def getFilePath(dataset, visualizer=None, stage=None, purpose=None, splitType=None, DBsub=None, nodeType="local") -> str: 
+
+def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeType='local') -> Path:
     # Abstracts away the directory structure logic from the main program. This function is called with the appropriate parameters, and it returns the relevant path.
-    # REQUIRES: VALID PARAMETER OPTIONS. THIS FUNCTION DOES NOT VALIDATE THEM, AND INVALID PARAMETERS WILL CAUSE EXCEPTIONS IN THE SCRIPT.
     """
     dataset: high or low (resolution)
     visualizer: whether the model is running full-fledged experiments (false) or sample demonstrations (true)
-    stage: either baseline, classifier, or INR
+    stage: either baselineUpsampled, baselineDownsampled, classifier, or INR
     purpose: can be one of
         1. root - root path to the data
         2. DB - path to the INR models with the appropriate configuration
+            dbSub can be one of: models, rec, tensors, and pickle.
         3. metrics - path to the assets with the appropriate configuration
         4. hyperparams - path to the hyperparam optimization directory
-        ... more options will be added and control flows configured as the need arises in the program. 
+        ... more options will be added and control flows configured as the need arises in the program.
     """
-
-    # Assign root path depending on node type
+    codebaseMasterPath = Path(__file__).resolve().parent.parent
     if nodeType == "local":
-        masterPath = os.path.join(os.path.dirname(__file__), '..', '..', "INR_storage")
+        dataMasterPath = Path(__file__).resolve().parent.parent / "INR_storage"
     elif nodeType == "gl":
-        masterPath = "/nfs/turbo/umms-wilms1/INR_CFPs/INR_storage"
+        dataMasterPath = Path("/nfs/turbo/umms-wilms1/INR_CFPs/INR_storage")
     else:
-        raise ValueError(f"Invalid argument for nodeType. Expected one of \"local\" or \"gl\", instead got {nodeType}.")
+        raise ValueError(f"Invalid node type: {nodeType}. Chose one from 'local' or 'gl'.")
 
-
-    # TODO: The directory structure is enforced by DatasetDB, getFilePath can be cleaned up.
+    # If visualizer is enabled, everything is stored in one directory. Return this directory right away without further checks.
     if visualizer:
-        # NOTE: Visualizers are one-time, and it is expected that the user moves any demonstrations he/she wants to save outside the two folders below. 
-        # The folders will be overwritten as new experiments are run. 
-        if stage.lower() == "classifier":
-            return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "sample_visualizer", "classifier")
-        elif stage.lower() == "inr": 
-            return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "sample_visualizer", "INR")
-        elif stage.lower() == "baseline":
-            return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "sample_visualizer", "baseline")
+        # NOTE: Visualizers are one-time, and it is expected that the user moves any demonstrations he/she wants to save outside the two folders below.
+        # The folders will be overwritten as new experiments are run.
+        (visualizerRoot := Path(__file__).resolve().parent / "sample_visualizer").mkdir(exist_ok=True)
+        match stage:
+            case "INR" | "classifier" | "baselineDownsampled" | "baselineUpsampled":
+                (visualizerStage := visualizerRoot / stage).mkdir(exist_ok=True)
+                return visualizerStage
+            case _:
+                # Illegal stage
+                raise ValueError(f"Illegal stage: {stage}, expected one from INR, classifier, baselineDownsampled, and baselineUpsampled.")
+    else:
+        # Need to look into the specifics - purpose, splitType, and DBSub.
+        match purpose:
+            case "root":
+                # Return the path to the top-level dataset folder containing all the images
+                match datasetType:
+                    case "high" | "low":
+                        (dataRoot := dataMasterPath/ f"{datasetType}_res_data").mkdir(exist_ok=True)
+                        return dataRoot
+                    case _:
+                        # Illegal dataset type
+                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+            case "DB":
+                # First, form dbRoot using same dataset type checks
+                match datasetType:
+                    case "high" | "low":
+                        (dbRoot := dataMasterPath / f"{datasetType}_res_INR_db").mkdir(exist_ok=True)
+                    case _:
+                        # Illegal dataset type
+                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
 
-    match purpose:
-        case "root": 
-            # This returns the path to the top-level folder of the dataset containing all the train, test, and val subfolders. 
-            if dataset.lower() == "high":
-                return os.path.join(masterPath, "high_res_data")
-            elif dataset.lower() == "low":
-                return os.path.join(masterPath, "low_res_data")
-        case "DB":
-            # Returns the database (and related model and rec subdirectories, by means of positional arguments)
-            if stage.lower() == "inr":
-                baseDbDir = os.path.join(masterPath, f"{dataset.lower()}_res_INR_db")
-                if  DBsub == None:
-                    # The user only wants the base DB directory with the arrays, not the models or recs subdirectories.
-                    return baseDbDir
-                else:
-                    # DBsub contains whether they want the model path or the (rec)construction path, splitType has the train/test/val split.
-                    return os.path.join(baseDbDir, f"{splitType}_INR_{DBsub}")
-            if stage.lower() == "baseline":
-                baseDbDir = os.path.join(masterPath, "INR_storage", "baseline_db")
-                return baseDbDir
-                # Database only exists for INR and baseline which store pickle files to the same images (but high and low respectively), not for the classifier or baselines. 
-                # In the INR file, it is called DBDir/modelDir/recDir depending on DBsub. In the classifier script, the models folder is named DBDir. 
-        case "metrics":
-            # Returns the directory to store the metrics of the given dataset and stage. 
-            if stage.lower() == "classifier":
-                return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', f"{dataset.lower()}_res_assets", "classifier_assets")
-            elif stage.lower() == "inr":
-                return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', f"{dataset.lower()}_res_assets", "INR_assets")
-            elif stage.lower() == "baseline":
-                return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', "baseline_classifier_assets")
-        case "hyperparams":
-            # This returns the path to the hyperparameter optimization assets folder, with the results of hyperparameter testing and images.
-            return os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', f"{dataset.lower()}_res_assets", "hyperparameter_optim_assets")
-        
+                match DBsub:
+                    case "models" | "rec" | "tensors":
+                        # The subset depends on the split here
+                        assert splitType in ["train", "test", "val"], f"Illegal split type encountered when fetching db sub path: {splitType}. Must be one of 'train', 'test', 'val'."
+                        (dbSub := dbRoot / f"{splitType}_INR_{DBsub}").mkdir(exist_ok=True)
+                        return dbSub
+                    case "pickle":
+                        (dbSub := dbRoot / "active_config_db").mkdir(exist_ok=True)
+                        return dbSub
+                    case "none":
+                        return dbRoot
+                    case _: raise ValueError("Illegal database sub type: expected one of 'models', 'rec', 'tensors', or 'pickle', got {DBsub} instead.")
+
+            case "metrics":
+                match stage:
+                    case "baselineDownsampled" | "baselineUpsampled":
+                        (metricsDir := codebaseMasterPath / f"{stage}_classifier_assets").mkdir(exist_ok=True)
+                        return metricsDir
+                        # The metrics are independent of the dataset type, since the stage implies the resolution of the data being dealt with.
+                    case "INR" | "classifier":
+                        # INR: for INR fitting metrics
+                        # classifier: for pipelineType == 'INR' i.e., INR classifier, please don't confuse pipelineType with the INR stage.
+                        # INR in pipelineType means the downstream INR classifier, which is encoded as 'classifier' in stage. INR in stage means INR fitting metrics.
+                        # Need to check dataset once again
+                        match datasetType:
+                            case "high" | "low":
+                                (assetsRoot := codebaseMasterPath / f"{datasetType}_res_assets").mkdir(exist_ok=True)
+                                (metricsDir := assetsRoot / f"{stage}_assets").mkdir(exist_ok=True)
+                                return metricsDir
+                            case _:
+                                # Illegal dataset type
+                                raise ValueError(
+                                    f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+                    case _:
+                        raise ValueError(
+                            f"Illegal stage: {stage}, expected one from INR, classifier, baselineDownsampled, and baselineUpsampled.")
+            case "hyperparams":
+                match datasetType:
+                    case "high" | "low":
+                        (assetsRoot := codebaseMasterPath / f"{datasetType}_res_assets").mkdir(exist_ok=True)
+                        (metricsDir := assetsRoot / f"hyperparam_optim_assets").mkdir(exist_ok=True)
+                        return metricsDir
+                    case _:
+                        # Illegal dataset type
+                        raise ValueError(
+                            f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+            case _:
+                raise ValueError(f"Illegal purpose: expected one of 'root', 'db', 'metrics', 'hyperparams', got {stage} instead.")
 
 def cropBorders(imageNP: np.ndarray, threshold=10, padding=10) -> torch.Tensor:
     """
