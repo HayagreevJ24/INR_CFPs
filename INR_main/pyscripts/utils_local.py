@@ -105,7 +105,7 @@ def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeT
     """
     codebaseMasterPath = Path(__file__).resolve().parent.parent
     if nodeType == "local":
-        dataMasterPath = Path(__file__).resolve().parent.parent / "INR_storage"
+        dataMasterPath = Path(__file__).resolve().parent.parent.parent / "INR_storage"
     elif nodeType == "gl":
         dataMasterPath = Path("/nfs/turbo/umms-wilms1/INR_CFPs/INR_storage")
     else:
@@ -115,7 +115,7 @@ def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeT
     if visualizer:
         # NOTE: Visualizers are one-time, and it is expected that the user moves any demonstrations he/she wants to save outside the two folders below.
         # The folders will be overwritten as new experiments are run.
-        (visualizerRoot := Path(__file__).resolve().parent / "sample_visualizer").mkdir(exist_ok=True)
+        (visualizerRoot := codebaseMasterPath / "sample_visualizer").mkdir(exist_ok=True)
         match stage:
             case "INR" | "classifier" | "baselineDownsampled" | "baselineUpsampled":
                 (visualizerStage := visualizerRoot / stage).mkdir(exist_ok=True)
@@ -586,4 +586,4 @@ def splitSeverityByResolution(resBuckets=4) -> dict:
             print(
                 f"\nSEVERITY BUCKET {bucket} MIN RES: {minRes} MAX RES: {maxRes} total images: {len(preds)}\n TP: {TP} FN : {FN}\nFP: {FP} TN: {TN}\nDR recall: {TP / (TP + FN)} Normal recall: {TN / (TN + FP)} macro recall: {(TP / (TP + FN) + TN / (TN + FP)) / 2} macro F1: {macro_F1}")
 
-splitSeverityByResolution()
+# splitSeverityByResolution()

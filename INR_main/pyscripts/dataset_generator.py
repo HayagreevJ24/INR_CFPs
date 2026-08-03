@@ -486,25 +486,27 @@ class DatasetDB:
 
 
 
-     # Torch API Interface: Dataset and dataloader production
-    def getDataLoaders(self, baselines: bool,  batchSize:int, device, nonBaselineOption = "weights", baselineOption="images", activationFunction="wire") -> tuple[DataLoader, DataLoader, DataLoader]:
-        """
-        nonBaselineOption is by default weights, i.e., the hidden layers are processed and provided.
-        Can also be activations to exploit function space data.
+    # Torch API Interface: Dataset and dataloader production
+    """
+    pipelineConfig = {
+    "pipelineType": "INR",
+    "modality": "weights",
+    "activationType": "wire",
+    "modelType": "efficientNet_b0",
+    "upsamplingType": "bilinear",
+    "pretrained": False
+}
+"""
 
-        baselineOption is by default images, i.e., the dataloaders will produce source dataset images.
-        Other options:
-        INRRecs: use the saved png INR reconstructions
-        imageTensors: use the saved torch tensors corresponding to the raw output of the INR model. These tensors are unclipped.
-        baselineOption can only be specified when baselines == True. It is ignored otherwise, since INR weights are used as inputs there.
+    # TODO: Fill this in when working on dataset_generator.py
+    def getDataLoaders(self, pipelineConfig: dict, batchSize: int, device) -> tuple[DataLoader, DataLoader, DataLoader]:
         """
-        # pin_memory updates: The tensors are loaded onto non-pageable memory to speed up transfers.
-
-        # Argument check
-        if baselines:
-            assert baselineOption in ["images", "reconstructions", "inference", "recTensors", "infrTensors"]
-        else:
-            assert nonBaselineOption in ["weights", "activations"]
+        Generates dataloaders for the dataset object instance to fit INR weights/activations/upsampled baselines/downsampled baselines to.
+        Inputs: pipelineConfig dictionary, containing keys ["pipelineType", "modality", "activationType", "modelType", "upsamplingType", "pretrained"]
+        Outputs: Train, test, and val dataloaders.
+        """
+        # Note: We have found that loading all the weights and images onto the GPU at the start is most feasible for our hardware setup.
+        # If you do not have enough VRAM, consider setting pin_memory to True in the dataloaders below and ensure that device is set to CPU in dataset's __init__ method.
 
         # Train, Test, and Validation splits: unpack the tuples
         splits = {
@@ -518,7 +520,7 @@ class DatasetDB:
             "test": {},
             "val": {}
         }
-        # Nested Dict: 
+        # Nested Dict:
         """
         Example: {
         "train": {INRINdices: [...], ...}
@@ -540,7 +542,7 @@ class DatasetDB:
 
         # Instantiate Dataset objects
         for splitType in processedData:
-            if baselines:
+            if pipelineConfig["pipelineType"] == "baselineDownsampled":
                 datasetObjects[splitType] = BaselineDataset(
                     imagePathArr=processedData[splitType]["ImageFileNames"],
                     recImagePathArr=processedData[splitType]["recImageFileNames"],
@@ -550,18 +552,20 @@ class DatasetDB:
                     yTensor=processedData[splitType]["classIndices"],
                     keyArr=processedData[splitType]["INRIndices"],
                     device=device,
-                    baselineOption=baselineOption,
-
+                    baselineOption=pipelineConfig["modality"]
                 )
+            elif pipelineConfig["pipelineType"] == "baselineUpsampled":
+                raise NotImplementedError
             else:
+                # INR EncClass Dataset
                 datasetObjects[splitType] = EncClassDataset(
                     INRWeightPathArr=processedData[splitType]["modelPaths"],
                     yTensor=processedData[splitType]["classIndices"],
                     imagePaths=processedData[splitType]["ImageFileNames"],
                     INRImageKeys=processedData[splitType]["INRIndices"],
                     device=device,
-                    nonBaselineOption=nonBaselineOption,
-                    activation=activationFunction,
+                    nonBaselineOption=pipelineConfig["modality"],
+                    activation=pipelineConfig["activationType"],
                     transform=None
                 )
 
@@ -577,8 +581,9 @@ class DatasetDB:
 
         return trainDataLoader, testDataLoader, valDataLoader
 
+
     # Torch API continued: Function to split test set cohort according to external parameter
-    def getSplitDataLoaders(self, split:str, param:str, buckets:int, baselines: bool, batchSize:int, device:str, nonBaselineOption:str = "weights", baselineOption:str = "activations", activationFunction:str = "wire"):
+    def getSplitDataLoaders(self, split:str, param:str, buckets:int, batchSize:int, device:str, pipelineConfig: dict):
         """
         Produces <buckets> dataloaders by splitting the specified cohort according to specified <param>
         Param can be one of:
@@ -652,7 +657,7 @@ class DatasetDB:
             severityLevels = severityLevels[sortIndices]
             imageTupleArray = imageTupleArray[sortIndices].tolist()
 
-            # Obtain bucket (severity grade) start indices; eg: severitylevels = [1, 1, 1..., 1, 2, 2, ..., 300, 300, 300, ... 999, 999, 999] should be [0, first index of 2, first index of 3, ...]
+            # Obtain bucket (severity grade) start indices; eg: severity levels = [1, 1, 1..., 1, 2, 2, ..., 300, 300, 300, ... 999, 999, 999] should be [0, first index of 2, first index of 3, ...]
             _, bucketIndices = np.unique(severityLevels, return_index=True)
             bucketIndices = bucketIndices.tolist()
             bucketIndices.append(len(imageTupleArray))
@@ -687,7 +692,7 @@ class DatasetDB:
             processedBuckets.append(bucketDict)
 
         for i, thisBucketDict in enumerate(processedBuckets):
-            if baselines:
+            if pipelineConfig["pipelineType"] == "baselineDownsampled":
                 datasetObjects.append(BaselineDataset(
                     imagePathArr=thisBucketDict["ImageFileNames"],
                     recImagePathArr=thisBucketDict["recImageFileNames"],
@@ -697,9 +702,11 @@ class DatasetDB:
                     yTensor=thisBucketDict["classIndices"],
                     keyArr=thisBucketDict["INRIndices"],
                     device=device,
-                    baselineOption=baselineOption,
+                    baselineOption=pipelineConfig["modality"],
 
                 ))
+            elif pipelineConfig["pipelineType"] == "baselineUpsampled":
+                raise NotImplementedError
             else:
                 datasetObjects.append(EncClassDataset(
                     INRWeightPathArr=thisBucketDict["modelPaths"],
@@ -707,8 +714,8 @@ class DatasetDB:
                     imagePaths=thisBucketDict["ImageFileNames"],
                     INRImageKeys=thisBucketDict["INRIndices"],
                     device=device,
-                    nonBaselineOption=nonBaselineOption,
-                    activation=activationFunction,
+                    nonBaselineOption=pipelineConfig["modality"],
+                    activation=pipelineConfig["activationType"],
                     transform=None
                 ))
         # Create dataloaders

@@ -59,7 +59,7 @@ saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
 DATASETTYPE = "high"
-rootPath = utils_local.getFilePath(DATASETTYPE, purpose="root", stage="inr", nodeType=nodeType) # directs to the main storage db
+rootPath = utils_local.getFilePath(datasetType=DATASETTYPE, visualizer=visualizer, stage="INR", purpose="root", splitType=None, DBsub=None, nodeType=nodeType) # directs to the main storage db
 numClasses = 6 # CHANGE THIS as needed
 
 #------------------------------------------------------------------------------------------------------------
@@ -110,25 +110,19 @@ def genCoordinates(W, H) -> torch.Tensor:
 # 2c: Helper function: Produce Logging directories for logger function
 def getDirs(mode:str) -> tuple:
     if visualizer:
-        modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=True, stage="INR", nodeType=nodeType)
+        modelDir = reconstructionDir = imageTensorDir = DBDir = metricsDir = utils_local.getFilePath(DATASETTYPE, True, "INR", None, None, None, nodeType)
         if mode == "test" or mode == "val":
             print("Note: With visualizer enabled, all files will be saved to the same directory without distinguishing between train, test, and cross-validation. Ensure your filenames are unique.")
     else:
-        metricsDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="metrics", nodeType=nodeType)
-        DBDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", nodeType=nodeType)  # The pickle database is sourced from here
-        if mode in ["train", "test", "val"]:
-            modelDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="models", nodeType=nodeType)
-            reconstructionDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="rec", nodeType=nodeType)
-            imageTensorDir = utils_local.getFilePath(DATASETTYPE, visualizer=False, stage="INR", purpose="DB", splitType=mode, DBsub="imageTensors", nodeType=nodeType)
-        else:
-            print("Invalid mode - please try again.")
-            exit(1)
+        metricsDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "metrics", None, None, nodeType)
+        DBDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", None, None, nodeType)
+        modelDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "models", nodeType)
+        reconstructionDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "rec", nodeType)
+        imageTensorDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "imageTensors", nodeType)
     return modelDir, reconstructionDir, imageTensorDir, DBDir, metricsDir
 
 # 2d: Load the saved databases - fixed for reproducibility
 _, _, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
-
-print(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 
 
@@ -767,7 +761,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         hidden_layers=hiddenLayers,
         outermost_linear=True,
         RBFKernelSetup= {
-            "use": True,
+            "use": False,
             "W": -1,
             "H": -1,
             "anisotropic": True,

@@ -8,8 +8,6 @@ import math
 # Auxiliary Imports
 import os
 import pickle as pkl
-from pathlib import Path
-from typing import final
 
 import numpy.random
 import torchvision.models
@@ -52,7 +50,6 @@ from dataset_generator import DatasetDB
 from INR import INREarlyStopping as EarlyStopping
 
 #-------------------------------------------------------------------
-# Set PyTorch Device for Hardware Acceleration
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
@@ -60,76 +57,104 @@ device = utils_local.setDevice(device, deviceUnavailFail)
 
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "high"
-# Dataset configurations
-baselines = False
-baselineOption = "images" # One from images, reconstructions, inference, recTensors, infrTensors
-nonBaselineOption = "weights" # One from weights, activations.
+# Pipeline configuration core parameters: pipelineType, modality, and modelType
+# 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
+# 2. modality: The type of input entering the pipeline.
+# ... when pipelineType == INR, choose from "weights", "activations"
+# ... when pipelineType == baselineDownsampled or baselineUpsampled, choose from "images", "reconstructions", "recTensors", "infrTensors"
+# 3. activationType: (ONLY applicable when pipelineType == INR) choose from "wire", "siren".
+# 3. modelType (ONLY applicable when pipelineType != INR): the architecture of the model, eg: efficientNet_b0, efficientNet_b0_scratch, resNet-18, retFound
+# 4. Additional parameter when pipelineType != INR: whether to use a pre-trained model or not.
+# 5, Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
+
+pipelineConfig = {
+    "pipelineType": "INR",
+    "modality": "weights",
+    "activationType": "wire",
+    "modelType": "efficientNet_b0",
+    "upsamplingType": "bilinear",
+    "pretrained": False
+}
 
 checkpoint = True
 earlyStopping = True
-baselineType = "efficientNet_b0"
 numClasses = 2
 classNames = ["DR", "Normal"]
-# Hyperparameters
+
+# Optimization Hyperparameters
 minEpochs = 150
-if not baselines:
-    # Set global variables with hyperparameters
-    batchSize = 64
-    epochs = 500
-    # TODO: Learning rate scheduling + focal tuning parameter to learn hard to classify examples
-    # Possible explanation: took a massive step, attention saturated and is outputting collapsed probability for all images.
-    lr = 1e-4
-    weightDecay = 1e-4
-    labelSmoothing = 0.0
-else:
-    match baselineType:
-        case "efficientNet_b0":
-            batchSize = 64
-            epochs = 50
-            lr = 1e-4
-            weightDecay = 1e-5
-        case "efficientNet_b0_scratch":
-            batchSize = 512
-            epochs = 350
-            lr = 5e-4 # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
-            weightDecay = 1e-4
-        case "retFound":
-            # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
-            batchSize = 16
-            epochs = 50
-            lr = 5e-4
-            weightDecay = 1e-4
-        case "resNet_18":
-            batchSize = 512
-            epochs = 350
-            lr = 1e-4
-            weightDecay = 1e-4
-    labelSmoothing = 0
+match pipelineConfig["pipelineType"]:
+    case "INR":
+        batchSize = 64
+        epochs = 500
+        lr = 1e-4
+        weightDecay = 1e-4
+        labelSmoothing = 0
+    case "baselineDownsampled" | "baselineUpsampled":
+        match pipelineConfig["pretrained"]:
+            case True:
+                match pipelineConfig["modelType"]:
+                    case "efficientNet_b0":
+                        batchSize = 64
+                        epochs = 50
+                        lr = 1e-4
+                        weightDecay = 1e-5
+                        labelSmoothing = 0
+                    case "retFound":
+                        # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
+                        batchSize = 16
+                        epochs = 50
+                        lr = 5e-4
+                        weightDecay = 1e-4
+                        labelSmoothing = 0
+                    case "resNet_18":
+                        batchSize = 512
+                        epochs = 50
+                        lr = 1e-3
+                        weightDecay = 1e-5
+                        labelSmoothing = 0
+                    case _: raise ValueError(f"Only three types of pretrained models are available: efficientNet_b0, retFound, and resNet_18. {pipelineConfig['modelType']} is not a valid option.")
+            case False:
+                match pipelineConfig["modelType"]:
+                    case "efficientNet_b0":
+                        batchSize = 512
+                        epochs = 350
+                        lr = 5e-4  # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
+                        weightDecay = 1e-4
+                        labelSmoothing = 0
+                    case "resNet_18":
+                        batchSize = 512
+                        epochs = 350
+                        lr = 1e-4
+                        weightDecay = 1e-4
+                        labelSmoothing = 0
+                    case _: raise ValueError(f"When training from scratch, model type can be either efficientNet_b0 or resNet_18. {pipelineConfig['modelType']} is not a valid option.")
+            case _: raise ValueError(f"Expected pretrained to be of type bool, got {pipelineConfig["pretrained"]} instead.")
 
-
-# Hyperparameters for encoder + classifier suite alone
-activationType = "wire"
 seed = 42
-
-if nonBaselineOption == "weights":
-    INRRows = 384
-    INRCols = 192 + 1 # weights + bias
-elif nonBaselineOption == "activations":
-    INRRows = 16384 # K
-    probeGridWidth = INRRows
-    probeGridHeight = 1
-    for i in range(math.isqrt(INRRows), 0, -1):
-        if INRRows % i == 0:
-            probeGridWidth = i
-            probeGridHeight = INRRows // i
-            break
-    INRCols = 192    # Add two if posEncode is enabled
-INRLayers = 4
-branchedPath = [192, 128]
-preEmbedDims = 256
-fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
-embedDims = 256
-ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
+# Architectural hyperparameters
+match pipelineConfig["pipelineType"]:
+    case "INR":
+        match pipelineConfig["modality"]:
+            case "weights":
+                INRRows = 384
+                INRCols = 192 + 1  # weights + bias
+            case "activations":
+                INRRows = 16384  # K
+                probeGridWidth = INRRows
+                probeGridHeight = 1
+                for i in range(math.isqrt(INRRows), 0, -1):
+                    if INRRows % i == 0:
+                        probeGridWidth = i
+                        probeGridHeight = INRRows // i
+                        break
+                INRCols = 192  # Add two if posEncode is enabled
+        INRLayers = 4
+        branchedPath = [192, 128]
+        preEmbedDims = 256
+        fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
+        embedDims = 256
+        ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
 
 numpy.random.seed(seed)
 torch.manual_seed(seed)
@@ -156,27 +181,34 @@ def processDatasets() -> tuple:
     """
 
     # Metrics
-    assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer,
-                                        stage="baseline" if baselines else "classifier", purpose="metrics")
+    assetsDir = utils_local.getFilePath(
+        datasetType=DATASETTYPE, 
+        visualizer=isVisualizer, 
+        stage= "classifier" if pipelineConfig["pipelineType"] == "INR" else pipelineConfig["pipelineType"], # baselineUpsampled or baselineDownsampled
+        purpose="metrics", 
+        splitType=None, 
+        DBsub=None, # not relevant here
+    )
 
     # To locate the pickle file: either in low_res_INR_db, high_res_INR_db, or sample_visualizer/INR
-    pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR", purpose="DB"))/"active_config_db/dbConfig.pkl"
-
+    pickleDir = utils_local.getFilePath(
+        datasetType=DATASETTYPE, 
+        visualizer=isVisualizer, 
+        stage="INR", 
+        purpose="DB", 
+        splitType=None, 
+        DBsub="pickle"
+    )
 
     # Load DB and Sanity checks: compare datasetType and number of classes with the db.
-    datasetDBObject = DatasetDB.from_pkl(str(pickleDir))
+    datasetDBObject = DatasetDB.from_pkl(str(pickleDir / "dbConfig.pkl"))
 
     assert numClasses == datasetDBObject.numClasses, f"Inconsistency in number of classes. Expected {numClasses} ({classNames}) as defined in script, but got {datasetDBObject.numClasses} ({datasetDBObject.classNames}) from active config DB."
     assert DATASETTYPE.lower() == datasetDBObject.datasetType, f"Inconsistency in dataset type. Expected {DATASETTYPE} as defined in script, but got {datasetDBObject.datasetType} from active config DB."
 
     print(f"\n\n{"_" * 25}\nDataset Information: {datasetDBObject}\n{"_" * 25}")
 
-    dataloaders = datasetDBObject.getDataLoaders(baselines,
-                                                 batchSize,
-                                                 device,
-                                                 nonBaselineOption=nonBaselineOption,
-                                                 baselineOption=baselineOption,
-                                                 activationFunction=activationType)
+    dataloaders = datasetDBObject.getDataLoaders(pipelineConfig, batchSize, device)
 
     return *dataloaders, assetsDir
 #------------------------------------------------------------------------------------------------------------
@@ -321,23 +353,26 @@ class EfficientNetScratchScheduler:
             return (self.minLR + 0.5 * (self.maxLR - self.minLR) * (1 + math.cos(((epoch - self.warmupEpochs) * math.pi) / (self.maxEpochs - self.warmupEpochs)))) / self.maxLR
 #---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 def setupModel():
-    if baselines:
-        if baselineType == "efficientNet_b0":
-            model = models.efficientnet_b0(weights="DEFAULT")
-            model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
-            print("Successfully loaded EfficientNet B0 weights!")
-            model = model.to(device)
-            optimizer = EfficientNetFineTuningOptimizer(model, lr, weightDecay)
-            LRScheduler = None # Fine-tuning does not require an LR scheduler
-        elif baselineType == "efficientNet_b0_scratch":
-            model = models.efficientnet_b0(weights=None) # Do not load imageNet weights right now
-            model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
-            print("Successfully loaded EfficientNet backbone (without ImageNet 1K weights)")
-            model = model.to(device)
-            # Set up optimizer and scheduler
-            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
-            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(5, epochs, lr, 1e-5).getFrac)
-        elif baselineType == "retFound":
+    if pipelineConfig["pipelineType"] == "baselineDownsampled":
+        # Initialize the model that uses downsampled (224 ** 2) images.
+        if pipelineConfig["modelType"] == "efficientNet_b0":
+            if pipelineConfig["pretrained"]:
+                model = models.efficientnet_b0(weights="DEFAULT")
+                model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
+                print("Successfully loaded EfficientNet B0 weights!")
+                model = model.to(device)
+                optimizer = EfficientNetFineTuningOptimizer(model, lr, weightDecay)
+                LRScheduler = None  # Fine-tuning does not require an LR scheduler
+            else:
+                model = models.efficientnet_b0(weights=None)  # Do not load imageNet weights right now
+                model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
+                print("Successfully loaded EfficientNet backbone (without ImageNet 1K weights)")
+                model = model.to(device)
+                # Set up optimizer and scheduler
+                optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+                LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(5, epochs, lr, 1e-5).getFrac)
+        elif pipelineConfig["modelType"] == "retFound":
+            assert pipelineConfig["pretrained"], "Model retFound cannot be trained from scratch."
             login(token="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") # hf access token
             print("Downloading/Loading RETFound weights from HuggingFace...")
             # 2. Automatically download the weights from the official repository
@@ -345,7 +380,6 @@ def setupModel():
                 repo_id="YukunZhou/RETFound_mae_natureCFP",
                 filename="RETFound_mae_natureCFP.pth"
             )
-
             # 3. Load the weights into the timm model
             checkpoint = torch.load(retfound_weights_path, map_location=device, weights_only=False)
             if 'model' in checkpoint:
@@ -366,60 +400,65 @@ def setupModel():
             # Optimizer operates according to custom lambda for retFound
             optimizer = torch.optim.AdamW(list(model.head.parameters()), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
-        elif baselineType == "resNet_18":
+        elif pipelineConfig["modelType"] == "resNet_18":
+            assert not pipelineConfig["pretrained"], "Model resNet_18 has not been configured with ImageNet weights."
             model = torchvision.models.resnet18()
             model.fc = nn.Linear(model.fc.in_features, numClasses)
             model = model.to(device)
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
-        else:
-            raise ValueError(f"Unrecognized baseline option: {baselineOption}")
+    elif pipelineConfig["pipelineType"] == "baselineUpsampled":
+        # TODO: Implement resNet and EfficientNet MIL architectures here
+        ...
     else:
+        # INR encoder and classifier for weight and activation space
         encoder = DeepSetEncoder(
             hiddenRows=INRRows,
             hiddenColumns=INRCols,
             hiddenLayers=INRLayers,
             branchHiddenDims=branchedPath,
             embeddingDims=embedDims,
-            pool=("globalMax", "globalMax"), # We recommend using globalMax for both stages for rapid convergence.
+            pool=("globalMax", "globalMax"),  # We recommend using globalMax for both stages for rapid convergence.
             compression="one-shot",
             preEmbedDim=preEmbedDims,
             fusedPath=fusedPath,
             normType="none"
         ).to(device)
-        classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(device)    # Modify Output Logits Param if needed. USED
+        classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
+            device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
-        optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr, weight_decay=weightDecay)
+        optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr,
+                                     weight_decay=weightDecay)
         LRScheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-7)
 
     # See EncClassDataset.__init__() and __getitem__(), line 780 onwards.
     # Weights are stacked WITHIN the dataset. Activations are computed in the training loop for the encoder and classifier.
     # The training loop requires a persistent INR model for this.
-    if not baselines and nonBaselineOption == "activations":
+    if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
         from modules import models as INRFactory
         persistentINRModel = INRFactory.get_INR(
-                "wire",
-                in_features=2,
-                out_features=3,
-                hidden_features=192,
-                hidden_layers=4,
-                outermost_linear=True,
-                RBFKernelSetup={
-                    "use": False,
-                    "W": -1,
-                    "H": -1,
-                    "anisotropic": True,
-                    "trainable": True
-                },
-                bias=True,
-                complex=False,
-                rngSeed=42,
-                w_0=10,
-                s_0=30,
-                hyperparameters_trainable=False,
-                prior_path=None
-            ).to(device)
+            "wire",
+            in_features=2,
+            out_features=3,
+            hidden_features=192,
+            hidden_layers=4,
+            outermost_linear=True,
+            RBFKernelSetup={
+                "use": False,
+                "W": -1,
+                "H": -1,
+                "anisotropic": True,
+                "trainable": True
+            },
+            bias=True,
+            complex=False,
+            rngSeed=42,
+            w_0=10,
+            s_0=30,
+            hyperparameters_trainable=False,
+            prior_path=None
+        ).to(device)
     else:
         persistentINRModel = None
 
@@ -526,10 +565,9 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         trainLossEMAArr = []
 
     # Sanity check the persistentINR model to ensure the INR factory returned it correctly
-    if not baselines and nonBaselineOption == "activations":
+    if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
         assert persistentINRModel is not None
         # Generate probe coordinates
-
         probeCoords = genCoordinates(probeGridWidth, probeGridHeight).to(device)  # (1, INRRows, 2)
         print(f"Persistent INR initialization successful. Activations will be computed during training.")
 
@@ -566,15 +604,16 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         bestCheckpointMetric = float("-inf")
     epochPBar = tqdm(range(epochs), desc="Training Epochs")
     for epoch in epochPBar:
-        onEpochStart(epoch)
-        if not baselines:
+        # Set models to update batch norm and use dropout depending on the configuration and pretraining.
+        onEpochStart(epoch)  # For pretrained efficientNet
+        if pipelineConfig["pipelineType"] == "INR" or not pipelineConfig["pretrained"]:
             trainModel.train()
-            # Re-enable training for the INR classifier. Don't use train() for baselines, because they are being fine-tuned, and we don't want to corrupt batch norm statistics indiscriminately for all layers.
-            # onEpochStart will set training for baselines
+            # Update BN and use dropout for Encoder + Classifier and models that are not being pretrained
+            # Eg: EfficientNet scratch or ResNet 18
         totalTrainLoss = 0
         # Backpropagation on training set
         for thisX, thisY, _, _ in trainDataLoader:
-            if not baselines and nonBaselineOption == "activations":
+            if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
                 # Need to generate the activations within the training loop
                 thisX = processBatchActivations(
                     persistentINRModel,
@@ -729,7 +768,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
     torch.save(trainModel.state_dict(), f"{assetsDir}/final/trainModel_final_{trainedFor}.pth")
 
     # Save training hyperparameters
-    trainInformationDict = {
+    (trainInformationDict := {
         "lr": lr,
         "lrScheduler": type(LRScheduler),
         "batchSize": batchSize,
@@ -739,17 +778,14 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         "trackedMetric": trackingMetric if evaluateVal else None,
         "checkpoint": checkpoint,
         "checkpointMetric": checkpointMetric if checkpoint else None,
-        "trainedFor": trainedFor, 
-        "modelType": "baseline" if baselines else "encoder+classifier",
-        "modality": baselineOption if baselines else nonBaselineOption,
+        "checkpointEpoch": bestEpoch,
+        "trainedFor": trainedFor,
         "seed": seed
-    }
+    }).update(pipelineConfig)
 
-    if baselines:
-        trainInformationDict["modelArchitecture"] = baselineType
+    if pipelineConfig["pipelineType"] in ["baselineUpsampled", "baselineDownsampled"]:
         trainInformationDict["trainableParams"] = [thisParam for thisParam in trainModel.parameters() if thisParam.requires_grad]
     else:
-        trainInformationDict["INRActivation"] = activationType,
         trainInformationDict["INRLayers"] = INRLayers,
         trainInformationDict["INRWeightShape"] = (INRRows, INRCols)
         trainInformationDict["encoderType"] = type(trainModel.encoderModel),
@@ -800,11 +836,11 @@ def eval(model, persistentINRModel, dataLoader, device):
     criterion = torch.nn.CrossEntropyLoss() # Unweighted Cross Entropy loss
 
     # Set up for probing
-    if not baselines and nonBaselineOption == "activations":
+    if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
         probeCoords = genCoordinates(probeGridWidth, probeGridHeight).to(device)  # (1, INRRows, 2)
     with torch.no_grad():
         for thisX, thisY, thisImagePath, thisImageKey in dataLoader:
-            if not baselines and nonBaselineOption == "activations":
+            if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
                 # Need to generate the activations within the training loop
                 thisX = processBatchActivations(
                     persistentINRModel,
@@ -912,8 +948,8 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     # Build the formatted string
     metrics_string = f"""
     ---{dataset_name}--- INR Classification Metrics:\n
-    Model: {"baselines" if baselines else "INR classifier"}
-    Data Modality for Evaluation: {baselineOption if baselines else nonBaselineOption}
+    Pipeline type: {pipelineConfig["pipelineType"]}
+    Data Modality for Evaluation: {pipelineConfig["modality"]}
     Average Loss: {averageLoss:.4f}
     Total Samples: {len(allPreds)}
     ----------------------------------------------------
@@ -1064,34 +1100,49 @@ def main():
     log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
 
     # # EVALUATE ACROSS RESOLUTION COHORTS
-    # pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR",
-    #                                          purpose="DB")) / "active_config_db/dbConfig.pkl"
+    # pickleDir = utils_local.getFilePath(
+    #         datasetType=DATASETTYPE,
+    #         visualizer=isVisualizer,
+    #         stage="INR",
+    #         purpose="DB",
+    #         splitType=None,
+    #         DBsub="pickle"
+    #     ) / "dbConfig.pkl"
     # datasetObject: DatasetDB = DatasetDB.from_pkl(pickleDir)
-    # testLoaders_res = datasetObject.getSplitDataLoaders("test", "resolution", 4, baselines, batchSize, device, nonBaselineOption, baselineOption, activationType)
+    # testLoaders_res = datasetObject.getSplitDataLoaders("test", "resolution", 4, batchSize, device, pipelineConfig)
     # for i, thisLoader in enumerate(testLoaders_res):
     #     minRes = thisLoader.minRes
     #     maxRes = thisLoader.maxRes
     #     prefix = f"({i}, {minRes}, {maxRes})"
     #     metrics = eval(checkpointModel, persistentINRModel, thisLoader, device)
     #     log_metrics(metrics, f"test_cohort_resolution", f"{assetsDir}/cohorts", filePrefix=prefix)
-    
-    
 
     # # EVALUATE ACROSS SEVERITY COHORTS
-    # pickleDir = Path(utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="INR",
-    #                                              purpose="DB")) / "active_config_db/dbConfig.pkl"
+    # pickleDir = utils_local.getFilePath(
+    #         datasetType=DATASETTYPE,
+    #         visualizer=isVisualizer,
+    #         stage="INR",
+    #         purpose="DB",
+    #         splitType=None,
+    #         DBsub="pickle"
+    #     ) / "dbConfig.pkl"
     # datasetObject: DatasetDB = DatasetDB.from_pkl(pickleDir)
-    # testLoaders_severity = datasetObject.getSplitDataLoaders("test", "severity", 5, baselines, batchSize, device, nonBaselineOption, baselineOption, activationType)
+    # testLoaders_severity = datasetObject.getSplitDataLoaders("test", "severity", 5, batchSize, device, pipelineConfig)
     # for i, thisLoader in enumerate(testLoaders_severity):
     #     prefix = f"severity_{thisLoader.severity}"
     #     metrics = eval(checkpointModel, persistentINRModel, thisLoader, device)
     #     log_metrics(metrics, f"test_cohort_severity", f"{assetsDir}/cohorts", filePrefix=prefix)
-        
-
 
     # # Dimensionality reduction for encoder starts here
-    # assetsDir = utils_local.getFilePath(DATASETTYPE, visualizer=isVisualizer, stage="classifier", purpose="metrics")
-    # os.chdir(assetsDir) # Encoder model lives here
+    # assetsDir = utils_local.getFilePath(
+    #         datasetType=DATASETTYPE,
+    #         visualizer=isVisualizer,
+    #         stage="classifier",
+    #         purpose="metrics",
+    #         splitType=None,
+    #         DBsub=None
+    #     )
+    # os.chdir(str(assetsDir)) # Encoder model lives here
     # encoderDict = torch.load("encoder.pth", map_location=device)
     # encoder.load_state_dict(encoderDict)
     # plotLatent(encoder, testDataLoader, 5, 3, assetsDir, "PCA")

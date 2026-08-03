@@ -6,7 +6,9 @@
       <w>Scharr</w>
       <w>Wnew</w>
       <w>batchinrweights</w>
+      <w>datasettype</w>
       <w>genexpr</w>
+      <w>infrtensors</w>
       <w>inrcols</w>
       <w>inrindex</w>
       <w>inrindices</w>
