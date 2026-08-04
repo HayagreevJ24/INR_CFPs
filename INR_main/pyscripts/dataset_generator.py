@@ -460,7 +460,7 @@ class DatasetDB:
 
         return absolutePaths
 
-    def extendedGetAbsolutePaths(self, thisINRIndex: int, splitType, modality):
+    def extendedGetAbsolutePaths(self, thisINRIndex: int, splitType, modality) -> str:
         """
         Processes a list of INR Indices, providing the absolute file paths of the following
         1. INR weights (model)
@@ -484,20 +484,35 @@ class DatasetDB:
             # Impossible Condition, the modality is being checked within getDataLoaders
             raise AssertionError(f"Unexpected failure - getDataLoaders() modality validation bypassed, unsupported modality for file path: {modality}")
 
+    def getUpsampledPaths(self, INRIndices: list[int], splitType: str):
+        """
+        Processes a list of INR indices. For a given split type (train, test, or val), returns a dict containing:
+        {(upsamplingMethod: upsampledImageArr)} for all the upsampling methods within high_res_data_resampled, eg:
+
+        When splitType = "train":
+        {
+            bilinear: bilinear/train_resampled/*
+            INR: INR/train_resampled/*
+        }
+        """
+
+        resampledMaster = self.masterPath / "high_res_data_resampled"
+        upsamplingMethodDirs = {
+            methodDir.name: methodDir.resolve() for methodDir in resampledMaster.iterdir() if methodDir.is_dir()
+        }
+        # upsamplingMethodDirs contains eg: {bilinear: /path/to/bilinear, INR: /path/to/INR, ...}
+        returnDict = {}
+        for thisMethod in upsamplingMethodDirs:
+            splitDir = upsamplingMethodDirs[thisMethod] / f"{splitType}_resampled"
+            assert splitDir.is_dir(), f"Unable to locate {splitType}_resampled for method {thisMethod} inside of {upsamplingMethodDirs[thisMethod]}."
+            splitArr = [splitDir / f"{thisINRIndex}_{thisMethod}_resampled.png" for thisINRIndex in INRIndices]
+
+            returnDict[thisMethod] = splitArr
+        return returnDict
+
 
 
     # Torch API Interface: Dataset and dataloader production
-    """
-    pipelineConfig = {
-    "pipelineType": "INR",
-    "modality": "weights",
-    "activationType": "wire",
-    "modelType": "efficientNet_b0",
-    "upsamplingType": "bilinear",
-    "pretrained": False
-}
-"""
-
     # TODO: Fill this in when working on dataset_generator.py
     def getDataLoaders(self, pipelineConfig: dict, batchSize: int, device) -> tuple[DataLoader, DataLoader, DataLoader]:
         """
@@ -537,13 +552,15 @@ class DatasetDB:
             processedData[splitType]["recTensors"] = list(self.extendedGetAbsolutePaths(thisINRIndex, splitType, "recTensors") for thisINRIndex in processedData[splitType]["INRIndices"])
             processedData[splitType]["InfTensors"] = list(self.extendedGetAbsolutePaths(thisINRIndex, splitType, "InfTensors") for thisINRIndex in processedData[splitType]["INRIndices"])
             processedData[splitType]["modelPaths"] = list(self.extendedGetAbsolutePaths(thisINRIndex, splitType, "modelPaths") for thisINRIndex in processedData[splitType]["INRIndices"])
+            processedData[splitType]["upsampledPaths"] = self.getUpsampledPaths(processedData[splitType]["INRIndices"], splitType)
+
 
         datasetObjects = {}
 
         # Instantiate Dataset objects
         for splitType in processedData:
             if pipelineConfig["pipelineType"] == "baselineDownsampled":
-                datasetObjects[splitType] = BaselineDataset(
+                datasetObjects[splitType] = BaselineDownsampledDataset(
                     imagePathArr=processedData[splitType]["ImageFileNames"],
                     recImagePathArr=processedData[splitType]["recImageFileNames"],
                     InfImagePathArr=processedData[splitType]["InfImageFileNames"],
@@ -555,7 +572,14 @@ class DatasetDB:
                     baselineOption=pipelineConfig["modality"]
                 )
             elif pipelineConfig["pipelineType"] == "baselineUpsampled":
-                raise NotImplementedError
+                datasetObjects[splitType] = BaselineUpsampledDataset(
+                    upsampledPathDict=processedData[splitType]["upsampledPaths"],
+                    upsamplingMethod=pipelineConfig["upsamplingType"],
+                    yTensor=processedData[splitType]["classIndices"],
+                    INRKeys=processedData[splitType]["INRIndices"],
+                    imagePaths=processedData[splitType]["ImageFileNames"],
+                    device=device
+                )
             else:
                 # INR EncClass Dataset
                 datasetObjects[splitType] = EncClassDataset(
@@ -687,13 +711,14 @@ class DatasetDB:
                 "InfImageFileNames": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "InfImageFileNames") for thisINRIndex in tempIndexList),
                 "recTensors": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "recTensors") for thisINRIndex in tempIndexList),
                 "InfTensors": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "InfTensors") for thisINRIndex in tempIndexList),
-                "modelPaths": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "modelPaths") for thisINRIndex in tempIndexList)
+                "modelPaths": list(self.extendedGetAbsolutePaths(thisINRIndex, split, "modelPaths") for thisINRIndex in tempIndexList),
+                "upsampledPaths": self.getUpsampledPaths(tempIndexList, split)
             }
             processedBuckets.append(bucketDict)
 
         for i, thisBucketDict in enumerate(processedBuckets):
             if pipelineConfig["pipelineType"] == "baselineDownsampled":
-                datasetObjects.append(BaselineDataset(
+                datasetObjects.append(BaselineDownsampledDataset(
                     imagePathArr=thisBucketDict["ImageFileNames"],
                     recImagePathArr=thisBucketDict["recImageFileNames"],
                     InfImagePathArr=thisBucketDict["InfImageFileNames"],
@@ -706,7 +731,14 @@ class DatasetDB:
 
                 ))
             elif pipelineConfig["pipelineType"] == "baselineUpsampled":
-                raise NotImplementedError
+                datasetObjects.append(BaselineUpsampledDataset(
+                    upsampledPathDict=thisBucketDict["upsampledPaths"],
+                    upsamplingMethod=pipelineConfig["upsamplingType"],
+                    yTensor=thisBucketDict["classIndices"],
+                    imagePaths=thisBucketDict["ImageFileNames"],
+                    INRKeys=thisBucketDict["INRIndices"],
+                    device=device
+                ))
             else:
                 datasetObjects.append(EncClassDataset(
                     INRWeightPathArr=thisBucketDict["modelPaths"],
@@ -871,7 +903,6 @@ class EncClassDataset(Dataset):
         return len(self.yTensor)
 
     def __getitem__(self, index: int):
-
         if self.nonBaselineOption == "weights":
             # Eager loading: fetch the tensor already sitting on the GPU
             thisX = self.INRTensors[index]
@@ -905,7 +936,7 @@ class PinMemoryFunctor:
         return inTensor.pin_memory()
 
 # Part 2b: Implement the Baselines data loader.
-class BaselineDataset(Dataset):
+class BaselineDownsampledDataset(Dataset):
     """
     Output from dataset object indexing:
     1) x: image or tensor depending on baselineOption,
@@ -913,14 +944,14 @@ class BaselineDataset(Dataset):
     3) filePath: image file path
     4) ImageKey: INR image key
     """
-    def __init__(self, imagePathArr: list[str], recImagePathArr: list[str], InfImagePathArr: list[str], recTensorPathArr: list[str], InfTensorPathArr: list[str], yTensor: torch.Tensor, keyArr: list[int], device, baselineOption):
-        self.imagePaths = imagePathArr
-        self.recImagePathArr = recImagePathArr
-        self.InfImagePathArr = InfImagePathArr
-        self.recTensorPathArr = recTensorPathArr
-        self.InfTensorPathArr = InfTensorPathArr
-        self.yTensor = yTensor.pin_memory()
-        self.INRImageKeys = keyArr
+    def __init__(self, imagePathArr: list[str], recImagePathArr: list[str], InfImagePathArr: list[str], recTensorPathArr: list[str], InfTensorPathArr: list[str], yTensor: torch.Tensor, keyArr: list[int], device, baselineOption: str):
+        self.imagePaths = imagePathArr             # Original dataset
+        self.recImagePathArr = recImagePathArr     # Reconstructions sampled at original image resolution
+        self.InfImagePathArr = InfImagePathArr     # Inference on INR weights at original image resolution
+        self.recTensorPathArr = recTensorPathArr   # float32 image tensors of rec
+        self.InfTensorPathArr = InfTensorPathArr   # float32 image tensors of inference
+        self.yTensor = yTensor.pin_memory()        # class labels, long64
+        self.INRImageKeys = keyArr                 # INR image keys
         self.device = device
         self.baselineOption = baselineOption
 
@@ -937,7 +968,7 @@ class BaselineDataset(Dataset):
                 v2.ToImage(), # tv_Image tensor class that stays on CPU
                 PinMemoryFunctor(), # pin it so it is allocated on non-pageable memory for DMA
                 v2.ToDtype(torch.float32, scale=True),
-                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])] # efficientNet/retFound normalization
+                v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])] # imageNet normalization
             )
 
         # Eager loading
@@ -1003,3 +1034,43 @@ class BaselineDataset(Dataset):
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # ____________________________________________________________________________________________________________________________________________________________________________________
+# Part 2c: Implement the Baselines upsampled Dataset
+class BaselineUpsampledDataset(Dataset):
+    """
+    Dataset that processes and returns upsampled images in batches.
+    """
+    def __init__(self, upsampledPathDict: dict, upsamplingMethod: str, yTensor: torch.Tensor, imagePaths: list[str], INRKeys: list[int], device):
+        """
+        upsampledPathDict: dict{(upsamplingType: paths)} containing ordered paths of all upsampled arrays
+        upsamplingMethod: str (bilinear, INR, lanczos, or bicubic). Must be a key in the above dict.
+        yTensor: class labels
+        imagePaths: original dataset image paths
+        INRKeys: INR database key list
+        device: final device on which training takes place.
+        Since these images are upsampled to 2464 ** 2, it is impossible to eager load them in float32. This dataset will load them on the fly as they are required during training.
+        """
+        assert upsamplingMethod in upsampledPathDict.keys()
+        self.xArr = upsampledPathDict[upsamplingMethod]
+        self.yTensor = yTensor.pin_memory()
+        self.imagePaths = imagePaths
+        self.INRKeys = INRKeys
+        self.device = device
+
+        # Define the transforms that will be applied to each image
+        self.transforms = v2.Compose([
+            LoadAndResizeImage((2464, 2464)),
+            v2.ToImage(),  # tv_Image tensor class that stays on CPU
+            PinMemoryFunctor(),  # pin it so it is allocated on non-pageable memory for DMA
+            v2.ToDtype(torch.float32, scale=True),
+            v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])]  # imageNet normalization
+        )
+
+    def __len__(self):
+        return len(self.xArr)
+
+    def __getitem__(self, index):
+        thisX = self.transforms(self.xArr[index]).to(self.device, non_blocking=True)
+        thisY = self.yTensor.to(self.device, non_blocking=True)
+        thisFilePath = self.imagePaths[index]
+        thisImageKey = self.INRKeys[index]
+        return thisX, thisY, thisFilePath, thisImageKey
