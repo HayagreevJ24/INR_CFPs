@@ -40,7 +40,7 @@ echo -e "\nStarting INR training..."
 
 
 set +e
-./INR_main/venv/bin/python ./INR_main/pyscripts/train_encoder+classifier.py -j "$SLURM_JOB_ID"
+./INR_main/venv/bin/python ./INR_main/pyscripts/train_encoder_classifier.py -j "$SLURM_JOB_ID"
 EXIT_CODE=$?
 set -e  
 

@@ -20,6 +20,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
+from modules import mil
 import utils_local
 from datetime import datetime
 import copy
@@ -36,7 +37,7 @@ from torch.func import vmap, functional_call
 from torch.utils.data import DataLoader
 import torch.multiprocessing as mp
 # For retFound fine-tuning
-from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR
+from torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR, LRScheduler
 
 # For RetFound
 import timm
@@ -53,7 +54,7 @@ from INR import INREarlyStopping as EarlyStopping
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
-device = utils_local.setDevice(device, deviceUnavailFail)
+device = utils_local.setDevice(device, deviceUnavailFail, False)
 
 # STEP 1: Data Loading check and Hyperparameters
 DATASETTYPE = "high"
@@ -63,15 +64,15 @@ DATASETTYPE = "high"
 # ... when pipelineType == INR, choose from "weights", "activations"
 # ... when pipelineType == baselineDownsampled or baselineUpsampled, choose from "images", "reconstructions", "recTensors", "infrTensors"
 # 3. activationType: (ONLY applicable when pipelineType == INR) choose from "wire", "siren".
-# 3. modelType (ONLY applicable when pipelineType != INR): the architecture of the model, eg: efficientNet_b0, efficientNet_b0_scratch, resNet-18, retFound
+# 3. modelType (ONLY applicable when pipelineType != INR): the architecture of the model, eg: efficientNet_b0, efficientNet_b0_scratch, resNet_18, retFound
 # 4. Additional parameter when pipelineType != INR: whether to use a pre-trained model or not.
 # 5, Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
 
 pipelineConfig = {
-    "pipelineType": "INR",
-    "modality": "weights",
+    "pipelineType": "baselineUpsampled",
+    "modality": "images",
     "activationType": "wire",
-    "modelType": "efficientNet_b0",
+    "modelType": "resNet_18",
     "upsamplingType": "bilinear",
     "pretrained": False
 }
@@ -86,16 +87,18 @@ minEpochs = 150
 match pipelineConfig["pipelineType"]:
     case "INR":
         batchSize = 64
+        effBatchSize = batchSize
         epochs = 500
         lr = 1e-4
         weightDecay = 1e-4
         labelSmoothing = 0
-    case "baselineDownsampled" | "baselineUpsampled":
+    case "baselineDownsampled":
         match pipelineConfig["pretrained"]:
             case True:
                 match pipelineConfig["modelType"]:
                     case "efficientNet_b0":
                         batchSize = 64
+                        effBatchSize = batchSize
                         epochs = 50
                         lr = 1e-4
                         weightDecay = 1e-5
@@ -103,12 +106,14 @@ match pipelineConfig["pipelineType"]:
                     case "retFound":
                         # Exactly the same as the hyperparameters used by Zhou et al. in the original RetFound paper
                         batchSize = 16
+                        effBatchSize = batchSize
                         epochs = 50
                         lr = 5e-4
                         weightDecay = 1e-4
                         labelSmoothing = 0
                     case "resNet_18":
                         batchSize = 512
+                        effBatchSize = batchSize
                         epochs = 50
                         lr = 1e-3
                         weightDecay = 1e-5
@@ -118,18 +123,32 @@ match pipelineConfig["pipelineType"]:
                 match pipelineConfig["modelType"]:
                     case "efficientNet_b0":
                         batchSize = 512
+                        effBatchSize = batchSize
                         epochs = 350
                         lr = 5e-4  # Original authors use LR = 0.256 for a batch size of 4096. This is downscaled accordingly
                         weightDecay = 1e-4
                         labelSmoothing = 0
                     case "resNet_18":
                         batchSize = 512
+                        effBatchSize = batchSize
                         epochs = 350
                         lr = 1e-4
                         weightDecay = 1e-4
                         labelSmoothing = 0
                     case _: raise ValueError(f"When training from scratch, model type can be either efficientNet_b0 or resNet_18. {pipelineConfig['modelType']} is not a valid option.")
             case _: raise ValueError(f"Expected pretrained to be of type bool, got {pipelineConfig["pretrained"]} instead.")
+
+    case "baselineUpsampled":
+        match pipelineConfig["modelType"]:
+            # TODO: define the rest of the hyperparameters for other model configurations later
+            case "resNet_18":
+                batchSize = 1
+                effBatchSize = 512
+                epochs = 350
+                lr = 5e-4
+                weightDecay = 1e-4
+                labelSmoothing = 0
+
 
 seed = 42
 # Architectural hyperparameters
@@ -155,6 +174,10 @@ match pipelineConfig["pipelineType"]:
         fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
         embedDims = 256
         ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
+    case "baselineUpsampled":
+        embedDims = 256
+        classifierHiddenDims = [embedDims]
+        pool = "globalAverage"
 
 numpy.random.seed(seed)
 torch.manual_seed(seed)
@@ -408,8 +431,23 @@ def setupModel():
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
     elif pipelineConfig["pipelineType"] == "baselineUpsampled":
-        # TODO: Implement resNet and EfficientNet MIL architectures here
-        ...
+        # Initialize the model that uses the upsampled images (2464 ** 2)
+        # TODO: Implement LRScheduler for ResNet + upsampled model for efficientNet later as well, focus on just resnet for now
+        assert pipelineConfig["modelType"] == "resNet_18" and not pipelineConfig["pretrained"]
+
+        # OPTION 1: Multiple instance learning (batch size = 16 or 32)
+        # featureExtractor = torchvision.models.resnet18()
+        # model = mil.MILModel(embedDims, pool, classifierHiddenDims, numClasses, featureExtractor).to(device)
+        # optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+        # LRScheduler = None
+
+        # OPTION 2: Single instance gradient accumulation
+        model = torchvision.models.resnet18()
+        model.fc = nn.Linear(model.fc.in_features, numClasses)
+        model = model.to(device)
+        optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+        LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
+
     else:
         # INR encoder and classifier for weight and activation space
         encoder = DeepSetEncoder(
@@ -611,8 +649,14 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
             # Update BN and use dropout for Encoder + Classifier and models that are not being pretrained
             # Eg: EfficientNet scratch or ResNet 18
         totalTrainLoss = 0
+
+        # Configure gradient accumulation (gradient accumulation)
+        assert batchSize <= effBatchSize, f"Cannot accumulate gradients in less than one forward pass (actual batch size is more than simulated)"
+        updateFrequency = effBatchSize // batchSize
+        # eg: images = 2000, batchsize = 5, effbatchsize = 20: need to backprop every 4 batches
+
         # Backpropagation on training set
-        for thisX, thisY, _, _ in trainDataLoader:
+        for batchIdx, (thisX, thisY, _, _) in enumerate(trainDataLoader):
             if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
                 # Need to generate the activations within the training loop
                 thisX = processBatchActivations(
@@ -632,19 +676,27 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                 # The shapes below are for INR, not baselines.
                 thisX = thisX.to(device, non_blocking=True) # (b, 4, 512, 513)
             thisY = thisY.to(device, non_blocking=True) # The dataloaders are either __init__'ing everything on CUDA or pinned memory depending on nonBaselineOption, so this is safe in all cases.
-            optimizer.zero_grad()
             thisYHat = trainModel(thisX)
-            trainLoss = criterion(thisYHat, thisY, epoch) # forward is operator() for criterion functor
-            trainLoss.backward()
-            optimizer.step()
-            totalTrainLoss += trainLoss
+
+            # Calculate the loss for the micro batch
+            microBatchLoss = criterion(thisYHat, thisY, epoch)
+            # Scale it down from the minibatch to the microbatch level to average gradients
+            microBatchLoss /= updateFrequency
+            microBatchLoss.backward()
+            totalTrainLoss += microBatchLoss.item()
+
+            # Carry out backprop once every updateFrequency steps
+            if (batchIdx + 1) % updateFrequency == 0:
+                optimizer.step()
+                optimizer.zero_grad() # Reset the gradients
+
         avgLoss = totalTrainLoss / len(trainDataLoader)
-        trainLossArr.append(avgLoss.item())
+        trainLossArr.append(avgLoss)
         if plotLossEMAS:
             if epoch == 0:
-                trainLossEMAArr.append(avgLoss.item())
+                trainLossEMAArr.append(avgLoss)
             else:
-                trainLossEMAArr.append(avgLoss.item() * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
+                trainLossEMAArr.append(avgLoss * smoothing + trainLossEMAArr[-1] * (1 - smoothing))
 
         # If a scheduler is available for the given global model setting, use it here.
         if LRScheduler is not None:
@@ -784,7 +836,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
     }).update(pipelineConfig)
 
     if pipelineConfig["pipelineType"] in ["baselineUpsampled", "baselineDownsampled"]:
-        trainInformationDict["trainableParams"] = [thisParam for thisParam in trainModel.parameters() if thisParam.requires_grad]
+        trainInformationDict["trainableParams"] = [thisName for thisName, thisParam in trainModel.named_parameters() if thisParam.requires_grad]
     else:
         trainInformationDict["INRLayers"] = INRLayers,
         trainInformationDict["INRWeightShape"] = (INRRows, INRCols)
@@ -902,7 +954,7 @@ def eval(model, persistentINRModel, dataLoader, device):
     # F1 = (2 * sensitivity * specificity)/(sensitivity + specificity)
 
     from torchmetrics.classification import MulticlassAUROC
-    metric = MulticlassAUROC(num_classes=numClasses, average='none')
+    metric = MulticlassAUROC(num_classes=numClasses, average='none').to(device)
     auc = metric(allLogits, allLabels.cuda())
 
 
