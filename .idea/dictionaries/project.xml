@@ -3,22 +3,30 @@
     <words>
       <w>Afrom</w>
       <w>Hnew</w>
+      <w>Preds</w>
       <w>Scharr</w>
       <w>Wnew</w>
       <w>batchinrweights</w>
       <w>datasettype</w>
+      <w>effnet</w>
       <w>genexpr</w>
       <w>infrtensors</w>
       <w>inrcols</w>
       <w>inrindex</w>
       <w>inrindices</w>
+      <w>inrkeys</w>
       <w>inrlayers</w>
       <w>inrpy</w>
       <w>inrrows</w>
       <w>inrtensor</w>
       <w>inrtensorarr</w>
+      <w>inrweightfilepath</w>
+      <w>inrweightpaths</w>
       <w>persistentinrmodel</w>
+      <w>relu</w>
       <w>scharr</w>
+      <w>trainpreds</w>
+      <w>trainy</w>
     </words>
   </dictionary>
 </component>

@@ -17,7 +17,7 @@ import torch.nn as nn
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
-device = utils_local.setDevice(device, deviceUnavailFail)
+device = utils_local.setDevice(device, deviceUnavailFail, verbose=False)
 torch.device(device)
 #-----------------------------------------------
 # Hyperparameters

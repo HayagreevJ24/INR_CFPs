@@ -1,5 +1,6 @@
 # Helper Utilities that are meant to be run locally (NOT on the cluster).
 import math
+import multiprocessing
 
 import matplotlib.pyplot as plt
 import pickle as pkl
@@ -54,6 +55,7 @@ def compareINRs(dataset:str, index:int, classDescriptions:list[str]) -> None:
 def setDevice(device:str, deviceUnavailFail:bool, verbose=True) -> torch.device:
     # Sets the PyTorch device for hardware acceleration and returns it to the calling program.
     # User warnings and messages below. If you do not want this, set verbose to false.
+    is_main_process = multiprocessing.current_process().name == 'MainProcess'
     if verbose:
         print("Configuring hardware acceleration...please wait.")
         if deviceUnavailFail:
@@ -63,24 +65,28 @@ def setDevice(device:str, deviceUnavailFail:bool, verbose=True) -> torch.device:
     match device:
         case 'cuda':
             if torch.cuda.is_available():
-                print(f"Using GPU: {torch.cuda.get_device_name(device)}")
+                if is_main_process:
+                    print(f"Using GPU: {torch.cuda.get_device_name(device)}")
             else:
                 if deviceUnavailFail:
                     print("Error: GPU is not available. Exiting...")
                     exit(1)
                 else:
                     device = 'cpu'
-                    print(f"Using CPU: {cpuinfo.get_cpu_info()['brand_raw']}")
+                    if is_main_process:
+                        print(f"Using CPU: {cpuinfo.get_cpu_info()['brand_raw']}")
         case 'mps':
             if torch.mps.is_available():
-                print(f"Using MPS.")
+                if is_main_process:
+                    print(f"Using MPS.")
             else:
                 if deviceUnavailFail:
                     print("Error: GPU is not available. Exiting...")
                     exit(1)
                 else:
                     device = torch.device('cpu')
-                    print(f"Using CPU: {cpuinfo.get_cpu_info()['brand_raw']}")
+                    if is_main_process:
+                        print(f"Using CPU: {cpuinfo.get_cpu_info()['brand_raw']}")
         case 'cpu':
             print(f"Using CPU: {cpuinfo.get_cpu_info()['brand_raw']}")
         case _:

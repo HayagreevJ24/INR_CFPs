@@ -17,12 +17,14 @@ The following dataloader generation capabilities are provided for the class:
 """
 # Important Imports
 import warnings
+from mmap import MAP_SHARED
 from pathlib import Path
 import random
 from typing import MutableSequence
 import pickle as pkl
 
 import numpy as np
+import torchvision
 from PIL import Image
 # PyTorch API
 import torch
@@ -593,15 +595,36 @@ class DatasetDB:
                     transform=None
                 )
 
+        # For PCA featureVectors, do not instantiate dataloaders and waste memory. There are no "dataLoaders" in this context, just return the feature vectors.
+        if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "featureVectors":
+            dataloader = {} # nested dict containing train, test, val, and within each, another dict contains the feature vectors (x), yTensor, imagePaths, INRImageKeys
+            for thisSplit in ["train", "test", "val"]:
+                dataloader[thisSplit] = {}
+                dataloader[thisSplit]["x"] = datasetObjects[thisSplit].INRFeatureVectors
+                dataloader[thisSplit]["y"] = datasetObjects[thisSplit].yTensor.numpy()
+                dataloader[thisSplit]["imagePaths"] = datasetObjects[thisSplit].imagePaths
+                dataloader[thisSplit]["keys"] = datasetObjects[thisSplit].INRImageKeys
+            return dataloader
+
+        # Use this for weight or activation space
+        # trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+        #                                  prefetch_factor=None)
+        # testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+        #                                 prefetch_factor=None)
+        # valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+        #                                prefetch_factor=None)
+
         # Instantiate dataloader objects
         # pin_memory=True enables fast async GPU transfer for CPU tensors
         # prefetch_factor=2 caches 2 batches ahead (requires num_workers > 0, but we use 0, so we'll use a custom prefetching strategy)
-        trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                         prefetch_factor=None)
-        testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                        prefetch_factor=None)
-        valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                       prefetch_factor=None)
+        # Use this for baselineDownsampled or baselineUpsampled
+
+        trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=8, pin_memory=True,
+                                         prefetch_factor=4)
+        testDataLoader = DataLoader(datasetObjects["test"], batch_size=32, shuffle=True, num_workers=8, pin_memory=True,
+                                        prefetch_factor=4)
+        valDataLoader = DataLoader(datasetObjects["val"], batch_size=32, shuffle=True, num_workers=8, pin_memory=True,
+                                       prefetch_factor=4)
 
         return trainDataLoader, testDataLoader, valDataLoader
 
@@ -813,7 +836,7 @@ class EncClassDataset(Dataset):
 
         if self.activationFunction == "wire":
             # Filter out hidden layers from state_dict_keys
-            # Firs compute nHidden
+            # First compute nHidden
 
             lastLayerParameterCount = 4 if "gaussLayer" in list(state_dict.keys())[-1] else 2
             nHidden = ((len(state_dict.keys()) - lastLayerParameterCount) // 4) - 1 # divide by 4 since one wire layer has 4 params: gauss w, gauss b, sine w, sine b, and subtract one to exclude the first layer that maps coords to hidden states
@@ -846,6 +869,66 @@ class EncClassDataset(Dataset):
         # inr_tensor = inr_tensor.pin_memory()
 
         return inr_tensor
+
+    def weights_to_featureVectors(self, INRWeightFilePath: str, onlyHidden:bool=True) -> np.ndarray:
+        """
+        Converts the INR weights into a 1-dimensional feature vector containing all the weights.
+        Parameters: INRWeightFilePath: path to the state dict
+        onlyHidden: if true, the input and output layer parameters will be excluded.
+
+        Output: A single 1D column vector of shape (n, 1), where n is the number of features. For the WIRE activation function, n is computed as:
+        When onlyHidden = True: n = 2dl(d + 1)
+        When onlyHidden = False: n = 2dl(d + 1) + 9d + 3
+        """
+
+        state_dict = torch.load(INRWeightFilePath, map_location="cpu")
+        layerFeatures = []
+        # Calculate the hidden layer index
+
+        if self.activationFunction == "wire":
+            # Gauss and sine layers are separated
+            lastLayerParameterCount = 4 if "gaussLayer" in list(state_dict.keys())[-1] else 2 # last layer can either be WIRELayer or Linear layer
+            nHidden = ((len(state_dict.keys()) - lastLayerParameterCount) // 4) - 1  # divide by 4 since one wire layer has 4 params: gauss w, gauss b, sine w, sine b, and subtract one to exclude the first layer that maps coords to hidden states
+
+            startHidden_idx = 1
+            endHidden_idx = nHidden + 1
+
+            def processWire(layerIdx):
+                # Worker to concatenate the weights and biases to the feature vector
+                sineLayer_w = state_dict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.weight"]  # (d, d)
+                sineLayer_b = state_dict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.bias"][..., torch.newaxis]  # (d, 1)
+                gaussLayer_w = state_dict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.weight"]  # (d, d)
+                gaussLayer_b = state_dict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.bias"][..., torch.newaxis]  # (d, 1)
+
+                all_concat = torch.cat([sineLayer_w.view(-1, 1), sineLayer_b, gaussLayer_w.view(-1, 1), gaussLayer_b], dim=0)
+                # (2d(d+1), 1)
+                layerFeatures.append(all_concat.numpy())
+
+            # Input layer
+            if not onlyHidden:
+                processWire(0)
+            # Hidden layers
+            for i in range(startHidden_idx, endHidden_idx):
+                processWire(i)
+            # Output layer
+            if not onlyHidden:
+                # Check if the last layer is linear or not
+                if "gaussLayer" in state_dict.keys()[-1]:
+                    # Wire layer
+                    processWire(endHidden_idx) # endHidden is exclusive eg: if 4 hidden layers then it is 5, so the layer at endHidden_idx is the output layer
+                else:
+                    output_w = state_dict[f"_orig_mod.net.{endHidden_idx}.linear.weight"].view(-1, 1) # (3d, 1)
+                    output_b = state_dict[f"_orig_mod.net.{endHidden_idx}.linear.bias"][..., torch.newaxis] # (3, 1)
+                    output_concat = torch.cat([output_w, output_b], dim=0)
+                    layerFeatures.append(output_concat.numpy())
+
+            # Concatenate all the features in layerFeatures along dim = 0
+            featureVector: np.ndarray = np.vstack(layerFeatures, dtype=np.float32)
+            return featureVector
+        elif self.activationFunction == "siren":
+            raise NotImplementedError
+        else:
+            raise ValueError(f"Invalid activation function: {self.activationFunction}, expected one from siren or wire.")
 
     def __init__(self, INRWeightPathArr: list[str], yTensor:torch.Tensor, imagePaths:list[str], INRImageKeys:list[int], device, nonBaselineOption="weights", activation="wire", transform=None):
         """
@@ -894,9 +977,18 @@ class EncClassDataset(Dataset):
             # INR Tensors are generated inside the training loop, not in the dataloader or dataset.
             # The only task delegated to the dataloader is the quick stacking of weights
             self.stackedINRWeightDict = self.stackWeights(self.INRWeightPathArr)
+        elif self.nonBaselineOption == "featureVectors":
+            with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
+                featureVectorArr = list(tqdm(
+                    executor.map(self.weights_to_featureVectors, self.INRWeightPathArr),
+                    total=len(self.INRWeightPathArr),
+                    unit="INR Feature Vectors",
+                    desc=f"Loading and processing INR feature vectors CPU"
+                ))
+            self.INRFeatureVectors = np.hstack(featureVectorArr) # (n_features, m)
         else:
             raise ValueError(
-                f"nonBaselineOption is not recognized: expected one of weights, activations. Got {self.nonBaselineOption} instead.")
+                f"nonBaselineOption is not recognized: expected one of weights, activations, featureVectors. Got {self.nonBaselineOption} instead.")
 
 
     def __len__(self):
@@ -1028,13 +1120,17 @@ class BaselineDownsampledDataset(Dataset):
         # else:
         #     raise ValueError(f"baselineOption is not recognized: expected one of images, reconstructions, inference, recTensors, infrTensors, got {self.baselineOption} instead.")
 
-        thisX = self.xTensor[index].to(device=self.device, non_blocking=True)
-        thisY = self.yTensor[index].to(device=self.device, non_blocking=True)
+        thisX = self.xTensor[index]
+        thisY = self.yTensor[index]
         thisFilePath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
 # ____________________________________________________________________________________________________________________________________________________________________________________
 # Part 2c: Implement the Baselines upsampled Dataset
+class LoadImage:
+    def __call__(self, imagePath: str) -> torch.Tensor:
+        return torchvision.io.read_image(imagePath)
+
 class BaselineUpsampledDataset(Dataset):
     """
     Dataset that processes and returns upsampled images in batches.
@@ -1051,16 +1147,14 @@ class BaselineUpsampledDataset(Dataset):
         """
         assert upsamplingMethod in upsampledPathDict.keys()
         self.xArr = upsampledPathDict[upsamplingMethod]
-        self.yTensor = yTensor.pin_memory()
+        self.yTensor = yTensor
         self.imagePaths = imagePaths
         self.INRKeys = INRKeys
         self.device = device
 
         # Define the transforms that will be applied to each image
         self.transforms = v2.Compose([
-            LoadAndResizeImage((2464, 2464)),
-            v2.ToImage(),  # tv_Image tensor class that stays on CPU
-            PinMemoryFunctor(),  # pin it so it is allocated on non-pageable memory for DMA
+            LoadImage(),
             v2.ToDtype(torch.float32, scale=True),
             v2.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])]  # imageNet normalization
         )
@@ -1069,8 +1163,8 @@ class BaselineUpsampledDataset(Dataset):
         return len(self.xArr)
 
     def __getitem__(self, index):
-        thisX = self.transforms(self.xArr[index]).to(self.device, non_blocking=True)
-        thisY = self.yTensor.to(self.device, non_blocking=True)
+        thisX = self.transforms(self.xArr[index])
+        thisY = self.yTensor[index]
         thisFilePath = self.imagePaths[index]
         thisImageKey = self.INRKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey

@@ -66,7 +66,7 @@ DATASETTYPE = "high"
 # 3. activationType: (ONLY applicable when pipelineType == INR) choose from "wire", "siren".
 # 3. modelType (ONLY applicable when pipelineType != INR): the architecture of the model, eg: efficientNet_b0, efficientNet_b0_scratch, resNet_18, retFound
 # 4. Additional parameter when pipelineType != INR: whether to use a pre-trained model or not.
-# 5, Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
+# 5. Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
 
 pipelineConfig = {
     "pipelineType": "baselineUpsampled",
@@ -144,7 +144,7 @@ match pipelineConfig["pipelineType"]:
             case "resNet_18":
                 batchSize = 1
                 effBatchSize = 512
-                epochs = 350
+                epochs = 1
                 lr = 5e-4
                 weightDecay = 1e-4
                 labelSmoothing = 0
@@ -656,7 +656,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         # eg: images = 2000, batchsize = 5, effbatchsize = 20: need to backprop every 4 batches
 
         # Backpropagation on training set
-        for batchIdx, (thisX, thisY, _, _) in enumerate(trainDataLoader):
+        for batchIdx, (thisX, thisY, _, _) in enumerate(tqdm(trainDataLoader)):
             if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
                 # Need to generate the activations within the training loop
                 thisX = processBatchActivations(
@@ -1066,11 +1066,14 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     else:
         print(f"Successfully saved {dataset_name} confusion matrix to {image_path}\n")
 
+    os.chdir(assetsDir)
     # TODO: For AUROC significance test - uncomment when you don't need to save preds and logits
     # Canonicalize the preds and logits according to their INR key
     # indices = torch.argsort(torch.tensor(allImageKeys))
     # torch.save(allLabels[indices], f"{filePrefix}{dataset_name.lower()}_ordered_labels.pt")
     # torch.save(allLogits[indices], f"{filePrefix}{dataset_name.lower()}_ordered_logits.pt")
+    # with open(f"{filePrefix}{dataset_name.lower()}_ordered_filePaths.pt", "wb") as f:
+    #     pkl.dump(allPaths, f)
 # ------------------------------------------------------------------------------------------------------------
 # Step 7: Visualizing the Latent Space using dimensionality reduction techniques
 

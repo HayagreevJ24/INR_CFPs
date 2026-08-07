@@ -44,7 +44,7 @@ from torchvision import transforms
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
-device = utils_local.setDevice(device, deviceUnavailFail)
+device = utils_local.setDevice(device, deviceUnavailFail, verbose=False)
 torch.device(device)
 
 # Device being trained on for directory specifications: "gl" (greatlakes) or "local"
@@ -52,8 +52,6 @@ nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
 visualizer = True
-if visualizer:
-    print("Warning! Visualizer mode is on - previous INRs, Reconstructions, and Databases will not be altered.")
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
 saveTest = True
 saveVal = True
@@ -876,9 +874,9 @@ class INREarlyStopping:
         """
         # First, add the current PSNR to the history
         if self.currentEpoch == 0:
-            self.smoothedMSEs.append(thisEpochMSE.item())
+            self.smoothedMSEs.append(thisEpochMSE if isinstance(thisEpochMSE, float) else thisEpochMSE.item())
         else:
-            self.smoothedMSEs.append(self.emaSmoothing * thisEpochMSE.item() + (1 - self.emaSmoothing) * self.smoothedMSEs[-1])
+            self.smoothedMSEs.append(self.emaSmoothing * thisEpochMSE if isinstance(thisEpochMSE, float) else thisEpochMSE.item() + (1 - self.emaSmoothing) * self.smoothedMSEs[-1])
         
         self.currentEpoch += 1
         # If we're in warmup, return false straight away. 
