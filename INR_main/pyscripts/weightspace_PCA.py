@@ -17,9 +17,9 @@ from train_encoder_classifier import CrossEntropyFocalLoss, eval, log_metrics
 from tqdm import tqdm
 import torch
 import torch.nn as nn
-from torch.nn.utils.parametrizations import orthogonal
+import contrastive_subspace_final
 
-encoderType = "mlp" # pca or mlp
+encoderType = "contrastive_pca" # pca or contrastive_pca or mlp
 classifierType = "mlp" # lreg (logistic regression) or mlp
 
 #----------------------------------------------------------------------------------------------------------------------
@@ -134,10 +134,10 @@ class FeatureClassifier(nn.Module):
 # Hyperparameters
 lr = 1e-4
 batchSize = 128
-epochs = 150
+epochs = 200
 encoderHiddenDims = [] # so MLP encoder goes from (n_features to n_components) directly if len(encoderHiddenDims) == 0
 n_components = 50
-classifierHiddenDims = [32, 16]
+classifierHiddenDims = [2]
 weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
 #----------------------------------------------------------------------------------------------------------------------
 # Evaluate method for non-dataloader method = lreg or anything else that uses sklearn's native libraries
@@ -165,23 +165,23 @@ def evaluate(dataset_name, preds, gt, probs, dirToWrite):
     # Invert the gt array so 0s in the original array become 1
 
     print("\nConfusion Matrix:")
-    print(f"{'':<18} | {'Pred DR (0)':<15} | {'Pred Normal (1)':<15}")
+    print(f"\n{'':<18} | {'Pred DR (0)':<15} | {'Pred Normal (1)':<15}\n")
     print("-" * 56)
-    print(f"{'Actual DR (0)':<18} | {TP:<15} | {FN:<15}")
-    print(f"{'Actual Normal (1)':<18} | {FP:<15} | {TN:<15}")
+    print(f"\n{'Actual DR (0)':<18} | {TP:<15} | {FN:<15}")
+    print(f"\n{'Actual Normal (1)':<18} | {FP:<15} | {TN:<15}")
     print("-" * 56)
 
     print(f"\n--- {dataset_name} Evaluation Metrics ---")
-    print(f"Micro Accuracy:  {microAcc:.4f}")
-    print(f"Macro Accuracy: {macroAcc:.4f}")
-    print(f"DR Recall (TPR): {drRecall:.4f}")
-    print(f"Normal Recall:   {normalRecall:.4f}")
-    print(f"Macro Recall:    {macroRecall:.4f}")
-    print(f"DR PPV (Prec):   {drPPV:.4f}")
-    print(f"Normal PPV:      {normalPPV:.4f}")
-    print(f"Macro PPV:       {macroPPV:.4f}")
-    print(f"Macro F1 Score:  {macroF1:.4f}")
-    print(f"AUROC:           {AUC:.4f}")
+    print(f"\nMicro Accuracy:  {microAcc:.4f}")
+    print(f"\nMacro Accuracy: {macroAcc:.4f}")
+    print(f"\nDR Recall (TPR): {drRecall:.4f}")
+    print(f"\nNormal Recall:   {normalRecall:.4f}")
+    print(f"\nMacro Recall:    {macroRecall:.4f}")
+    print(f"\nDR PPV (Prec):   {drPPV:.4f}")
+    print(f"\nNormal PPV:      {normalPPV:.4f}")
+    print(f"\nMacro PPV:       {macroPPV:.4f}")
+    print(f"\nMacro F1 Score:  {macroF1:.4f}")
+    print(f"\nAUROC:           {AUC:.4f}")
     print("-" * 36)
 
     with open(f"{dirToWrite}/{dataset_name}_PCA_metrics.txt", "w") as f:
@@ -189,22 +189,24 @@ def evaluate(dataset_name, preds, gt, probs, dirToWrite):
         f.write(f"Encoder type: {encoderType}")
         f.write(f"Classifier type: {classifierType}")
         f.write("\nConfusion Matrix:")
-        f.write(f"{'':<18} | {'Pred DR (0)':<15} | {'Pred Normal (1)':<15}")
+        f.write("\nConfusion Matrix:")
+        f.write(f"\n{'':<18} | {'Pred DR (0)':<15} | {'Pred Normal (1)':<15}\n")
         f.write("-" * 56)
-        f.write(f"{'Actual DR (0)':<18} | {TP:<15} | {FN:<15}")
-        f.write(f"{'Actual Normal (1)':<18} | {FP:<15} | {TN:<15}")
+        f.write(f"\n{'Actual DR (0)':<18} | {TP:<15} | {FN:<15}")
+        f.write(f"\n{'Actual Normal (1)':<18} | {FP:<15} | {TN:<15}")
         f.write("-" * 56)
+    
         f.write(f"\n--- {dataset_name} Evaluation Metrics ---")
-        f.write(f"Micro Accuracy:  {microAcc:.4f}")
-        f.write(f"Macro Accuracy: {macroAcc:.4f}")
-        f.write(f"DR Recall (TPR): {drRecall:.4f}")
-        f.write(f"Normal Recall:   {normalRecall:.4f}")
-        f.write(f"Macro Recall:    {macroRecall:.4f}")
-        f.write(f"DR PPV (Prec):   {drPPV:.4f}")
-        f.write(f"Normal PPV:      {normalPPV:.4f}")
-        f.write(f"Macro PPV:       {macroPPV:.4f}")
-        f.write(f"Macro F1 Score:  {macroF1:.4f}")
-        f.write(f"AUROC:           {AUC:.4f}")
+        f.write(f"\nMicro Accuracy:  {microAcc:.4f}")
+        f.write(f"\nMacro Accuracy: {macroAcc:.4f}")
+        f.write(f"\nDR Recall (TPR): {drRecall:.4f}")
+        f.write(f"\nNormal Recall:   {normalRecall:.4f}")
+        f.write(f"\nMacro Recall:    {macroRecall:.4f}")
+        f.write(f"\nDR PPV (Prec):   {drPPV:.4f}")
+        f.write(f"\nNormal PPV:      {normalPPV:.4f}")
+        f.write(f"\nMacro PPV:       {macroPPV:.4f}")
+        f.write(f"\nMacro F1 Score:  {macroF1:.4f}")
+        f.write(f"\nAUROC:           {AUC:.4f}")
         f.write("-" * 36)
 #----------------------------------------------------------------------------------------------------------------------
 # Dataset and directory setup
@@ -232,7 +234,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
     ev, U = torch.linalg.eigh(Xtr @ Xtr.T)
     ev, U = torch.clip(ev.flip(-1), 0, None), U.flip(-1)
     A = U / torch.sqrt(ev + 1e-12)
-    V = (Xtr.T @ A)
+    V = (Xtr.T @ A[:, :n_components])
 
     scores_tr = U[:, :n_components] * torch.sqrt(ev[:n_components] + 1e-12)
     scores_held = {
@@ -241,7 +243,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
 
     explained_var_prop = (ev[:n_components] * 100)/ev.sum()
 
-    return explained_var_prop, scores_tr, scores_held, V[:, :n_components]
+    return explained_var_prop, scores_tr, scores_held, V
 
 
 torch.manual_seed(42)
@@ -251,14 +253,14 @@ valFeatures, valY, valPaths, valKeys = dataloaderDict["val"].values()
 
 # Transpose the feature vectors and move them to GPU to fit PCA
 trainFeatures = torch.from_numpy(trainFeatures.T).to("cuda") # (m_train, n_features)
-testFeatures = torch.from_numpy(testFeatures.T).to("cuda") # (m_test, n_features)
-valFeatures = torch.from_numpy(valFeatures.T).to("cuda") # (m_test, n_features)
+testFeatures = torch.from_numpy(testFeatures.T) # (m_test, n_features)
+valFeatures = torch.from_numpy(valFeatures.T) # (m_test, n_features)
 #-------------------------------------------------------------------------------------------------------------------------------------------------------
 
 # Initialize encoder type
 if encoderType == "pca":
     # Fit the PCA to the training set
-    explainedVariance, trainFeatures_proj, heldFeatures_proj, _ = dual_pca(trainFeatures, {"test": testFeatures, "val": valFeatures}, n_components)
+    explainedVariance, trainFeatures_proj, heldFeatures_proj, _ = dual_pca(trainFeatures.cuda(), {"test": testFeatures.cuda(), "val": valFeatures.cuda()}, n_components)
     testFeatures_proj = heldFeatures_proj["test"]
     valFeatures_proj = heldFeatures_proj["val"]
 
@@ -267,13 +269,17 @@ if encoderType == "pca":
     plt.ylabel("Explained variance ratio")
     plt.savefig(f"{metricsDir}/screeplot.png")
     print(f"EXPLAINED VARIANCE PERCENTAGES for first {n_components} components: {explainedVariance} (total prop. of explained variance is {explainedVariance.sum()})")
+elif encoderType == "contrastive_pca":
+    trainFeatures_proj, heldFeatures_proj = contrastive_subspace_final.contrastive_pca_main(trainFeatures, torch.from_numpy(trainY).to("cuda"), {"test": testFeatures, "val": valFeatures}, {"test": testY, "val": valY}, n_components)
+    testFeatures_proj = heldFeatures_proj["test"]
+    valFeatures_proj = heldFeatures_proj["val"]
 else:
     # encoder is an MLP
     # initialize the MLP
-    encoderModel = FeatureEncoder(trainFeatures, trainFeatures.shape[1], encoderHiddenDims, n_components, activation='linear', batchNorm=False).to("cuda")
+    encoderModel = FeatureEncoder(trainFeatures.cuda(), trainFeatures.shape[1], encoderHiddenDims, n_components, activation='linear', batchNorm=False).to("cuda")
 #-------------------------------------------------------------------------------------------------------------------------------------------------------
 # Downstream model architecture is conditioned on upstream encoder
-if encoderType == "pca":
+if encoderType == "pca" or encoderType == "contrastive_pca":
     if classifierType == "lreg":
         # model runs on the cpu
         trainFeatures_proj = trainFeatures_proj.cpu().numpy()
@@ -293,14 +299,18 @@ if encoderType == "pca":
         evaluate("test", testPreds, testY, testProbs, metricsDir)
     elif classifierType == "mlp":
         # Instantiate the model
+
+        # With random noise floor estimation, you cannot guarantee n_components features. Inspect the data to view the subspace dimension.
+        n_components = trainFeatures_proj.shape[1]
+
         model = FeatureClassifier(n_components, classifierHiddenDims, numClasses).to("cuda")
 
         # Instantiate the dataset and dataloaders
-        train_dataset = PCADataset(trainFeatures_proj, torch.from_numpy(trainY).to("cuda"), trainPaths, trainKeys)
+        train_dataset = PCADataset(trainFeatures_proj.cuda(), torch.from_numpy(trainY).to("cuda"), trainPaths, trainKeys)
         train_dataloader = DataLoader(train_dataset, batch_size=batchSize, shuffle=True)
-        test_dataset = PCADataset(testFeatures_proj, torch.from_numpy(testY).to("cuda"), testPaths, testKeys)
+        test_dataset = PCADataset(testFeatures_proj.cuda(), torch.from_numpy(testY).to("cuda"), testPaths, testKeys)
         test_dataloader = DataLoader(test_dataset, batch_size=len(test_dataset), shuffle=True)
-        val_dataset = PCADataset(valFeatures_proj, torch.from_numpy(valY).to("cuda"), valPaths, valKeys)
+        val_dataset = PCADataset(valFeatures_proj.cuda(), torch.from_numpy(valY).to("cuda"), valPaths, valKeys)
         val_dataloader = DataLoader(val_dataset, batch_size=len(val_dataset), shuffle=True)
 
         # Loss fn + optimizer
@@ -313,6 +323,7 @@ if encoderType == "pca":
         valLosses = []
         valAUCs = []
         epochPBar = tqdm(range(epochs), unit='epochs', desc='Fitting MLP to projected PCA features')
+        AUCMetric = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")
         for epoch in epochPBar:
             epochTrainLoss = 0
             for thisX, thisY, _, _ in train_dataloader:
@@ -330,7 +341,7 @@ if encoderType == "pca":
             with torch.no_grad():
                 for thisX, thisY, _, _ in val_dataloader:
                     thisYHat = model(thisX)
-                    epochValAUC = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")(thisYHat, thisY).item()
+                    epochValAUC = AUCMetric(thisYHat, thisY).item()
                     epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item()
                     valAUCs.append(epochValAUC)
                     valLosses.append(epochValLoss)
@@ -341,9 +352,9 @@ if encoderType == "pca":
         testMetrics = eval(model, None, test_dataloader, "cuda")
         valMetrics = eval(model, None, val_dataloader, "cuda")
 
-        log_metrics(trainMetrics, "trainFeatureVectors_PCA_MLP", metricsDir)
-        log_metrics(testMetrics, "testFeatureVectors_PCA_MLP", metricsDir)
-        log_metrics(valMetrics, "valFeatureVectors_PCA_MLP", metricsDir)
+        log_metrics(trainMetrics, f"trainFeatureVectors_{encoderType}_{classifierType}", metricsDir)
+        log_metrics(testMetrics, f"testFeatureVectors_{encoderType}_{classifierType}", metricsDir)
+        log_metrics(valMetrics, f"valFeatureVectors_{encoderType}_{classifierType}", metricsDir)
 
         # Plot the loss curves
         plt.clf()
@@ -367,33 +378,35 @@ else:
     # encoder instantiated above, get the classifier
     classifierModel = FeatureClassifier(n_components, classifierHiddenDims, numClasses).to("cuda")
     model = nn.Sequential(encoderModel, classifierModel)
-    train_dataset = PCADataset(trainFeatures, torch.from_numpy(trainY).to("cuda"), trainPaths, trainKeys)
+    train_dataset = PCADataset(trainFeatures.cuda(), torch.from_numpy(trainY).to("cuda"), trainPaths, trainKeys)
     train_dataloader = DataLoader(train_dataset, batch_size=batchSize, shuffle=True)
-    test_dataset = PCADataset(testFeatures, torch.from_numpy(testY).to("cuda"), testPaths, testKeys)
+    test_dataset = PCADataset(testFeatures.cuda(), torch.from_numpy(testY).to("cuda"), testPaths, testKeys)
     test_dataloader = DataLoader(test_dataset, batch_size=len(test_dataset), shuffle=True)
-    val_dataset = PCADataset(valFeatures, torch.from_numpy(valY).to("cuda"), valPaths, valKeys)
+    val_dataset = PCADataset(valFeatures.cuda(), torch.from_numpy(valY).to("cuda"), valPaths, valKeys)
     val_dataloader = DataLoader(val_dataset, batch_size=len(val_dataset), shuffle=True)
 
     # Loss fn + optimizer
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, 0)
-    for param in encoderModel.parameters():
-        param.requires_grad_(False)
-    optim = torch.optim.Adam(classifierModel.parameters(), lr=lr, weight_decay=0)
+    optim_encoder = torch.optim.Adam(encoderModel.parameters(), lr=lr/100, weight_decay=0)
+    optim_classifier = torch.optim.Adam(classifierModel.parameters(), lr=lr, weight_decay=0)
 
     # Begin training
     trainLosses = []
     valLosses = []
     valAUCs = []
     epochPBar = tqdm(range(epochs), unit='epochs', desc='Fitting end-to-end encoder + classifier model')
+    AUCMetric = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")
     for epoch in epochPBar:
         epochTrainLoss = 0
         for thisX, thisY, _, _ in train_dataloader:
             thisYHat = model(thisX) # (B, num_features) --> (B, n_components) --> (B, numClasses)
             loss = criterion(thisYHat, thisY, epoch)
             epochTrainLoss += loss.item() / len(train_dataloader)
-            optim.zero_grad()
+            optim_encoder.zero_grad()
+            optim_classifier.zero_grad()
             loss.backward()
-            optim.step()
+            optim_encoder.step()
+            optim_classifier.step()
         epochPBar.set_postfix(training_loss=f"{epochTrainLoss}")
         # Append loss fn to history
         trainLosses.append(epochTrainLoss)
@@ -402,8 +415,7 @@ else:
         with torch.no_grad():
             for thisX, thisY, _, _ in val_dataloader:
                 thisYHat = model(thisX)
-                epochValAUC = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")(thisYHat,
-                                                                                                             thisY).item()
+                epochValAUC = AUCMetric(thisYHat, thisY).item()
                 epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item()
                 valAUCs.append(epochValAUC)
                 valLosses.append(epochValLoss)
@@ -414,9 +426,9 @@ else:
     testMetrics = eval(model, None, test_dataloader, "cuda")
     valMetrics = eval(model, None, val_dataloader, "cuda")
 
-    log_metrics(trainMetrics, "train_featureVectors_MLP_MLP", metricsDir)
-    log_metrics(testMetrics, "test_featureVectors_MLP_MLP", metricsDir)
-    log_metrics(valMetrics, "val_featureVectors_MLP_MLP", metricsDir)
+    log_metrics(trainMetrics, f"train_featureVectors_{encoderType}_{classifierType}", metricsDir)
+    log_metrics(testMetrics, f"test_featureVectors_{encoderType}_{classifierType}", metricsDir)
+    log_metrics(valMetrics, f"val_featureVectors_{encoderType}_{classifierType}", metricsDir)
 
     # Plot the loss curves
     plt.clf()
@@ -425,12 +437,12 @@ else:
     plt.legend(loc='best')
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
-    plt.title("Feature vectors cross entropy loss progression - MLP + MLP")
+    plt.title(f"Feature vectors cross entropy loss progression - {encoderType} + {classifierType}")
     plt.savefig(f"{metricsDir}/CELossTreng.png")
     plt.clf()
     plt.plot(np.arange(1, epochs + 1), valAUCs)
     plt.xlabel("Epoch")
     plt.ylabel("AUC")
-    plt.title("Feature vectors validation set AUC - MLP + MLP")
+    plt.title(f"Feature vectors validation set AUC - {encoderType} + {classifierType}")
     plt.savefig(f"{metricsDir}/AUCTrend.png")
     plt.clf()

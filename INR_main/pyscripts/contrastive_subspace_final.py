@@ -31,77 +31,27 @@ fitted from a shared init, much of the apparent variance is symmetry noise and
 every covariance here estimates the wrong object (so does plain PCA).
 """
 
+import numpy as np
+import matplotlib.pyplot as plt
 import torch
-import utils_local
-from dataset_generator import DatasetDB
 
-# def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x D cov)
-#     mu = Wtr.mean(0); Xtr = Wtr - mu
-#     ev, U = torch.linalg.eigh(Xtr @ Xtr.T)
-#     ev, U = torch.clip(ev.flip(-1), 0, None), U.flip(-1)
-#     A = U / torch.sqrt(ev + 1e-12)
-#     V = (Xtr.T @ A)
-#
-#     scores_tr = U[:, :n_components] * torch.sqrt(ev[:n_components] + 1e-12)
-#     scores_held = {
-#         c: (Wheld[c] - mu) @ V[:, :n_components] for c in Wheld
-#     }
-#
-#     explained_var_prop = (ev[:n_components] * 100)/ev.sum()
-#
-#     return explained_var_prop, scores_tr, scores_held, V[:, :n_components]
-
-
-def dual_pca(Wtr_cpu, Wheld_cpu, n_components, chunk_size=2000):
-    # 1. Center the data on the CPU
-    mu = Wtr_cpu.mean(0)
-    Xtr_cpu = Wtr_cpu - mu
-
-    N, D = Xtr_cpu.shape
-
-    # 2. Compute the (N, N) Gram Matrix efficiently on the GPU
-    print("Computing Gram matrix on GPU...")
-    G_gpu = torch.zeros((N, N), device="cuda")
-
-    for i in range(0, N, chunk_size):
-        X_chunk_1 = Xtr_cpu[i: i + chunk_size].to("cuda", non_blocking=True)
-        for j in range(0, N, chunk_size):
-            X_chunk_2 = Xtr_cpu[j: j + chunk_size].to("cuda", non_blocking=True)
-            G_gpu[i: i + chunk_size, j: j + chunk_size] = X_chunk_1 @ X_chunk_2.T
-            del X_chunk_2
-        del X_chunk_1
-    torch.cuda.empty_cache()
-
-    # 3. Eigendecomposition on the GPU (Gram matrix is small enough to fit)
-    ev, U = torch.linalg.eigh(G_gpu)
+def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x D cov)
+    mu = Wtr.mean(0); Xtr = Wtr - mu
+    ev, U = torch.linalg.eigh(Xtr @ Xtr.T)
     ev, U = torch.clip(ev.flip(-1), 0, None), U.flip(-1)
-    A_gpu = U / torch.sqrt(ev + 1e-12)
+    A = U / torch.sqrt(ev + 1e-12)
+    V = (Xtr.T @ A[:, :n_components])
+    del A
 
-    # 4. Compute V (Right Singular Vectors) by streaming to GPU
-    print("Computing V on GPU...")
-    V_gpu = torch.zeros((D, n_components), device="cuda")
-    A_sliced = A_gpu[:, :n_components]
-
-    for i in range(0, N, chunk_size):
-        X_chunk = Xtr_cpu[i: i + chunk_size].to("cuda", non_blocking=True)
-        A_chunk = A_sliced[i: i + chunk_size]
-        V_gpu += X_chunk.T @ A_chunk
-        del X_chunk
-    torch.cuda.empty_cache()
-
-    # 5. Project Training Scores
     scores_tr = U[:, :n_components] * torch.sqrt(ev[:n_components] + 1e-12)
+    scores_held = {
+        c: (Wheld[c] - mu) @ V[:, :n_components] for c in Wheld
+    }
 
-    # 6. Project Held-out Scores
-    scores_held = {}
-    for c in Wheld_cpu:
-        Wheld_c_cpu = Wheld_cpu[c] - mu
-        # Multiply on GPU
-        scores_held[c] = (Wheld_c_cpu.to("cuda") @ V_gpu).cpu()
+    explained_var_prop = (ev[:n_components] * 100)/ev.sum()
 
-    explained_var_prop = (ev[:n_components] * 100) / ev.sum()
+    return explained_var_prop, scores_tr, scores_held, V
 
-    return explained_var_prop.cpu(), scores_tr.cpu(), scores_held, V_gpu.cpu()
 
 def to_data_basis(X):
     """Rotate into the span of the data. LOSSLESS -- this is a change of basis,
@@ -113,7 +63,6 @@ def to_data_basis(X):
     mean = X.mean(0)
     Xc = X - mean
     r = min(len(X) - 1, X.shape[1]) # extract as many components as the rank
-
 
     _, _, _, V = dual_pca(Xc, {}, r)
 
@@ -127,21 +76,52 @@ def cov(X):
     return 0.5 * (S + S.T)
 
 
-def build_frame(Xr, y, k=50, ridge=1e-3):
+def _balance(Xh, Xd, seed=0):
+    """Equal group sizes -- unequal ones bias the covariance comparison."""
+    if len(Xh) == len(Xd):
+        return Xh, Xd
+    m = min(len(Xh), len(Xd))
+    dev = Xh.device
+    g = torch.Generator(device=dev).manual_seed(seed)
+    return (Xh[torch.randperm(len(Xh), generator=g, device=dev)[:m]],
+            Xd[torch.randperm(len(Xd), generator=g, device=dev)[:m]])
+
+def noise_floor(Xr, y, alpha=0.0, n_perm=10):
+    """Largest |eigenvalue| of Delta arising from PERMUTED labels.
+
+    Anatomy cancels from E[Delta] but not from its sampling fluctuation: the
+    error in Sigma_hat scales with the variance level itself, so the tails of
+    Delta are filled by exactly the nuisance the method assumes away. Directions
+    below this floor are noise fitted to the sample -- they will look
+    discriminative in training and generalize at chance. THIS IS THE GATE.
+    """
+    floors = []
+    for i in range(n_perm):
+        g = torch.Generator(device=Xr.device).manual_seed(i)
+        yp = y[torch.randperm(len(y), generator=g, device=Xr.device)]
+        Xh, Xd = _balance(Xr[yp == 0], Xr[yp == 1])
+        e = torch.linalg.eigvalsh(cov(Xd) - cov(Xh))
+        print(f"Permutation {i}: Max eigenvalue: {e.max()}; Min eigenvalue: {e.min()}")
+        floors.append(e.abs().max())
+    return torch.stack(floors).max().item()
+
+
+def build_frame(Xr, y, k=50, ridge=1e-3, alpha=0.0, gate=True):
     """Xr (N, r) in the data basis, y in {0 healthy, 1 diseased}.
 
-    Returns (W (k, r) orthonormal rows, eigvals (r,) ascending).
+    Returns (W (n_kept, r) orthonormal rows, eigvals (r,) ascending).
+
+    k is a CAP, not a target: tail directions below the permutation noise floor
+    are dropped, so W may have fewer than k rows. If it comes back with only the
+    mean direction, the second-order signal is not recoverable at this sample
+    size -- use regularized LDA or PLS with small k instead of forcing 50.
+
     Encode with  Z = Xr @ W.T.  Map back to input space with  W @ V.T.
     """
-    Xh, Xd = Xr[y == 0], Xr[y == 1]
-    if len(Xh) != len(Xd):  # unequal sizes bias the covariance comparison
-        m = min(len(Xh), len(Xd))
-        g = torch.Generator(device=Xr.device).manual_seed(0)
-        Xh = Xh[torch.randperm(len(Xh), generator=g, device=Xr.device)[:m]]
-        Xd = Xd[torch.randperm(len(Xd), generator=g, device=Xr.device)[:m]]
+    Xd, Xh = _balance(Xr[y == 0], Xr[y == 1]) # 0 is disease, 1 is normal
 
     Sh, Sd = cov(Xh), cov(Xd)
-    eigvals, V = torch.linalg.eigh(Sd - Sh)     # ascending, V orthonormal
+    eigvals, V = torch.linalg.eigh(Sd - Sh)  # ascending, V orthonormal
 
     # Mean shift, whitened so the gap is measured in units of local spread --
     # otherwise it points along whichever high-variance direction the two
@@ -152,57 +132,250 @@ def build_frame(Xr, y, k=50, ridge=1e-3):
         len(Sbar), dtype=Sbar.dtype, device=Sbar.device)
     w = torch.linalg.solve(Sbar, Xd.mean(0) - Xh.mean(0))[:, None]
 
-    n_low = (k - 1) // 2
-    W = torch.cat([w, V[:, :n_low], V[:, len(V) - (k - 1 - n_low):]], dim=1)
-    Q, _ = torch.linalg.qr(W)                   # w first, so QR preserves it exactly
-    return Q.T.contiguous(), eigvals
+    tau = noise_floor(Xr, y, alpha) if gate else 0.0
+    print(f"|noise floor| = {tau}")
+    n_low = min((k - 1) // 2, int((eigvals < -tau).sum()))
+    n_high = min(k - 1 - n_low, int((eigvals > tau).sum()))
+
+    cols = [w]
+    if n_low:
+        cols.append(V[:, :n_low])
+    if n_high:
+        cols.append(V[:, len(V) - n_high:])
+    W = torch.cat(cols, dim=1)
+
+    Q, _ = torch.linalg.qr(W)  # w first, so QR preserves it exactly
+
+    # Eigenvalue visualization
+    #----------------------------------------------------------------------------------------------------------
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import os
+
+    # 1. Convert to numpy for analysis and plotting
+    ev_np = eigvals.detach().cpu().numpy()
+    total_ev = len(ev_np)
+    
+    # 2. Define the bulk threshold (1% of the maximum absolute eigenvalue)
+    scale = np.abs(ev_np).max()
+    threshold = 0.01 * scale
+    
+    # 3. Create masks for the tails and the bulk
+    neg_thresh = ev_np < -threshold # for all eigenvalues outside the 1% threshold
+    pos_thresh = ev_np > threshold
+    neg_mask = ev_np < -tau # Final, chosen eigenvalues
+    pos_mask = ev_np > +tau
+    zero_mask = (ev_np >= -threshold) & (ev_np <= threshold)
+
+    # Summary statistics
+    n_zero = zero_mask.sum()
+    n_neg_thresh = neg_thresh.sum()
+    n_pos_thresh = pos_thresh.sum()
+    n_neg_chosen = neg_mask.sum()
+    n_pos_chosen = pos_mask.sum()
+
+    min_ev = ev_np[0]
+    max_ev = ev_np[-1]
+
+    # 4. Print stats to console
+    print(f"\n--- Contrastive PCA Eigenvalue Spectrum ---")
+    print(f"Most negative EV (Healthy > DR): {min_ev:.4f}")
+    print(f"Most positive EV (DR > Healthy): {max_ev:.4f}")
+    print(f"Negative tail: {n_neg_thresh} features ({n_neg_thresh/total_ev*100:.1f}%)")
+    print(f"Negative chosen: {n_neg_chosen} features ({n_neg_chosen / total_ev * 100:.1f}%)")
+    print(f"Positive tail: {n_pos_thresh} features ({n_pos_thresh/total_ev*100:.1f}%)")
+    print(f"Positive chosen: {n_pos_chosen} features ({n_pos_chosen / total_ev * 100:.1f}%)")
+    print(f"Zero bulk:     {n_zero} features ({n_zero/total_ev*100:.1f}%)")
+    print(f"-------------------------------------------\n")
+
+    # 5. Build the visualization
+    plt.figure(figsize=(12, 7))
+    
+    # Scatter plot the regions
+    plt.scatter(np.where(zero_mask)[0], ev_np[zero_mask], color='gray', s=10, alpha=0.3, label=f'Bulk (~0 variance diff)')
+    plt.scatter(np.where(neg_thresh)[0], ev_np[neg_thresh], color='blue', s=15, alpha=0.1, label=f'Lower Tail')
+    plt.scatter(np.where(pos_thresh)[0], ev_np[pos_thresh], color='red', s=15, alpha=0.1, label=f'Upper Tail')
+    plt.scatter(np.where(neg_mask)[0], ev_np[neg_mask], color='blue', s=15, alpha=0.9, label=f'Lower selected')
+    plt.scatter(np.where(pos_mask)[0], ev_np[pos_mask], color='red', s=15, alpha=0.9, label=f'Upper selected')
+    
+    # Draw thresholds
+    plt.axhline(y=0, color='black', linestyle='-', linewidth=0.8)
+    plt.axhline(y=threshold, color='gray', linestyle='--', linewidth=0.5)
+    plt.axhline(y=-threshold, color='gray', linestyle='--', linewidth=0.5)
+    plt.axhline(y=tau, color='gray', linestyle='-.', linewidth=0.5, label='Maximum permutation eigenvalues')
+    plt.axhline(y=-tau, color='gray', linestyle='-.', linewidth=0.5)
 
 
-if __name__ == "__main__":
-    torch.manual_seed(0)
+    # Highlight the boundaries of the selected 'k' components
+    # Based on your slicing: V[:, :n_low + 1] and V[:, len(V) - (k - 1 - n_low):]
+    n_bottom_selected = n_low + 1
+    n_top_selected = k - 1 - n_low
+    plt.axvline(x=n_bottom_selected, color='black', linestyle=':', alpha=0.8, label='Selection Boundary')
+    plt.axvline(x=total_ev - n_top_selected, color='black', linestyle=':', alpha=0.8)
 
-    # Data loading boilerplate code
-    # Dataset and directory setup
-    pickleDir = utils_local.getFilePath("high", False, "INR", "DB", None, "pickle", "local")
-    metricsDir = "/home/hayagjey/Desktop/INR_CFPs/INR_main/PCA_assets"
-    datasetObject = DatasetDB.from_pkl(str(pickleDir / "dbConfig.pkl"))
+    plt.title("Contrastive Subspace Scree Plot (Sd - Sh)")
+    plt.xlabel("Component Index (Sorted Ascending)")
+    plt.ylabel("Eigenvalue (Variance Discrepancy)")
+    plt.legend(loc='upper left')
+    
+    # Add a text box with the raw data
+    stats_text = (f"Total Dimensions: {total_ev}\n"
+                  f"Min EV: {min_ev:.4f}\n"
+                  f"Max EV: {max_ev:.4f}\n"
+                  f"- Threshold: {n_neg_thresh} ({n_neg_thresh/total_ev*100:.1f}%)\n"
+                  f"(Chosen: {n_neg_chosen})\n"
+                  f"+ Threshold: {n_pos_thresh} ({n_pos_thresh/total_ev*100:.1f}%)\n"
+                  f"(Chosen: {n_pos_chosen})\n"
+                  f"Bulk: {n_zero} ({n_zero/total_ev*100:.1f}%)\n"
+                  f"Total features chosen: {n_neg_chosen + n_pos_chosen}")
+    
+    plt.text(0.95, 0.05, stats_text, transform=plt.gca().transAxes, fontsize=10,
+             verticalalignment='bottom', horizontalalignment='right',
+             bbox=dict(boxstyle='round', facecolor='white', alpha=0.9, edgecolor='gray'))
 
-    # Use the API to get INR feature vectors for train, and test.
-    dataloaderDict = datasetObject.getDataLoaders(
-        pipelineConfig={
-            "pipelineType": "INR",
-            "modality": "featureVectors",
-            "activationType": "wire",
-            "modelType": None,
-            "upsamplingType": None,
-            "pretrained": None
+    # 6. Save the plot
+    save_dir = "/home/hayagjey/Desktop/INR_CFPs/INR_main/PCA_assets"
+    os.makedirs(save_dir, exist_ok=True)
+    plt.savefig(os.path.join(save_dir, "screeplot_contrastive.png"), dpi=300, bbox_inches='tight')
+    plt.close()
+
+    return Q.T.contiguous(), eigvals, V, w, tau
+
+
+def getKDEPlots(Xr, y, eigvals, w, V, tau):
+    # Ensure the eigenvalues are sorted
+    import random
+    import seaborn as sns
+    from scipy.stats import kurtosis, skew
+    eigvals, _ = torch.sort(eigvals)
+
+    bulkThreshold = 0.01 * eigvals.abs().max()
+
+    plotDict = {
+        "lowTail_aboveNoiseFloor": {
+            "idx": random.choice(torch.where(eigvals < -tau)[0].tolist())
         },
-        batchSize=16,
-        device="cpu"
+        "lowTail_belowNoiseFloor": {
+            "idx": random.choice(torch.where((eigvals >= -tau) & (eigvals < -bulkThreshold))[0].tolist())
+        },
+        "bulk": {
+            "idx": random.choice(torch.where((eigvals >= -bulkThreshold) & (eigvals < bulkThreshold))[0].tolist())
+        },
+        "highTail_belowNoiseFloor": {
+            "idx": random.choice(torch.where((eigvals >= bulkThreshold) & (eigvals < tau))[0].tolist())
+        },
+        "highTail_aboveNoiseFloor": {
+            "idx": random.choice(torch.where(eigvals >= tau)[0].tolist())
+        }
+    }
+    # Gather the components and form an orthogonal basis
+    basis = [w]
+    for eigType in plotDict:
+        eigenvector = V[:, plotDict[eigType]["idx"]]
+        basis.append(eigenvector.unsqueeze(-1))
+    basis = torch.cat(basis, dim=1)
+    basis_orth, _ = torch.linalg.qr(basis)
+
+    ldaScores = (Xr @ basis_orth[:, 0]).cpu().numpy()  # (m, )
+    scores_d = ldaScores[y == 0]
+    scores_h = ldaScores[y == 1]
+    class_labels = ["DR" if label == 0 else "Healthy" for label in y]
+    sns.kdeplot(
+        x=ldaScores,
+        hue=class_labels,
+        fill=True,
+        common_norm=False,  # norm them class wise, otherwise DR will dominate
+        alpha=0.5,
+        palette={"Healthy": "blue", "DR": "red"}
     )
 
-    X, y, _, _ = dataloaderDict["train"].values()
-    X = torch.from_numpy(X.T).to("cpu")  # (N, D)
-    y = torch.from_numpy(y).to("cpu") # (N, ) N is samples and D is features here
+    plt.title(f"KDE Plot: LDA component")
+    plt.xlabel("Projected Scores")
+    plt.ylabel("Density")
 
 
+    stats_text = (
+        f"Metric   | Healthy | DR\n"
+        f"---------------------------\n"
+        f"Mean     | {np.mean(scores_h):>7.4f} | {np.mean(scores_d):>7.4f}\n"
+        f"Variance | {np.var(scores_h):>7.4f} | {np.var(scores_d):>7.4f}\n"
+        f"Skewness | {skew(scores_h):>7.4f} | {skew(scores_d):>7.4f}\n"
+        f"Kurtosis | {kurtosis(scores_h):>7.4f} | {kurtosis(scores_d):>7.4f}"
+    )
 
-    D, N, k = 3000, 400, 20
+    plt.text(0.02, 0.96, stats_text, transform=plt.gca().transAxes, fontsize=10,
+             verticalalignment='top', horizontalalignment='left',
+             family='monospace',
+             bbox=dict(boxstyle='round', facecolor='white', alpha=0.85, edgecolor='gray'))
 
-    mean, V, Xr = to_data_basis(X)
-    W, eigvals = build_frame(Xr, y, k=k)
-    Z = Xr @ W.T                                # (N, k) -> classifier head
+    # Save and clear
+    plt.savefig(f"LDA_KDE.png", dpi=300, bbox_inches='tight')
+    plt.clf()
 
-    scale = eigvals.abs().max()
-    print("rank r = %d, eigvals in [%.1f, %.1f]" % (Xr.shape[1], eigvals.min(), eigvals.max()))
-    print("bulk (|eig| < 1%% of max): %.1f%%" % ((eigvals.abs() < 0.01 * scale).float().mean() * 100))
-    print("orth err %.1e, codes %s" % ((W @ W.T - torch.eye(k)).abs().max(), tuple(Z.shape)))
 
-# Check the eigenvalue spectrum before trusting the frame: you want a dense bulk
-# near zero with two separated tails. A smoothly decaying spectrum with no bulk
-# means the shared/specific split isn't there and the anatomy assumption fails
-# (in which case use the ratio form, Sigma_d v = lam Sigma_h v, which is
-# scale-free but needs shrinkage).
-#
-# Set k from the noise floor rather than by hand: permute y, rebuild, and take
-# the largest |eigenvalue| that arises by chance as the threshold.
+    for i, eigType in enumerate(plotDict):
+        idx = plotDict[eigType]["idx"]
+        eigenvector = basis_orth[:, i + 1]
+
+        scores = (Xr @ eigenvector).cpu().numpy()
+        scores_d = scores[y == 0]
+        scores_h = scores[y == 1]
+
+        sns.kdeplot(
+            x=scores,
+            hue=class_labels,
+            fill=True,
+            common_norm=False, # norm them class wise, otherwise DR will dominate
+            alpha=0.5,
+            palette={"Healthy": "blue", "DR": "red"}
+        )
+
+        plt.title(f"KDE Plot: {eigType} (Eigenvalue: {eigvals[idx]:.4f})")
+        plt.xlabel("Projected Scores")
+        plt.ylabel("Density")
+
+        stats_text = (
+            f"Metric   | Healthy | DR\n"
+            f"---------------------------\n"
+            f"Mean     | {np.mean(scores_h):>7.4f} | {np.mean(scores_d):>7.4f}\n"
+            f"Variance | {np.var(scores_h):>7.4f} | {np.var(scores_d):>7.4f}\n"
+            f"Skewness | {skew(scores_h):>7.4f} | {skew(scores_d):>7.4f}\n"
+            f"Kurtosis | {kurtosis(scores_h):>7.4f} | {kurtosis(scores_d):>7.4f}"
+        )
+
+        plt.text(0.02, 0.96, stats_text, transform=plt.gca().transAxes, fontsize=10,
+                 verticalalignment='top', horizontalalignment='left',
+                 family='monospace',
+                 bbox=dict(boxstyle='round', facecolor='white', alpha=0.85, edgecolor='gray'))
+
+        # Save and clear
+        plt.savefig(f"{eigType}_KDE.png", dpi=300, bbox_inches='tight')
+        plt.clf()
+
+
+def contrastive_pca_main(Xtr: torch.Tensor,ytr: torch.Tensor, Xheld: dict, yheld: dict, k:int):
+    # Main function
+    # Xtr is (m_tr, n) with m_tr << n
+    # ytr is (m_tr, n)
+    torch.manual_seed(42)
+    # Rotate into the span of the training data
+    trainingMeans, rotation_eigenvectors, training_rotated = to_data_basis(Xtr)
+    # training_rotated.shape is (m_tr, m_tr - 1)
+    # rotation_eigenvectors.shape is (n, m_tr - 1)
+    projection_eigenvectors, training_eigenvalues, raw_eigenvectors, raw_LDA, training_tau = build_frame(training_rotated, ytr, k)
+
+    # projection_eigenvectors has shape (k, m_tr - 1)
+
+    # Project the training rotated training data
+    training_proj = training_rotated @ projection_eigenvectors.T
+    # shape (m_tr, k) --> classifier
+
+    # Preprocess the holdout sets: center, rotate, and project
+    held_proj = {
+        dictKey: ((Xheld[dictKey].to("cuda") - trainingMeans) @ rotation_eigenvectors) @ projection_eigenvectors.T
+        for dictKey in Xheld
+    }
+
+    getKDEPlots((Xheld["test"].to("cuda") - trainingMeans) @ rotation_eigenvectors, yheld["test"], training_eigenvalues, raw_LDA, raw_eigenvectors, training_tau)
+
+    return training_proj, held_proj
