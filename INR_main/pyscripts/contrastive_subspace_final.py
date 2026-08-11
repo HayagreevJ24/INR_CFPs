@@ -35,8 +35,12 @@ import numpy as np
 import matplotlib.pyplot as plt
 import torch
 
+metricsDir = "/home/hayagjey/INR_CFPs/INR_main/PCA_assets"
+
+
 def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x D cov)
-    mu = Wtr.mean(0); Xtr = Wtr - mu
+    mu = Wtr.mean(0)
+    Xtr = Wtr.sub_(mu)
     ev, U = torch.linalg.eigh(Xtr @ Xtr.T)
     ev, U = torch.clip(ev.flip(-1), 0, None), U.flip(-1)
     A = U / torch.sqrt(ev + 1e-12)
@@ -50,7 +54,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
 
     explained_var_prop = (ev[:n_components] * 100)/ev.sum()
 
-    return explained_var_prop, scores_tr, scores_held, V
+    return explained_var_prop, scores_tr, scores_held, V, mu
 
 
 def to_data_basis(X):
@@ -60,18 +64,16 @@ def to_data_basis(X):
 
     X (N, D) -> (mean (D,), V (D, r), Xr (N, r)) with r = N - 1.
     """
-    mean = X.mean(0)
-    Xc = X - mean
     r = min(len(X) - 1, X.shape[1]) # extract as many components as the rank
 
-    _, _, _, V = dual_pca(Xc, {}, r)
+    _, rotated_X, _, V, mean = dual_pca(X, {}, r)
 
     # _, _, V = torch.pca_lowrank(Xc, q=r, center=False, niter=4)
-    return mean, V, Xc @ V
+    return mean, V, rotated_X
 
 
 def cov(X):
-    Xc = X - X.mean(0)
+    Xc = X.sub_(X.mean(0), 0)
     S = Xc.T @ Xc / (len(X) - 1)
     return 0.5 * (S + S.T)
 
@@ -155,11 +157,11 @@ def build_frame(Xr, y, k=50, ridge=1e-3, alpha=0.0, gate=True):
     # 1. Convert to numpy for analysis and plotting
     ev_np = eigvals.detach().cpu().numpy()
     total_ev = len(ev_np)
-    
+
     # 2. Define the bulk threshold (1% of the maximum absolute eigenvalue)
     scale = np.abs(ev_np).max()
     threshold = 0.01 * scale
-    
+
     # 3. Create masks for the tails and the bulk
     neg_thresh = ev_np < -threshold # for all eigenvalues outside the 1% threshold
     pos_thresh = ev_np > threshold
@@ -190,14 +192,14 @@ def build_frame(Xr, y, k=50, ridge=1e-3, alpha=0.0, gate=True):
 
     # 5. Build the visualization
     plt.figure(figsize=(12, 7))
-    
+
     # Scatter plot the regions
     plt.scatter(np.where(zero_mask)[0], ev_np[zero_mask], color='gray', s=10, alpha=0.3, label=f'Bulk (~0 variance diff)')
     plt.scatter(np.where(neg_thresh)[0], ev_np[neg_thresh], color='blue', s=15, alpha=0.1, label=f'Lower Tail')
     plt.scatter(np.where(pos_thresh)[0], ev_np[pos_thresh], color='red', s=15, alpha=0.1, label=f'Upper Tail')
     plt.scatter(np.where(neg_mask)[0], ev_np[neg_mask], color='blue', s=15, alpha=0.9, label=f'Lower selected')
     plt.scatter(np.where(pos_mask)[0], ev_np[pos_mask], color='red', s=15, alpha=0.9, label=f'Upper selected')
-    
+
     # Draw thresholds
     plt.axhline(y=0, color='black', linestyle='-', linewidth=0.8)
     plt.axhline(y=threshold, color='gray', linestyle='--', linewidth=0.5)
@@ -217,7 +219,7 @@ def build_frame(Xr, y, k=50, ridge=1e-3, alpha=0.0, gate=True):
     plt.xlabel("Component Index (Sorted Ascending)")
     plt.ylabel("Eigenvalue (Variance Discrepancy)")
     plt.legend(loc='upper left')
-    
+
     # Add a text box with the raw data
     stats_text = (f"Total Dimensions: {total_ev}\n"
                   f"Min EV: {min_ev:.4f}\n"
@@ -228,13 +230,13 @@ def build_frame(Xr, y, k=50, ridge=1e-3, alpha=0.0, gate=True):
                   f"(Chosen: {n_pos_chosen})\n"
                   f"Bulk: {n_zero} ({n_zero/total_ev*100:.1f}%)\n"
                   f"Total features chosen: {n_neg_chosen + n_pos_chosen}")
-    
+
     plt.text(0.95, 0.05, stats_text, transform=plt.gca().transAxes, fontsize=10,
              verticalalignment='bottom', horizontalalignment='right',
              bbox=dict(boxstyle='round', facecolor='white', alpha=0.9, edgecolor='gray'))
 
     # 6. Save the plot
-    save_dir = "/home/hayagjey/Desktop/INR_CFPs/INR_main/PCA_assets"
+    save_dir = metricsDir
     os.makedirs(save_dir, exist_ok=True)
     plt.savefig(os.path.join(save_dir, "screeplot_contrastive.png"), dpi=300, bbox_inches='tight')
     plt.close()
@@ -309,7 +311,7 @@ def getKDEPlots(Xr, y, eigvals, w, V, tau):
              bbox=dict(boxstyle='round', facecolor='white', alpha=0.85, edgecolor='gray'))
 
     # Save and clear
-    plt.savefig(f"LDA_KDE.png", dpi=300, bbox_inches='tight')
+    plt.savefig(f"{metricsDir}/LDA_KDE.png", dpi=300, bbox_inches='tight')
     plt.clf()
 
 
@@ -349,7 +351,7 @@ def getKDEPlots(Xr, y, eigvals, w, V, tau):
                  bbox=dict(boxstyle='round', facecolor='white', alpha=0.85, edgecolor='gray'))
 
         # Save and clear
-        plt.savefig(f"{eigType}_KDE.png", dpi=300, bbox_inches='tight')
+        plt.savefig(f"{metricsDir}/{eigType}_KDE.png", dpi=300, bbox_inches='tight')
         plt.clf()
 
 

@@ -621,9 +621,9 @@ class DatasetDB:
 
         trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=8, pin_memory=True,
                                          prefetch_factor=4)
-        testDataLoader = DataLoader(datasetObjects["test"], batch_size=32, shuffle=True, num_workers=8, pin_memory=True,
+        testDataLoader = DataLoader(datasetObjects["test"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
                                         prefetch_factor=4)
-        valDataLoader = DataLoader(datasetObjects["val"], batch_size=32, shuffle=True, num_workers=8, pin_memory=True,
+        valDataLoader = DataLoader(datasetObjects["val"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
                                        prefetch_factor=4)
 
         return trainDataLoader, testDataLoader, valDataLoader

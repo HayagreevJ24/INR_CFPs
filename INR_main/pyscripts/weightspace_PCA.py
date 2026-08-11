@@ -243,7 +243,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
 
     explained_var_prop = (ev[:n_components] * 100)/ev.sum()
 
-    return explained_var_prop, scores_tr, scores_held, V
+    return explained_var_prop, scores_tr, scores_held, V, mu
 
 
 torch.manual_seed(42)

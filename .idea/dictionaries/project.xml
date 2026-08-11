@@ -6,6 +6,7 @@
       <w>Preds</w>
       <w>Scharr</w>
       <w>Wnew</w>
+      <w>Xheld</w>
       <w>batchinrweights</w>
       <w>datasettype</w>
       <w>effnet</w>
@@ -27,6 +28,7 @@
       <w>scharr</w>
       <w>trainpreds</w>
       <w>trainy</w>
+      <w>yheld</w>
     </words>
   </dictionary>
 </component>

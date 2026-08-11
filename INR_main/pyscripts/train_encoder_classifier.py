@@ -8,6 +8,7 @@ import math
 # Auxiliary Imports
 import os
 import pickle as pkl
+import shutil
 
 import numpy.random
 import torchvision.models
@@ -49,7 +50,6 @@ from dataset_generator import DatasetDB
 
 # Early stopping class from INR
 from INR import INREarlyStopping as EarlyStopping
-
 #-------------------------------------------------------------------
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
@@ -140,13 +140,19 @@ match pipelineConfig["pipelineType"]:
 
     case "baselineUpsampled":
         match pipelineConfig["modelType"]:
-            # TODO: define the rest of the hyperparameters for other model configurations later
             case "resNet_18":
                 batchSize = 1
-                effBatchSize = 512
-                epochs = 1
+                effBatchSize = 256
+                epochs = 250
                 lr = 5e-4
                 weightDecay = 1e-4
+                labelSmoothing = 0
+            case "efficientNet_b0":
+                batchSize = 2 # Can afford larger batchsize due to lesser activation overhead
+                effBatchSize = 64
+                epochs = 50
+                lr = 1e-4
+                weightDecay = 1e-5
                 labelSmoothing = 0
 
 
@@ -432,22 +438,47 @@ def setupModel():
             LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
     elif pipelineConfig["pipelineType"] == "baselineUpsampled":
         # Initialize the model that uses the upsampled images (2464 ** 2)
-        # TODO: Implement LRScheduler for ResNet + upsampled model for efficientNet later as well, focus on just resnet for now
-        assert pipelineConfig["modelType"] == "resNet_18" and not pipelineConfig["pretrained"]
+        if pipelineConfig["pipelineType"] == "preTrained":
+            assert pipelineConfig["modelType"] == "efficientNet_b0"
+            # Pretrained EfficientNet implementation for quick prototyping of upsampled baseline
+            model = models.efficientnet_b0(weights="DEFAULT")
+            model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
+            model = model.to(device)
+            for name, param in model.named_parameters():
+                if "classifier" not in name:
+                    param.requires_grad = False
+            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_Decay=weightDecay)
+            LRScheduler = None
+        else:
+            # TODO: Implement LRScheduler for ResNet + upsampled model for efficientNet later as well, focus on just resnet for now
+            assert pipelineConfig["modelType"] == "resNet_18"
 
-        # OPTION 1: Multiple instance learning (batch size = 16 or 32)
-        # featureExtractor = torchvision.models.resnet18()
-        # model = mil.MILModel(embedDims, pool, classifierHiddenDims, numClasses, featureExtractor).to(device)
-        # optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
-        # LRScheduler = None
+            # OPTION 1: Multiple instance learning (batch size = 16 or 32)
+            # featureExtractor = torchvision.models.resnet18()
+            # model = mil.MILModel(embedDims, pool, classifierHiddenDims, numClasses, featureExtractor).to(device)
+            # optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+            # LRScheduler = None
 
-        # OPTION 2: Single instance gradient accumulation
-        model = torchvision.models.resnet18()
-        model.fc = nn.Linear(model.fc.in_features, numClasses)
-        model = model.to(device)
-        optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
-        LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
+            # OPTION 2: Single instance gradient accumulation
+            model = torchvision.models.resnet18()
+            model.fc = nn.Linear(model.fc.in_features, numClasses)
+            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
 
+            # For either options 1 or 2, need to replace batchnorm with group norm. EMAs will destabilize training with small batch sizes.
+            # Recursively replace all BatchNorm2d layers with GroupNorm
+            def replace_bn_with_gn(module):
+                for name, child in module.named_children():
+                    if isinstance(child, nn.BatchNorm2d):
+                        # 32 groups is the standard replacement for ResNet: https://arxiv.org/abs/1803.08494
+                        setattr(module, name, nn.GroupNorm(32, child.num_features))
+                    else:
+                        # Recursive case
+                        replace_bn_with_gn(child)
+
+            replace_bn_with_gn(model)
+            model = model.to(device)
+            model = torch.compile(model)
     else:
         # INR encoder and classifier for weight and activation space
         encoder = DeepSetEncoder(
@@ -635,11 +666,15 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
 
     # Checkpointing metric: Validation Accuracy (must be changed here manually, no global variable)
     if checkpoint:
-        checkpointMetric = "accuracy" # TODO: Change this into a global variable later
+        checkpointMetric = "auc" # TODO: Change this into a global variable later
         print(f"Validation checkpoint for INR classifier on {checkpointMetric} is enabled.")
         bestModel_stateDict = None
         bestEpoch = 0
         bestCheckpointMetric = float("-inf")
+
+    # Save the progress of the model at the end of each epoch
+    previousModelPath: str | None = None
+
     epochPBar = tqdm(range(epochs), desc="Training Epochs")
     for epoch in epochPBar:
         # Set models to update batch norm and use dropout depending on the configuration and pretraining.
@@ -656,7 +691,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         # eg: images = 2000, batchsize = 5, effbatchsize = 20: need to backprop every 4 batches
 
         # Backpropagation on training set
-        for batchIdx, (thisX, thisY, _, _) in enumerate(tqdm(trainDataLoader)):
+        for batchIdx, (thisX, thisY, _, _) in enumerate(trainDataLoader):
             if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "activations":
                 # Need to generate the activations within the training loop
                 thisX = processBatchActivations(
@@ -690,7 +725,9 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                 optimizer.step()
                 optimizer.zero_grad() # Reset the gradients
 
-        avgLoss = totalTrainLoss / len(trainDataLoader)
+            epochPBar.set_postfix(training_batch_num=batchIdx, training_batches=len(trainDataLoader))
+
+        avgLoss = totalTrainLoss * updateFrequency / len(trainDataLoader)
         trainLossArr.append(avgLoss)
         if plotLossEMAS:
             if epoch == 0:
@@ -733,14 +770,21 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                     macroEMA = valMacroMetrics[trackingMetric] * smoothing + valMacroMetricEMAArr[-1] * (1 - smoothing)
                     valMacroMetricEMAArr.append(macroEMA)
 
-        # Update the progress bar with the latest loss
-        epochPBar.set_postfix(loss=f"{avgLoss}")
+        # Update the progress bar with the latest losses and metrics
+        epochPBar.set_postfix(training_loss=avgLoss, validation_loss=avgValLoss, validation_macro_metric=valMacroMetrics[trackingMetric])
         # Checkpointing logic
         if checkpoint:
             if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
                 bestCheckpointMetric = valMacroMetrics[checkpointMetric]
                 bestModel_stateDict = copy.deepcopy(trainModel.state_dict())
                 bestEpoch = epoch
+
+                # Save this model right away to be able to restart training if it ends abruptly
+                if previousModelPath is not None:
+                    os.remove(previousModelPath)
+                previousModelPath: str = f"{assetsDir}/trainModel_checkpoint_{bestEpoch}.pth"
+                torch.save(bestModel_stateDict, previousModelPath)
+
 
         # Early stopping logic
         verdict = esObject.update(avgLoss)
@@ -1069,11 +1113,11 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     os.chdir(assetsDir)
     # TODO: For AUROC significance test - uncomment when you don't need to save preds and logits
     # Canonicalize the preds and logits according to their INR key
-    # indices = torch.argsort(torch.tensor(allImageKeys))
-    # torch.save(allLabels[indices], f"{filePrefix}{dataset_name.lower()}_ordered_labels.pt")
-    # torch.save(allLogits[indices], f"{filePrefix}{dataset_name.lower()}_ordered_logits.pt")
-    # with open(f"{filePrefix}{dataset_name.lower()}_ordered_filePaths.pt", "wb") as f:
-    #     pkl.dump(allPaths, f)
+    indices = torch.argsort(torch.tensor(allImageKeys))
+    torch.save(allLabels[indices], f"{filePrefix}{dataset_name.lower()}_ordered_labels.pt")
+    torch.save(allLogits[indices], f"{filePrefix}{dataset_name.lower()}_ordered_logits.pt")
+    with open(f"{filePrefix}{dataset_name.lower()}_ordered_filePaths.pt", "wb") as f:
+        pkl.dump(allPaths, f)
 # ------------------------------------------------------------------------------------------------------------
 # Step 7: Visualizing the Latent Space using dimensionality reduction techniques
 
