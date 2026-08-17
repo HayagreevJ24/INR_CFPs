@@ -2,6 +2,8 @@
 PCA Implementation for INR weight space classification
 
 """
+import copy
+
 import torchmetrics
 
 print("Starting PCA classification...")
@@ -18,9 +20,10 @@ from tqdm import tqdm
 import torch
 import torch.nn as nn
 import contrastive_subspace_final
+import pls_final as pls
 
-encoderType = "contrastive_pca" # pca or contrastive_pca or mlp
-classifierType = "mlp" # lreg (logistic regression) or mlp
+encoderType = "pls" # pca or contrastive_pca or pls or mlp or autoencoder (mlp: only transforms into latent space, autoencoder: does the reverse too)
+classifierType = "mlp" # lreg (/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/checkpoint/test_checkpoint_ordered_filePaths.ptlogistic regression) or mlp
 
 #----------------------------------------------------------------------------------------------------------------------
 # PyTorch setup for MLP classifier on PCA features
@@ -68,11 +71,11 @@ class FeatureEncoder(nn.Module):
         eigenvector_n_components = W_0.shape[0] # output features of first layer; in features is data features
         # Wtr (m, featureDim) --> eigenvectors (featureDim, eigenvector_n_components) --> transpose and set to the weight
 
-        _, _, _, eigenvectors = dual_pca(Wtr, {}, eigenvector_n_components)
+        _, _, _, eigenvectors, _ = dual_pca(Wtr, {}, eigenvector_n_components)
         # Copy the transposed eigenvectors into the weight matrix
         W_0.copy_(eigenvectors.T, non_blocking=False)
 
-    def __init__(self, Wtr, featureDim, hiddenFeatures, latentDim, activation='linear', batchNorm=False):
+    def __init__(self, Wtr, featureDim, hiddenFeatures, latentDim, activation='linear', batchNorm=False, decode_bottleneck=False):
         """
         featureDim (int): Length of vectorized neural network weights.
         hiddenFeatures (list[int]): Hidden dimensions of encoder
@@ -102,16 +105,39 @@ class FeatureEncoder(nn.Module):
         # Initialize the weights with the eigenvectors
         self.init_weights(Wtr, hiddenFeatures)
 
-    def forward(self, featureVector: torch.Tensor) -> torch.Tensor:
-        # center data along feature dimension
-        featureVector = featureVector - featureVector.mean(dim=0)
-        return self.net(featureVector)
+        # Calculate and register the training mean to center all incoming data in forward().
+        trainingMeans = Wtr.mean(0)
+        self.register_buffer("training_mean", trainingMeans, persistent=True)
 
+        # If set to true, the FeatureEncoder will behave like an autoencoder, restoring the reconstructions in the original feature space.
+        self.decode_bottleneck = decode_bottleneck
+        self.hidden = len(hiddenFeatures) > 0
+
+    def forward(self, featureVector: torch.Tensor) -> torch.Tensor | tuple:
+        # center data along feature dimension
+        featureVector = featureVector - self.training_mean
+        latentVector = self.net(featureVector)
+        if self.decode_bottleneck:
+            if not self.hidden:
+                # Just transpose the weights of self.net
+                reconstructedVector = torch.nn.functional.linear(latentVector, weight=self.net.weight.t())
+            else:
+                reconstructedVector = latentVector
+                for i in range(len(self.net), -1, -1):
+                    reconstructedVector = torch.nn.functional.linear(reconstructedVector, weight=self.net[i].weight.t())
+            return latentVector, reconstructedVector
+        else:
+            return latentVector
 
 # Classifier MLP
 class FeatureClassifier(nn.Module):
     def __init__(self, inputDim, hiddenFeatures, classes):
         super().__init__()
+
+        if len(hiddenFeatures) == 0:
+            self.net = nn.Linear(inputDim, classes)
+            return
+
         # Input layer
         net = [
             nn.Linear(inputDim, hiddenFeatures[0]),
@@ -134,10 +160,11 @@ class FeatureClassifier(nn.Module):
 # Hyperparameters
 lr = 1e-4
 batchSize = 128
-epochs = 200
+epochs = 500
 encoderHiddenDims = [] # so MLP encoder goes from (n_features to n_components) directly if len(encoderHiddenDims) == 0
-n_components = 50
-classifierHiddenDims = [2]
+n_components = 15
+classifierHiddenDims = []
+MSEWeight = 0.1 # when encoderType == "autoencoder" only. Weight assigned to MSE loss between decoder reconstruction and input.
 weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
 #----------------------------------------------------------------------------------------------------------------------
 # Evaluate method for non-dataloader method = lreg or anything else that uses sklearn's native libraries
@@ -252,15 +279,15 @@ testFeatures, testY, testPaths, testKeys = dataloaderDict["test"].values()
 valFeatures, valY, valPaths, valKeys = dataloaderDict["val"].values()
 
 # Transpose the feature vectors and move them to GPU to fit PCA
-trainFeatures = torch.from_numpy(trainFeatures.T).to("cuda") # (m_train, n_features)
-testFeatures = torch.from_numpy(testFeatures.T) # (m_test, n_features)
-valFeatures = torch.from_numpy(valFeatures.T) # (m_test, n_features)
+trainFeatures = torch.from_numpy(trainFeatures).to("cuda").T # (m_train, n_features)
+testFeatures = torch.from_numpy(testFeatures).T # (m_test, n_features)
+valFeatures = torch.from_numpy(valFeatures).T # (m_test, n_features)
 #-------------------------------------------------------------------------------------------------------------------------------------------------------
 
 # Initialize encoder type
 if encoderType == "pca":
     # Fit the PCA to the training set
-    explainedVariance, trainFeatures_proj, heldFeatures_proj, _ = dual_pca(trainFeatures.cuda(), {"test": testFeatures.cuda(), "val": valFeatures.cuda()}, n_components)
+    explainedVariance, trainFeatures_proj, heldFeatures_proj, _, _ = dual_pca(trainFeatures.cuda(), {"test": testFeatures.cuda(), "val": valFeatures.cuda()}, n_components)
     testFeatures_proj = heldFeatures_proj["test"]
     valFeatures_proj = heldFeatures_proj["val"]
 
@@ -273,13 +300,19 @@ elif encoderType == "contrastive_pca":
     trainFeatures_proj, heldFeatures_proj = contrastive_subspace_final.contrastive_pca_main(trainFeatures, torch.from_numpy(trainY).to("cuda"), {"test": testFeatures, "val": valFeatures}, {"test": testY, "val": valY}, n_components)
     testFeatures_proj = heldFeatures_proj["test"]
     valFeatures_proj = heldFeatures_proj["val"]
+elif encoderType == "pls":
+    trainMeans, basis = pls.pls(trainFeatures, torch.from_numpy(trainY).cuda(), n_components)
+    trainFeatures_proj = (trainFeatures - trainMeans) @ basis
+    testFeatures_proj = (testFeatures.cuda() - trainMeans) @ basis
+    valFeatures_proj = (valFeatures.cuda() - trainMeans) @ basis
 else:
     # encoder is an MLP
     # initialize the MLP
-    encoderModel = FeatureEncoder(trainFeatures.cuda(), trainFeatures.shape[1], encoderHiddenDims, n_components, activation='linear', batchNorm=False).to("cuda")
+    decode_bottleneck = (encoderType == "autoencoder") # if it's autoencoder, then decode using transpose. only other case is mlp in which case only latent is returned.
+    encoderModel = FeatureEncoder(trainFeatures.cuda(), trainFeatures.shape[1], encoderHiddenDims, n_components, activation='linear', batchNorm=False, decode_bottleneck=decode_bottleneck).to("cuda")
 #-------------------------------------------------------------------------------------------------------------------------------------------------------
 # Downstream model architecture is conditioned on upstream encoder
-if encoderType == "pca" or encoderType == "contrastive_pca":
+if encoderType in ["pca", "contrastive_pca", "pls"]:
     if classifierType == "lreg":
         # model runs on the cpu
         trainFeatures_proj = trainFeatures_proj.cpu().numpy()
@@ -324,6 +357,11 @@ if encoderType == "pca" or encoderType == "contrastive_pca":
         valAUCs = []
         epochPBar = tqdm(range(epochs), unit='epochs', desc='Fitting MLP to projected PCA features')
         AUCMetric = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")
+        # Checkpoint on the validation AUC
+        checkpointEpoch = 0
+        minValLoss = float("inf")
+        bestStateDict = None
+
         for epoch in epochPBar:
             epochTrainLoss = 0
             for thisX, thisY, _, _ in train_dataloader:
@@ -345,9 +383,15 @@ if encoderType == "pca" or encoderType == "contrastive_pca":
                     epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item()
                     valAUCs.append(epochValAUC)
                     valLosses.append(epochValLoss)
+                    if epochValLoss <= minValLoss:
+                        minValLoss = epochValLoss
+                        bestStateDict = copy.deepcopy(model.state_dict())
+                        checkpointEpoch = epoch
+                    AUCMetric.reset()
                 # dataloader has only one batch
 
         # Finished training, evaluate
+        model.load_state_dict(bestStateDict)
         trainMetrics = eval(model, None, train_dataloader, "cuda")
         testMetrics = eval(model, None, test_dataloader, "cuda")
         valMetrics = eval(model, None, val_dataloader, "cuda")
@@ -360,16 +404,19 @@ if encoderType == "pca" or encoderType == "contrastive_pca":
         plt.clf()
         plt.plot(np.arange(1, epochs + 1), trainLosses, label="Training loss curve")
         plt.plot(np.arange(1, epochs + 1), valLosses, label="Validation loss curve")
+        plt.axvline(x=checkpointEpoch + 1, color='red', label="Checkpoint Epoch")
         plt.legend(loc='best')
         plt.xlabel("Epoch")
         plt.ylabel("Loss")
-        plt.title("PCA cross entropy loss progression - MLP")
+        plt.title(f"{encoderType} cross entropy loss progression - MLP")
         plt.savefig(f"{metricsDir}/CELossTreng.png")
         plt.clf()
         plt.plot(np.arange(1, epochs + 1), valAUCs)
+        plt.axvline(x=checkpointEpoch + 1, color='red', label="Checkpoint Epoch")
+        plt.legend(loc='best')
         plt.xlabel("Epoch")
         plt.ylabel("AUC")
-        plt.title("Feature vectors validation set AUC - PCA + MLP")
+        plt.title(f"Feature vectors validation set AUC - {encoderType} + MLP")
         plt.savefig(f"{metricsDir}/AUCTrend.png")
         plt.clf()
 else:
@@ -377,7 +424,6 @@ else:
     assert classifierType == "mlp"
     # encoder instantiated above, get the classifier
     classifierModel = FeatureClassifier(n_components, classifierHiddenDims, numClasses).to("cuda")
-    model = nn.Sequential(encoderModel, classifierModel)
     train_dataset = PCADataset(trainFeatures.cuda(), torch.from_numpy(trainY).to("cuda"), trainPaths, trainKeys)
     train_dataloader = DataLoader(train_dataset, batch_size=batchSize, shuffle=True)
     test_dataset = PCADataset(testFeatures.cuda(), torch.from_numpy(testY).to("cuda"), testPaths, testKeys)
@@ -396,11 +442,22 @@ else:
     valAUCs = []
     epochPBar = tqdm(range(epochs), unit='epochs', desc='Fitting end-to-end encoder + classifier model')
     AUCMetric = torchmetrics.classification.MulticlassAUROC(num_classes=numClasses).to("cuda")
+    # Checkpoint on the validation AUC
+    checkpointEpoch = 0
+    minValLoss = float("inf")
+    bestStateDict = {}
+
     for epoch in epochPBar:
         epochTrainLoss = 0
         for thisX, thisY, _, _ in train_dataloader:
-            thisYHat = model(thisX) # (B, num_features) --> (B, n_components) --> (B, numClasses)
-            loss = criterion(thisYHat, thisY, epoch)
+            if not decode_bottleneck:
+                thisYHat = classifierModel(encoderModel(thisX)) # (B, num_features) --> (B, n_components) --> (B, numClasses)
+                loss = criterion(thisYHat, thisY, epoch)
+            else:
+                latent, rec = encoderModel(thisX) # (B, num_features) -> latent: (B, n_components) -->(1)--> rec: (B, num_features)
+                                                                                                 # -->(2)--> thisYHat: (B, numClasses)
+                thisYHat = classifierModel(latent)
+                loss = criterion(thisYHat, thisY, epoch) + MSEWeight * torch.norm(rec - thisX, dim=1, keepdim=False).mean()
             epochTrainLoss += loss.item() / len(train_dataloader)
             optim_encoder.zero_grad()
             optim_classifier.zero_grad()
@@ -414,17 +471,40 @@ else:
 
         with torch.no_grad():
             for thisX, thisY, _, _ in val_dataloader:
-                thisYHat = model(thisX)
+                if not decode_bottleneck:
+                    thisYHat = classifierModel(encoderModel(thisX))
+                    epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item()
+                else:
+                    latent, rec = encoderModel(thisX)
+                    thisYHat = classifierModel(latent)
+                    epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item() + MSEWeight * torch.norm(rec - thisX, dim=1, keepdim=False).mean().item()
                 epochValAUC = AUCMetric(thisYHat, thisY).item()
-                epochValLoss = torch.nn.CrossEntropyLoss()(thisYHat, thisY).item()
                 valAUCs.append(epochValAUC)
                 valLosses.append(epochValLoss)
+
+                # Checkpoint logic
+                if epochValLoss <= minValLoss:
+                    minValLoss = epochValLoss
+                    checkpointEpoch = epoch
+                    bestStateDict = {"encoder": copy.deepcopy(encoderModel.state_dict()), "classifier": copy.deepcopy(classifierModel.state_dict())}
+                AUCMetric.reset()
             # dataloader has only one batch
 
     # Finished training, evaluate
-    trainMetrics = eval(model, None, train_dataloader, "cuda")
-    testMetrics = eval(model, None, test_dataloader, "cuda")
-    valMetrics = eval(model, None, val_dataloader, "cuda")
+    encoderModel.load_state_dict(bestStateDict["encoder"])
+    classifierModel.load_state_dict(bestStateDict["classifier"])
+
+    if not decode_bottleneck:
+
+        trainMetrics = eval(nn.Sequential(encoderModel, classifierModel), None, train_dataloader, "cuda", specialPCA=False)
+        testMetrics = eval(nn.Sequential(encoderModel, classifierModel), None, test_dataloader, "cuda", specialPCA=False)
+        valMetrics = eval(nn.Sequential(encoderModel, classifierModel), None, val_dataloader, "cuda", specialPCA=False)
+    else:
+        # The eval() function was adapted to process the branched output of the encoder outputting both the latent and rec for this very specific use case.
+        # The specialPCA and specialPCAMSEWeight are only ever used in this circumstance.
+        trainMetrics = eval([encoderModel, classifierModel], None, train_dataloader, "cuda", specialPCA=True, specialPCAMSEWeight=MSEWeight)
+        testMetrics = eval([encoderModel, classifierModel], None, test_dataloader, "cuda", specialPCA=True, specialPCAMSEWeight=MSEWeight)
+        valMetrics = eval([encoderModel, classifierModel], None, val_dataloader, "cuda", specialPCA=True, specialPCAMSEWeight=MSEWeight)
 
     log_metrics(trainMetrics, f"train_featureVectors_{encoderType}_{classifierType}", metricsDir)
     log_metrics(testMetrics, f"test_featureVectors_{encoderType}_{classifierType}", metricsDir)
@@ -434,6 +514,7 @@ else:
     plt.clf()
     plt.plot(np.arange(1, epochs + 1), trainLosses, label="Training loss curve")
     plt.plot(np.arange(1, epochs + 1), valLosses, label="Validation loss curve")
+    plt.axvline(x=checkpointEpoch + 1, color='red', label="Checkpoint Epoch")
     plt.legend(loc='best')
     plt.xlabel("Epoch")
     plt.ylabel("Loss")
@@ -441,6 +522,8 @@ else:
     plt.savefig(f"{metricsDir}/CELossTreng.png")
     plt.clf()
     plt.plot(np.arange(1, epochs + 1), valAUCs)
+    plt.axvline(x=checkpointEpoch + 1, color='red', label="Checkpoint Epoch")
+    plt.legend(loc='best')
     plt.xlabel("Epoch")
     plt.ylabel("AUC")
     plt.title(f"Feature vectors validation set AUC - {encoderType} + {classifierType}")

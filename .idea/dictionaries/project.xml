@@ -23,9 +23,13 @@
       <w>inrtensorarr</w>
       <w>inrweightfilepath</w>
       <w>inrweightpaths</w>
+      <w>maxres</w>
+      <w>minres</w>
       <w>persistentinrmodel</w>
       <w>relu</w>
       <w>scharr</w>
+      <w>severitylevel</w>
+      <w>specialpcamseweight</w>
       <w>trainpreds</w>
       <w>trainy</w>
       <w>yheld</w>

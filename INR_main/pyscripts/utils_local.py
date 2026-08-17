@@ -1,6 +1,7 @@
 # Helper Utilities that are meant to be run locally (NOT on the cluster).
 import math
 import multiprocessing
+from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib.pyplot as plt
 import pickle as pkl
@@ -8,6 +9,7 @@ import os
 import numpy as np
 from pathlib import Path
 import torch
+import torchmetrics
 from cpuinfo import cpuinfo
 from PIL import Image
 import cv2
@@ -15,6 +17,7 @@ import torchvision
 from torchmetrics.functional.classification import multiclass_auroc
 from tqdm import tqdm
 import pickle
+
 mountedPath = os.path.join(os.getcwd(), '..', 'INR_storage') # PLATFORM DEPENDENT - this should contain the path to the main directory with INR DBs and the datasets as subdirectories.
 
 def compareINRs(dataset:str, index:int, classDescriptions:list[str]) -> None:
@@ -534,15 +537,6 @@ def AUROC_test():
 
     AUCBootstrapTest(modelLogits, baselineLogits, gt)
 
-
-# TODO: Implement these two later today for an n-class problem in general (func should return n one-sample CIs for the metric for each class, then for the micro and finally for macro)
-def oneSampleCI(modelLogits: torch.Tensor, gt: torch.Tensor, metric: str, confidence:float, n_it=1000):
-    """
-    Returns a one-sample bootstrapped confidence interval for a given metric.
-    """
-def diffCI():
-    pass
-
 #----------------------------------------------------------------------------------------------------------------------
 
 def splitSeverityByResolution(resBuckets=4) -> dict:
@@ -593,3 +587,136 @@ def splitSeverityByResolution(resBuckets=4) -> dict:
                 f"\nSEVERITY BUCKET {bucket} MIN RES: {minRes} MAX RES: {maxRes} total images: {len(preds)}\n TP: {TP} FN : {FN}\nFP: {FP} TN: {TN}\nDR recall: {TP / (TP + FN)} Normal recall: {TN / (TN + FP)} macro recall: {(TP / (TP + FN) + TN / (TN + FP)) / 2} macro F1: {macro_F1}")
 
 # splitSeverityByResolution()
+
+#----------------------------------------------------------------------------------------------------------------------------------------------------
+
+def analyzeResolutionQuantiles(assetsDir, quantiles, split, checkpoint, restrictSeverity, logFilePrefix):
+    """
+    Breaks down the test set into custom resolution quantiles and evaluates each quantile separately.
+    Parameters:
+        1. assetsDir: The string path of the experiment's metrics dump containing the checkpoint, cohorts, and final folders.
+        Within the folder determined by parameter checkpoint, these three files must be present:
+            (a) *_ordered_filePaths.pt
+            (b) *_ordered_labels.pt
+            (c) *_ordered_logits.pt
+            Please note: the INR indices were NOT saved. This function does not call logMetrics() like the experiments.
+        2. quantiles: list[int] containing resolutions that serve as cutoffs for quantiles. Each quantile is inclusive of the lower bound.
+            You do not have to factor the minimum and maximum resolutions. That is already done for you below.
+            For example: [a, b, c, d]. REQUIRES that a >= minRes and d <= maxRes; script behavior is not defined outside these bounds.
+            - After SORTING the list, the quantiles formed will be [minRes, a), [a, b), [b, c), [c, d), [d, maxRes]
+        3. split: str: train, test, or val
+        4. checkpoint: bool: whether the metrics belong to a checkpoint or final model. true for checkpoint, false for final model.
+        5. restrictSeverity: if true, any DR images greater than severity 2 will be dropped.
+        6. logFilePrefix: prefix applied to log file
+           Full file name: logFilePrefix_split_resolutionQuantiles.txt
+    """
+
+    def severityFilter(path) -> bool:
+        """Keep just severity 1 and severity 2 images, alongside normal images."""
+        path = Path(path)
+        fname = path.stem
+        if "normal" in fname:
+            return True
+        else:
+            if "severity" not in fname:
+                return False
+            else:
+                severitylevel = int(fname.split("_")[-1][-1])
+                return severitylevel <= 2
+
+    metricsDir = Path(assetsDir) / f"{"checkpoint" if checkpoint else "final"}"
+    (saveDir := Path(assetsDir)/"cohorts").mkdir(exist_ok=True)
+    metricsFilePrefix = f"{split}_{"checkpoint" if checkpoint else "final"}_ordered_" # suffix: filepaths.pt, labels.pt, logits.pt
+
+    allData = {}
+    severityQuantiles = []
+    MINRES = 206
+    MAXRES = 4280
+    """
+    severityQuantiles: list of dicts for each quantile.
+    each quantile dict: {low (inclusive): ..., high: ...}
+    """
+
+    # Load the filepaths, labels, and logits, populating allData.
+    with open(metricsDir / f"{metricsFilePrefix}filePaths.pt", "rb") as f:
+        allData["filePaths"] = np.array(pkl.load(f), dtype=object)
+    allData["labels"] = torch.load(f"{metricsDir}/{metricsFilePrefix}labels.pt", map_location="cpu")
+    allData["logits"] = torch.load(f"{metricsDir}/{metricsFilePrefix}logits.pt", map_location="cpu")
+
+
+    print(f"Preparing data for resolution quantile inspection:"
+          f"\nLabels: found {allData["labels"].size()}"
+          f"\n Logits: found {allData["logits"].size()}")
+    assert len(allData["labels"]) == len(allData["logits"])  # consistent #examples
+
+    # Convert all low res images into high-res (to extract original resolution)
+    for i in range(len(allData["filePaths"])):
+        allData["filePaths"][i] = allData["filePaths"][i].replace("low", "high")
+
+    # Logic to restrict severity
+    if restrictSeverity:
+        severityMask = np.vectorize(severityFilter)(allData["filePaths"])
+        print(f"Restricting Severity: Found {np.sum(severityMask)} images with severity 1, 2, along with normal images, out of {len(allData["labels"])} images.")
+        allData["filePaths"] = allData["filePaths"][severityMask]
+        allData["labels"] = allData["labels"][severityMask]
+        allData["logits"] = allData["logits"][severityMask]
+
+    def getRes(path):
+        return Image.open(path).size[0]
+
+    # Open and read the resolutions of all the images
+    with ThreadPoolExecutor(max_workers=16) as executor:
+        results = tqdm(executor.map(getRes, allData["filePaths"]), unit='images', desc='reading image resolutions', total=len(allData["filePaths"]))
+    results = list(results)
+    allData["res"] = np.array(results)
+
+    # Determine quantiles (low and high) and write them to the dictionary
+    quantiles = sorted(quantiles)
+    for i in range(len(quantiles)):
+        if i == 0:
+            # First quantile
+            severityQuantiles.append({"low": MINRES, "high": quantiles[0]})
+        else:
+            severityQuantiles.append({"low": quantiles[i - 1], "high": quantiles[i]})
+    # Last quantile up to maxRes. Since all quantiles are inclusive of their lower bound only, need to increase MAXRES by epsilon to ensure the highest res image is covered.
+    severityQuantiles.append({"low": quantiles[-1], "high": MAXRES + 1}) # epsilon = 1
+
+    # Now, severity quantiles has dicts containing "low" and "high". For each quantile, obtain the logits,
+    AUCMetric = torchmetrics.classification.MulticlassAUROC(num_classes=allData["logits"].size()[-1], average=None)
+    F1Metric = torchmetrics.classification.F1Score(task="multiclass", num_classes=allData["logits"].size()[-1], average=None)
+
+    writeFile = ""
+
+    for thisQuantileDict in severityQuantiles:
+        low = thisQuantileDict["low"]
+        high = thisQuantileDict["high"]
+
+        mask = (allData["res"] >= low) & (allData["res"] < high)
+
+        thisQuantileLogits = allData["logits"][mask]
+        thisQuantileGT = allData["labels"][mask]
+        thisQuantileAUC = AUCMetric(thisQuantileLogits, thisQuantileGT)
+        thisQuantileF1 = F1Metric(thisQuantileLogits, thisQuantileGT)
+        AUCMetric.reset()
+        F1Metric.reset()
+
+        print(f"RESOLUTION LOW: {low} | RESOLUTION HIGH: {high} | AUC: {thisQuantileAUC.mean()} | F1: {thisQuantileF1.mean()} | Number of images: {len(allData["logits"][mask])}")
+        writeFile += ("\n" + f"RESOLUTION LOW: {low} | RESOLUTION HIGH: {high} | AUC: {thisQuantileAUC.mean()} | F1: {thisQuantileF1.mean()} | Number of images: {len(allData["logits"][mask])}")
+
+    writeFile += (f"\nSUMMARY: Resolution Quantile Analysis"
+                  f"\nSplit: {split}"
+                  f"\nNumber of Images: {len(allData["filePaths"])}"
+                  f"\nSeverity Restricted: {restrictSeverity}"
+                  f"\nCohort minimum resolution: {np.min(allData["res"])}"
+                  f"\nCohort maximum resolution: {np.max(allData["res"])}")
+
+    with open(f"{assetsDir}/cohorts/{logFilePrefix}_{split}_resolutionQuantiles.txt", "w") as f:
+        f.write(writeFile)
+
+# analyzeResolutionQuantiles("/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets", [1000, 1500, 2000, 2500, 3000, 3500], "test", True, True, "RestrictedSeverities_checkpoint")
+
+
+
+
+
+

@@ -1,0 +1,18 @@
+PCA metrics (using sklearn):Encoder type: plsClassifier type: lreg
+Confusion Matrix:
+Confusion Matrix:
+                   | Pred DR (0)     | Pred Normal (1)
+--------------------------------------------------------
+Actual DR (0)      | 17743           | 0              
+Actual Normal (1)  | 0               | 2627           --------------------------------------------------------
+--- train Evaluation Metrics ---
+Micro Accuracy:  1.0000
+Macro Accuracy: 1.0000
+DR Recall (TPR): 1.0000
+Normal Recall:   1.0000
+Macro Recall:    1.0000
+DR PPV (Prec):   1.0000
+Normal PPV:      1.0000
+Macro PPV:       1.0000
+Macro F1 Score:  1.0000
+AUROC:           1.0000------------------------------------

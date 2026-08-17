@@ -28,6 +28,7 @@ import torchvision
 from PIL import Image
 # PyTorch API
 import torch
+from torch._C import dtype
 from tqdm import tqdm
 
 from torch.utils.data import DataLoader, Dataset
@@ -607,24 +608,35 @@ class DatasetDB:
             return dataloader
 
         # Use this for weight or activation space
-        # trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-        #                                  prefetch_factor=None)
-        # testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-        #                                 prefetch_factor=None)
-        # valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-        #                                prefetch_factor=None)
 
-        # Instantiate dataloader objects
-        # pin_memory=True enables fast async GPU transfer for CPU tensors
-        # prefetch_factor=2 caches 2 batches ahead (requires num_workers > 0, but we use 0, so we'll use a custom prefetching strategy)
-        # Use this for baselineDownsampled or baselineUpsampled
+        if pipelineConfig["pipelineType"] == "INR":
+            trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                             prefetch_factor=None)
+            testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                            prefetch_factor=None)
+            valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                           prefetch_factor=None)
+        elif pipelineConfig["pipelineType"] == "baselineUpsampled":
+            # Instantiate dataloader objects
+            # pin_memory=True enables fast async GPU transfer for CPU tensors
+            # prefetch_factor=2 caches 2 batches ahead (requires num_workers > 0, but we use 0, so we'll use a custom prefetching strategy)
+            # Use this for baselineDownsampled or baselineUpsampled
+            trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=8, pin_memory=True,
+                                             prefetch_factor=4)
+            testDataLoader = DataLoader(datasetObjects["test"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
+                                            prefetch_factor=4)
+            valDataLoader = DataLoader(datasetObjects["val"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
+                                           prefetch_factor=4)
+        else:
+            # Downsampled images
+            trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=4, pin_memory=True,
+                                             prefetch_factor=2)
+            testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=1, pin_memory=True,
+                                            prefetch_factor=1)
+            valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=1, pin_memory=True,
+                                           prefetch_factor=1)
 
-        trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=8, pin_memory=True,
-                                         prefetch_factor=4)
-        testDataLoader = DataLoader(datasetObjects["test"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
-                                        prefetch_factor=4)
-        valDataLoader = DataLoader(datasetObjects["val"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
-                                       prefetch_factor=4)
+
 
         return trainDataLoader, testDataLoader, valDataLoader
 
@@ -1129,7 +1141,7 @@ class BaselineDownsampledDataset(Dataset):
 # Part 2c: Implement the Baselines upsampled Dataset
 class LoadImage:
     def __call__(self, imagePath: str) -> torch.Tensor:
-        return torchvision.io.read_image(imagePath)
+        return torchvision.io.read_image(imagePath, mode=torchvision.io.ImageReadMode.RGB)
 
 class BaselineUpsampledDataset(Dataset):
     """

@@ -57,7 +57,7 @@ deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail, False)
 
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "high"
+DATASETTYPE = "low"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
@@ -69,12 +69,12 @@ DATASETTYPE = "high"
 # 5. Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
 
 pipelineConfig = {
-    "pipelineType": "baselineUpsampled",
+    "pipelineType": "baselineDownsampled",
     "modality": "images",
     "activationType": "wire",
     "modelType": "resNet_18",
-    "upsamplingType": "bilinear",
-    "pretrained": False
+    "upsamplingType": "INR",
+    "pretrained": True
 }
 
 checkpoint = True
@@ -283,6 +283,16 @@ class CrossEntropyFocalLoss(nn.Module):
         else:
             return focalLoss
 
+
+
+
+
+
+
+
+
+
+
 class EfficientNetFineTuningOptimizer:
     """
     Optimizer class for fine-tuning EfficientNet on domain shifted CFP data.
@@ -430,12 +440,26 @@ def setupModel():
             optimizer = torch.optim.AdamW(list(model.head.parameters()), lr=lr, weight_decay=weightDecay)
             LRScheduler = LambdaLR(optimizer, utils_local.retFoundLRLambda)
         elif pipelineConfig["modelType"] == "resNet_18":
-            assert not pipelineConfig["pretrained"], "Model resNet_18 has not been configured with ImageNet weights."
-            model = torchvision.models.resnet18()
-            model.fc = nn.Linear(model.fc.in_features, numClasses)
-            model = model.to(device)
-            optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
-            LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
+            if pipelineConfig["pretrained"]:
+                model = torchvision.models.resnet18(weights="DEFAULT")
+                model.fc = nn.Linear(model.fc.in_features, numClasses)
+                model = model.to(device)
+
+                # Freeze all feature extractor layers
+                for param in model.parameters():
+                    param.requires_grad = False
+
+                for param in model.fc.parameters():
+                    param.requires_grad = True
+
+                optimizer = torch.optim.AdamW(model.fc.parameters(), lr=lr, weight_decay=weightDecay) # TODO: Use ADAM for now, custom fine-tuning optimizer later
+                LRScheduler = None
+            else:
+                model = torchvision.models.resnet18()
+                model.fc = nn.Linear(model.fc.in_features, numClasses)
+                model = model.to(device)
+                optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weightDecay)
+                LRScheduler = LambdaLR(optimizer, EfficientNetScratchScheduler(10, epochs, lr, 1e-5).getFrac)
     elif pipelineConfig["pipelineType"] == "baselineUpsampled":
         # Initialize the model that uses the upsampled images (2464 ** 2)
         if pipelineConfig["pipelineType"] == "preTrained":
@@ -682,7 +706,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         if pipelineConfig["pipelineType"] == "INR" or not pipelineConfig["pretrained"]:
             trainModel.train()
             # Update BN and use dropout for Encoder + Classifier and models that are not being pretrained
-            # Eg: EfficientNet scratch or ResNet 18
+            # Eg: EfficientNet scratch or ResNet 18 scratch
         totalTrainLoss = 0
 
         # Configure gradient accumulation (gradient accumulation)
@@ -905,12 +929,13 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 4: Evaluate
-def eval(model, persistentINRModel, dataLoader, device):
+def eval(model, persistentINRModel, dataLoader, device, specialPCA=False, specialPCAMSEWeight=0):
     """
     model: list[nn.module]|nn.module: the model(s) to evaluate the dataset on
     persistentINRModel: The INR model to generate activations on the fly
     dataLoader: dataLoader object containing data points wth ground truth
     device: cpu/cuda
+    specialPCA: If the callee is PCA encoder with two output branches (latent, rec), the eval() function is adapted accordingly.
     """
     # The following metrics are computed for all C classes:
     # Per class accuracy
@@ -928,7 +953,11 @@ def eval(model, persistentINRModel, dataLoader, device):
     classFNs = torch.zeros(numClasses, dtype=torch.int32)
     classTNs = torch.zeros(numClasses, dtype=torch.int32)
     totalLoss = 0
-    model.eval()
+    if specialPCA:
+        model[0].eval()
+        model[1].eval()
+    else:
+        model.eval()
     criterion = torch.nn.CrossEntropyLoss() # Unweighted Cross Entropy loss
 
     # Set up for probing
@@ -959,8 +988,14 @@ def eval(model, persistentINRModel, dataLoader, device):
             allImageKeys.extend(thisImageKey)
             # B, L, D1, D2 = thisX.shape
             # thisX = thisX.permute(0, 2, 1, 3).reshape(B, D1, L * D2)
-            batchlogits = model(thisX) # (batchSize, numClasses)
-            batchLoss = criterion(batchlogits, thisY)
+            if specialPCA:
+                PCAEncoder, PCAClassifier = model[0], model[1]
+                batchLatent, batchRec = PCAEncoder(thisX)
+                batchlogits = PCAClassifier(batchLatent)
+                batchLoss = criterion(batchlogits, thisY) + specialPCAMSEWeight * torch.norm(batchRec - thisX, dim=1, keepdim=False).mean()
+            else:
+                batchlogits = model(thisX) # (batchSize, numClasses)
+                batchLoss = criterion(batchlogits, thisY)
             totalLoss += batchLoss.item()
             allLogits.append(batchlogits)
             batchPredsInt = torch.argmax(torch.nn.functional.softmax(batchlogits, dim=1), dim=1)
@@ -1172,7 +1207,7 @@ def main():
     # TODO: Stop uncommenting here
 
     # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
-    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/high_res_assets/classifier_assets/checkpoint/trainModel_checkpoint_9.pth"  # SPECIFY
+    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/resNet_18 (Scratch)/Bilinear Upsampled - DR vs. Normal/checkpoint/trainModel_checkpoint_52.pth"  # SPECIFY
     # if modelFPath is None:
     #     raise AssertionError("Please specify the model you want to load for standalone evaluation.")
     # stateDict = torch.load(modelFPath, map_location=device)

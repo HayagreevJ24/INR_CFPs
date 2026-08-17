@@ -35,7 +35,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import torch
 
-metricsDir = "/home/hayagjey/INR_CFPs/INR_main/PCA_assets"
+metricsDir = "/home/hayagjey/Desktop/INR_CFPs/INR_main/PCA_assets"
 
 
 def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x D cov)
@@ -44,8 +44,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
     ev, U = torch.linalg.eigh(Xtr @ Xtr.T)
     ev, U = torch.clip(ev.flip(-1), 0, None), U.flip(-1)
     A = U / torch.sqrt(ev + 1e-12)
-    V = (Xtr.T @ A[:, :n_components])
-    del A
+    V = (Xtr.T @ A)
 
     scores_tr = U[:, :n_components] * torch.sqrt(ev[:n_components] + 1e-12)
     scores_held = {
@@ -54,7 +53,7 @@ def dual_pca(Wtr, Wheld, n_components): # PCA via the dual Gram (avoids the D x 
 
     explained_var_prop = (ev[:n_components] * 100)/ev.sum()
 
-    return explained_var_prop, scores_tr, scores_held, V, mu
+    return explained_var_prop, scores_tr, scores_held, V[:, :n_components], mu
 
 
 def to_data_basis(X):
@@ -73,7 +72,7 @@ def to_data_basis(X):
 
 
 def cov(X):
-    Xc = X.sub_(X.mean(0), 0)
+    Xc = X - X.mean(0)
     S = Xc.T @ Xc / (len(X) - 1)
     return 0.5 * (S + S.T)
 

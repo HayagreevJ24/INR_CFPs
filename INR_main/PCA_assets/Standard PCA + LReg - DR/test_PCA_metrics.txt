@@ -1,0 +1,18 @@
+PCA metrics (using sklearn):Encoder type: pcaClassifier type: lreg
+Confusion Matrix:
+Confusion Matrix:
+                   | Pred DR (0)     | Pred Normal (1)
+--------------------------------------------------------
+Actual DR (0)      | 2122            | 1419           
+Actual Normal (1)  | 216             | 341            --------------------------------------------------------
+--- test Evaluation Metrics ---
+Micro Accuracy:  0.6010
+Macro Accuracy: 0.6010
+DR Recall (TPR): 0.5993
+Normal Recall:   0.6122
+Macro Recall:    0.6057
+DR PPV (Prec):   0.9076
+Normal PPV:      0.1938
+Macro PPV:       0.5507
+Macro F1 Score:  0.5769
+AUROC:           0.6615------------------------------------
