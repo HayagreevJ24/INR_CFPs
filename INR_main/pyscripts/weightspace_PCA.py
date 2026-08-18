@@ -160,7 +160,7 @@ class FeatureClassifier(nn.Module):
 # Hyperparameters
 lr = 1e-4
 batchSize = 128
-epochs = 500
+epochs = 1000
 encoderHiddenDims = [] # so MLP encoder goes from (n_features to n_components) directly if len(encoderHiddenDims) == 0
 n_components = 15
 classifierHiddenDims = []

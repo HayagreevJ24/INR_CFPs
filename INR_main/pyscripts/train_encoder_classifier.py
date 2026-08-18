@@ -10,6 +10,7 @@ import os
 import pickle as pkl
 import shutil
 
+import numpy as np
 import numpy.random
 import torchvision.models
 from sympy import true
@@ -57,7 +58,7 @@ deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail, False)
 
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "low"
+DATASETTYPE = "high"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
@@ -69,12 +70,12 @@ DATASETTYPE = "low"
 # 5. Additional parameter for pipelineType == "baselineUpsampled": the type of upsampling, which is an independent variable for our experiments.
 
 pipelineConfig = {
-    "pipelineType": "baselineDownsampled",
-    "modality": "images",
+    "pipelineType": "INR",
+    "modality": "weights",
     "activationType": "wire",
     "modelType": "resNet_18",
     "upsamplingType": "INR",
-    "pretrained": True
+    "pretrained": False
 }
 
 checkpoint = True
@@ -116,7 +117,7 @@ match pipelineConfig["pipelineType"]:
                         effBatchSize = batchSize
                         epochs = 50
                         lr = 1e-3
-                        weightDecay = 1e-5
+                        weightDecay = 1e-3
                         labelSmoothing = 0
                     case _: raise ValueError(f"Only three types of pretrained models are available: efficientNet_b0, retFound, and resNet_18. {pipelineConfig['modelType']} is not a valid option.")
             case False:
@@ -178,7 +179,7 @@ match pipelineConfig["pipelineType"]:
         branchedPath = [192, 128]
         preEmbedDims = 256
         fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
-        embedDims = 256
+        embedDims = 50
         ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
     case "baselineUpsampled":
         embedDims = 256
@@ -283,6 +284,7 @@ class CrossEntropyFocalLoss(nn.Module):
         else:
             return focalLoss
 
+#-------------------------------------------------------------------------------------------------------------------
 
 
 
@@ -290,12 +292,10 @@ class CrossEntropyFocalLoss(nn.Module):
 
 
 
-
-
-
-class EfficientNetFineTuningOptimizer:
+#-------------------------------------------------------------------------------------------------------------------
+class FineTuningOptimizer:
     """
-    Optimizer class for fine-tuning EfficientNet on domain shifted CFP data.
+    Optimizer class for fine-tuning image space on domain shifted CFP data.
     Functionality:
     - Can hold and step through multiple optimizers at different learning rates for the early and deep convolutional blocks.
     - Can automatically freeze and unfreeze layers at specified epochs. (important for EffNet B0)
@@ -311,6 +311,18 @@ class EfficientNetFineTuningOptimizer:
                 - weightDecay_shallow = baseWeightDecay * scaleFactor
                 default value for scaleFactor is 10
         """
+
+        # Early and Deep Conv blocks/linear head have different attribute names depending on type of model used
+        if isinstance(modelRef, torchvision.models.ResNet):
+            self.earlyAttrs = ["conv1", "layer1", "layer2", "layer3"]
+            self.deepAttrs = ["layer4"]
+            self.headAttr = ["fc"]
+        else:
+            # effnet
+            self.earlyAttrs = [f"features.{i}" for i in range(7)] # features.0 through features.6
+            self.deepAttrs = ["features.7", "features.8"]
+            self.headAttr = "classifier"
+
         self.baseLR = baseLR
         self.baseWeightDecay = baseWeightDecay
         self.epochUnfreezeThreshold = epochUnfreezeThreshold
@@ -318,9 +330,9 @@ class EfficientNetFineTuningOptimizer:
         self.model = modelRef # shallow alias for baseline model to perform weight freezing and unfreezing functions
         self.currentEpoch = 0
         # Now, initialize the individual optimizers
-        classifierHeadP = list(refP for nameP, refP in self.model.named_parameters() if "classifier" in nameP)
-        deepConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if "features.7" in nameP or "features.8" in nameP)
-        earlyConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if "classifier" not in nameP and "features.7" not in nameP and "features.8" not in nameP)
+        classifierHeadP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.headAttr)
+        deepConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.deepAttrs)
+        earlyConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.earlyAttrs)
         self.classifierOpt = torch.optim.AdamW(classifierHeadP, lr=baseLR, weight_decay=baseWeightDecay)
         self.deepConvOpt = torch.optim.AdamW(deepConvBlocksP, lr=baseLR, weight_decay=baseWeightDecay)
         self.shallowConvOpt = torch.optim.AdamW(earlyConvBlocksP, lr=baseLR/scaleFactor, weight_decay=baseWeightDecay * scaleFactor)
@@ -341,13 +353,15 @@ class EfficientNetFineTuningOptimizer:
             # PHASE 1: Warmup classification head only
             # Freeze all feature extractor parameters
             for name, param in self.model.named_parameters():
-                if "classifier" not in name:
+                if name.split('.')[0] not in self.headAttr:
                     param.requires_grad = False
                 else:
                     param.requires_grad = True
             # Put the feature extractors in eval mode: DO NOT alter BN statistics (running mean, var) for first few epochs.
             self.model.train()
-            self.model.features.eval()
+            for module in self.model.modules():
+                if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
+                    module.eval()
         else:
             # PHASE 2: Differential Unfreezing (inclusive of epoch = thresholdUnfreezeEpoch)
             # Unfreeze everything
@@ -400,7 +414,7 @@ def setupModel():
                 model.classifier[1] = nn.Linear(model.classifier[1].in_features, numClasses)
                 print("Successfully loaded EfficientNet B0 weights!")
                 model = model.to(device)
-                optimizer = EfficientNetFineTuningOptimizer(model, lr, weightDecay)
+                optimizer = FineTuningOptimizer(model, lr, weightDecay)
                 LRScheduler = None  # Fine-tuning does not require an LR scheduler
             else:
                 model = models.efficientnet_b0(weights=None)  # Do not load imageNet weights right now
@@ -444,15 +458,7 @@ def setupModel():
                 model = torchvision.models.resnet18(weights="DEFAULT")
                 model.fc = nn.Linear(model.fc.in_features, numClasses)
                 model = model.to(device)
-
-                # Freeze all feature extractor layers
-                for param in model.parameters():
-                    param.requires_grad = False
-
-                for param in model.fc.parameters():
-                    param.requires_grad = True
-
-                optimizer = torch.optim.AdamW(model.fc.parameters(), lr=lr, weight_decay=weightDecay) # TODO: Use ADAM for now, custom fine-tuning optimizer later
+                optimizer = FineTuningOptimizer(model, lr, weightDecay)
                 LRScheduler = None
             else:
                 model = torchvision.models.resnet18()
@@ -1152,7 +1158,7 @@ def log_metrics(metrics_tuple, dataset_name, assetsDir, specialPermute:None|list
     torch.save(allLabels[indices], f"{filePrefix}{dataset_name.lower()}_ordered_labels.pt")
     torch.save(allLogits[indices], f"{filePrefix}{dataset_name.lower()}_ordered_logits.pt")
     with open(f"{filePrefix}{dataset_name.lower()}_ordered_filePaths.pt", "wb") as f:
-        pkl.dump(allPaths, f)
+        pkl.dump(np.array(allPaths)[indices].tolist(), f)
 # ------------------------------------------------------------------------------------------------------------
 # Step 7: Visualizing the Latent Space using dimensionality reduction techniques
 
@@ -1206,15 +1212,15 @@ def main():
     finalModel, checkpointModel = train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
 
-    # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
-    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/resNet_18 (Scratch)/Bilinear Upsampled - DR vs. Normal/checkpoint/trainModel_checkpoint_52.pth"  # SPECIFY
+    # # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
+    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets/resNet_18 (scratch)/binary_classification/DR v Normal/checkpoint/trainModel_checkpoint_72.pth"  # SPECIFY
     # if modelFPath is None:
     #     raise AssertionError("Please specify the model you want to load for standalone evaluation.")
     # stateDict = torch.load(modelFPath, map_location=device)
     # trainModel.load_state_dict(stateDict)
     # checkpointModel = trainModel
     # finalModel = trainModel
-    # # # # TODO: stop commenting here
+    # # # # # TODO: stop commenting here
 
     # Final evaluation and save
     if checkpoint:

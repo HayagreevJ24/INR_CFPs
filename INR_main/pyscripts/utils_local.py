@@ -14,6 +14,7 @@ from cpuinfo import cpuinfo
 from PIL import Image
 import cv2
 import torchvision
+from torchmetrics.classification import MulticlassAUROC
 from torchmetrics.functional.classification import multiclass_auroc
 from tqdm import tqdm
 import pickle
@@ -531,12 +532,91 @@ def AUCBootstrapTest(modelLogits: torch.Tensor, baselineLogits: torch.Tensor, gt
           f"\n{(1 - 2 * signifiance) * 100}% CI for AUC ROC diff (model - baseline): {(CI.tolist())}")
 
 def AUROC_test():
-    modelLogits = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modelLogits.pt", map_location="cuda")
-    baselineLogits = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/baselineLogits.pt", map_location="cuda")
-    gt = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/gt.pt", map_location="cuda")
+    highResLogits = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/checkpoint/bilinear_eval/test_checkpoint_ordered_logits.pt", map_location="cpu")
+    lowResLogits = torch.load(
+        "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets/resNet_18 (imagenet pretrained)/binary_classification/DR vs Normal/checkpoint/test_checkpoint_ordered_logits.pt", map_location="cpu")
+    lowResLabels = torch.load(
+        "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets/resNet_18 (imagenet pretrained)/binary_classification/DR vs Normal/checkpoint/test_checkpoint_ordered_labels.pt", map_location="cpu")
+    highResLabels = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/checkpoint/bilinear_eval/test_checkpoint_ordered_labels.pt", map_location="cpu")
+    with open(
+            "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets/resNet_18 (imagenet pretrained)/binary_classification/DR vs Normal/checkpoint/test_checkpoint_ordered_filePaths.pt", "rb") as f:
+        lowResFilePaths = pkl.load(f)
 
-    AUCBootstrapTest(modelLogits, baselineLogits, gt)
+    with open("/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/checkpoint/bilinear_eval/test_checkpoint_ordered_filePaths.pt", "rb") as f:
+        highResFilePaths = pkl.load(f)
 
+    highResFilePaths = np.array(highResFilePaths)
+    lowResFilePaths = np.array(lowResFilePaths)
+
+    fPathsTofNames = np.vectorize(lambda path: Path(path).stem)
+
+    # Realign all file paths using one naming scheme
+    highResFileNames = fPathsTofNames(highResFilePaths)
+    lowResFileNames = fPathsTofNames(lowResFilePaths)
+    highResSortIndices = np.argsort(highResFileNames)
+    lowResSortIndices = np.argsort(lowResFileNames)
+
+
+    # Sort all the file paths and logits and corresponding ground truth
+    h_filePaths = highResFilePaths[highResSortIndices]
+    l_filePaths = lowResFilePaths[lowResSortIndices]
+    h_logits = highResLogits[highResSortIndices]
+    l_logits = lowResLogits[lowResSortIndices]
+    gt = highResLabels[highResSortIndices]
+    assert (gt == lowResLabels[lowResSortIndices]).sum().item() == len(gt) # the low and high-res labels should match
+
+
+    # Filter the images by severity level
+    def severityFilter(path) -> bool:
+        """Keep just severity 1 and severity 2 images, alongside normal images."""
+        path = Path(path)
+        fname = path.stem
+        if "normal" in fname:
+            return True
+        else:
+            if "severity" not in fname:
+                return False
+            else:
+                severitylevel = int(fname.split("_")[-1][-1])
+                return severitylevel <= 2
+
+    severityMask = np.vectorize(severityFilter)(h_filePaths) # same indices as l_filePaths, since they are already canonicalized on the file name.
+    h_filePaths = h_filePaths[severityMask]
+    h_logits = h_logits[severityMask]
+    l_filePaths = l_filePaths[severityMask]
+    l_logits = l_logits[severityMask]
+    gt = gt[severityMask]
+
+    resolutions = np.vectorize(lambda x: Image.open(x).size[0])(h_filePaths)
+    minRes = np.min(resolutions)
+    maxRes = np.max(resolutions)
+    resBuckets = [minRes, 1000, 1500, 2000, 2500, 3000, 3500, maxRes + 1]
+
+    for i in range(len(resBuckets) - 1):
+        thisBucketLow = resBuckets[i]
+        thisBucketHigh = resBuckets[i + 1]
+
+        # Obtain the corresponding logits and gt
+        resMask = (resolutions >= thisBucketLow) & (resolutions < thisBucketHigh)
+        h_logits_bucket = h_logits[resMask]
+        l_logits_bucket = l_logits[resMask]
+        gt_bucket = gt[resMask]
+
+        # Print the AUC metrics just in case
+        bucketAUCDiff = MulticlassAUROC(num_classes=h_logits_bucket.size()[-1])(h_logits_bucket, gt_bucket) - MulticlassAUROC(num_classes=l_logits_bucket.size()[-1])(l_logits_bucket, gt_bucket)
+        print(f"\n\nBUCKET {i + 1}: From {thisBucketLow} to {thisBucketHigh} | Number of Images: {len(h_logits_bucket)} | Delta: {bucketAUCDiff}")
+
+        # Dispatch to the bootstrap test fn
+        AUCBootstrapTest(h_logits_bucket, l_logits_bucket, gt_bucket)
+    # OVERALL
+    print(f"-----------------------------------------------------------------")
+    print(f"OVERALL DELTA = {MulticlassAUROC(num_classes=h_logits.shape[-1])(h_logits, gt)} - {MulticlassAUROC(num_classes=l_logits.shape[-1])(l_logits, gt)} = {MulticlassAUROC(num_classes=h_logits.shape[-1])(h_logits, gt) - MulticlassAUROC(num_classes=l_logits.shape[-1])(l_logits, gt)}")
+    AUCBootstrapTest(h_logits, l_logits, gt)
+
+
+    # TO BE CONTINUED - AUROC TEST
+
+# AUROC_test()
 #----------------------------------------------------------------------------------------------------------------------
 
 def splitSeverityByResolution(resBuckets=4) -> dict:
@@ -584,7 +664,7 @@ def splitSeverityByResolution(resBuckets=4) -> dict:
             macro_F1 = (dr_F1 + normal_F1) / 2
 
             print(
-                f"\nSEVERITY BUCKET {bucket} MIN RES: {minRes} MAX RES: {maxRes} total images: {len(preds)}\n TP: {TP} FN : {FN}\nFP: {FP} TN: {TN}\nDR recall: {TP / (TP + FN)} Normal recall: {TN / (TN + FP)} macro recall: {(TP / (TP + FN) + TN / (TN + FP)) / 2} macro F1: {macro_F1}")
+                f"\n\n\nSEVERITY BUCKET {bucket} MIN RES: {minRes} MAX RES: {maxRes} total images: {len(preds)}\n TP: {TP} FN : {FN}\nFP: {FP} TN: {TN}\nDR recall: {TP / (TP + FN)} Normal recall: {TN / (TN + FP)} macro recall: {(TP / (TP + FN) + TN / (TN + FP)) / 2} macro F1: {macro_F1}")
 
 # splitSeverityByResolution()
 
@@ -714,9 +794,7 @@ def analyzeResolutionQuantiles(assetsDir, quantiles, split, checkpoint, restrict
         f.write(writeFile)
 
 # analyzeResolutionQuantiles("/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets", [1000, 1500, 2000, 2500, 3000, 3500], "test", True, True, "RestrictedSeverities_checkpoint")
-
-
-
+#
 
 
 
