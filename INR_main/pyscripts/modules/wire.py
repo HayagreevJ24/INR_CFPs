@@ -1,4 +1,6 @@
 #!/usr/bin/env python
+from typing import Any
+
 import torch
 from . import AbstractINRNetwork
 from torch import nn
@@ -38,11 +40,14 @@ class RealWIRELayer(nn.Module):
         else:
             self.RBFKernel = None
 
-    def forward(self, coords: torch.Tensor) -> torch.Tensor:
+
+    def forward(self, coords: torch.Tensor) -> tuple[Any, Any] | torch.Tensor:
+        activation = self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
         if self.RBFKernel is not None:
-            return self.RBFKernel() * self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+            # return self.RBFKernel() * activation, activation # TODO: Remove return tuple, just for skip connections test
+            return self.RBFKernel() * activation
         else:
-            return self.gaussLayer(coords) * self.sineLayer(coords, act='cosine')
+            return activation
 
 class ComplexWIRELayer(nn.Module):
     """
@@ -221,38 +226,22 @@ class INR(AbstractINRNetwork):
         # Load the state dict of prior if available
         super().load_from_prior()
 
-    def changeImageResolution(self, Wnew, Hnew):
+        # TODO: remove, skip connections test
+        self.skipWeight = nn.Parameter(torch.tensor(1.0))
+        self.register_buffer("skip_weight", self.skipWeight)
+
+    def init_coords(self, coordsIn):
         """
-        If the RBF Kernel is in use inside WireLayer, the resolution needs to change for each new image.
-        This is so that the kernel can re-initialize in-place within the same module without having to
-        create a new instance of the INR class.
+        If the RBF kernel is in use inside the wire layer, it needs to update its internal coordinates state every epoch and image.
+        Every image: because H, W, change, so does the interpolation density of the coords.
+        Every epoch: startPointer/endPointer logic, reshuffling, etc., changes the coords processed per epoch.
+        This function passes the epoch's coordinates down to the RBF kernel model.
         """
 
         for thisModule in self.net.modules():
             if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
                 # Invoke the change image resolution method for each module
-                thisModule.init_coords(Wnew, Hnew)
-
-    def reshuffleKernel(self, shuffle_indices):
-        """
-        If the RBF kernel is in use inside Wirelayer, the coords tensor will have to be shuffled along with the main loop with the same indices used to shuffle the main coords.
-        Thi will ensure that when we batch them inside each epoch, the correct coords are used for computing the RBF and gating them.
-        """
-        for thisModule in self.net.modules():
-            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
-                thisModule.shuffle_coords(shuffle_indices)
-
-    def setEpochIndices(self, startNew, endNew):
-        """
-        If the RBF kernel is in use inside Wirelayer, the part of neuronCoords used for gating depends on which pixels are being processed by the entire batch.
-        Eg: for a 1000 * 1000 image, only 42436 pixels will exist in the wire activations at each gradient step.
-        The same 42436 pixels also need to be sliced from coordinate space to gate (multiply with) the activations.
-        """
-
-        for thisModule in self.net.modules():
-            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
-                # Invoke the helper method for each module
-                thisModule.init_epochIndices(startNew, endNew)
+                thisModule.init_coords(coordsIn)
 
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
         output = self.net(coords)
@@ -261,6 +250,23 @@ class INR(AbstractINRNetwork):
         else:
             return output
 
-
-
-
+        # # TODO: remove, skip connections test
+        # prevLayerGatedAct = coords
+        # incomingSkipAct1 = None
+        # incomingSkipAct2 = None
+        # for i in range(len(self.net)):
+        #     if i == 0:
+        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+        #     if i == 1:
+        #         prevLayerGatedAct, incomingSkipAct1 = self.net[i](prevLayerGatedAct)
+        #     if i == 2:
+        #         prevLayerGatedAct, incomingSkipAct2 = self.net[i](prevLayerGatedAct)
+        #     if i == 3:
+        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+        #     if i == 4:
+        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+        #         prevLayerGatedAct += self.skipWeight * incomingSkipAct1
+        #     if i == 5:
+        #         prevLayerGatedAct = self.net[i](prevLayerGatedAct)
+        #
+        # return prevLayerGatedAct

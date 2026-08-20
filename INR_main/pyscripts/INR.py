@@ -77,7 +77,7 @@ s_0 = 30
 parallelProcessingCount = 1 # NOTE: DO NOT CHANGE THIS - if you need to, move the model instantiation inside the worker.
 # Network parameters
 hiddenLayers = 4   # Number of Hidden Layers in the MLP
-hiddenFeatures = 1024   # Number of perceptron units per Hidden Layer
+hiddenFeatures = 192   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -255,10 +255,8 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             maxEpochs = 350 # Avoid landing in a valley for prior init.
             # Loading configured into normalized float32 image.
             
-        # Step 3a: Reset the state dictionary of the model to the prior/standard initialization]
+        # Step 3: Reset the state dictionary of the model to the prior/standard initialization]
         model.reset_weights(initialWeights)
-        # Step 3b: Reinitialize the RBF kernel's weights to match the new image resolution
-        model.changeImageResolution(W, H)
 
         # Step 4: Setup optimization
         # Early stopping configuration
@@ -266,9 +264,10 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             esObj = INREarlyStopping(minEpochs)
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # TODO: Removed for the sake of testing large gamma for RBF, reimplement with LR Range test
-        learningRate = utils_local.LRFunction(H)/5.333
+        learningRate = utils_local.LRFunction(H)
         maxPoints = 206 ** 2
-        optim = torch.optim.Adam(lr=learningRate, params=model.parameters())
+        optim = torch.optim.Adam(lr=learningRate, params=model.named_parameters())
+
         # schedulerObject = LRSchedulerObject(0.1, 500, maxEpochs)
         # scheduler = LambdaLR(optim, schedulerObject.getLRMultiplier)
         scheduler = None
@@ -301,6 +300,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # shape (T, H * W, C)
         if useScharr:
             gt_grad = gt_grad.permute(0, 2, 3, 1).reshape(T, H * W, 2)     # shape (T, H * W, 2)
+            model.init_weights(imageGradient=gt_grad)
 
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # Step 6: Reconstruction setup for the image
@@ -319,8 +319,6 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # Shuffle the coords and groundtruth according to the permutation generated in indices_all
         shuffledCoords = fullCoords[:, indices_all, ...]
         shuffledGT = groundTruth[:, indices_all, ...]
-        # Shuffle the coords in the RBF kernel
-        model.reshuffleKernel(indices_all)
         startPointer = 0
         # --------------------------------------------------------------------------------------------------------------
         # Step 7: TRAINING LOOP
@@ -333,20 +331,18 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
                 epochX = shuffledCoords[:, startPointer:endPointer, ...]
                 epochY = shuffledGT[:, startPointer:endPointer, ...]
                 epochIndices = indices_all[startPointer:endPointer]
-                # Set epoch indices for RBF kernel
-                model.setEpochIndices(startPointer, endPointer)
             else:
                 # Reshuffle the indices after cycling through the entire array
                 startPointer = 0
                 indices_all = torch.randperm(H * W, device=device, dtype=torch.int)
                 shuffledCoords = fullCoords[:, indices_all, ...]
                 shuffledGT = groundTruth[:, indices_all, ...]
-                model.reshuffleKernel(indices_all)
                 endPointer = maxPoints
                 epochX = shuffledCoords[:, startPointer:endPointer, ...]
                 epochY = shuffledGT[:, startPointer:endPointer, ...]
                 epochIndices = indices_all[startPointer:endPointer]
-                model.setEpochIndices(startPointer, endPointer)
+            # Set epoch indices for RBF kernel
+            model.init_coords(epochX)
             startPointer = endPointer
 
 
@@ -395,7 +391,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             # Compute gradients and optimize
             optim.zero_grad(set_to_none=True)
             epochLoss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            # torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=0.5)
             optim.step()
 
             # Step 7(d): Save the current epoch's metrics
@@ -409,26 +405,26 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             if scheduler is not None:
                 scheduler.step()
 
-            # # Step 7(e): Custom High-Frequency Step down Scheduler
-            # if epoch == 450:
-            #     # 1. The Step Down: Cut the learning rate by 10x for precision mapping
-            #     for param_group in optim.param_groups:
-            #         param_group['lr'] /= 10.0
-            #
-            #     # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
-            #     optim.state.clear()
-            # elif epoch == 2000:
-            #     for param_group in optim.param_groups:
-            #         param_group['lr'] /= 10.0
-            #
-            #     # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
-            #     optim.state.clear()
-            #
-            # elif epoch > 2000 and (epoch - 2000) % 750 == 0:
-            #     # 3. The Micro-Polish: Gentle 2x cuts every 750 epochs thereafter
-            #     for param_group in optim.param_groups:
-            #         param_group['lr'] /= 2.0
-            #     optim.state.clear()
+            # Step 7(e): Custom High-Frequency Step down Scheduler
+            if epoch == 450:
+                # 1. The Step Down: Cut the learning rate by 10x for precision mapping
+                for param_group in optim.param_groups:
+                    param_group['lr'] /= 10.0
+
+                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+                optim.state.clear()
+            elif epoch == 2000:
+                for param_group in optim.param_groups:
+                    param_group['lr'] /= 10.0
+
+                # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
+                optim.state.clear()
+
+            elif epoch > 2000 and (epoch - 2000) % 750 == 0:
+                # 3. The Micro-Polish: Gentle 2x cuts every 750 epochs thereafter
+                for param_group in optim.param_groups:
+                    param_group['lr'] /= 2.0
+                optim.state.clear()
 
             # Step 7f: Update high score (best) records
             if MSEHistory[epoch] < bestMSE:
@@ -457,7 +453,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             for k in range(0, fullCoords.shape[1], limit):
                 chunk = fullCoords[:, k:k+limit, :]
                 # Set RBF kernel indices
-                model.setEpochIndices(k, k+limit)
+                model.init_coords(chunk)
                 output_chunks.append(model(chunk))
         finalYHat = torch.cat(output_chunks, dim=1)
         finalMSE = ((groundTruth - finalYHat) ** 2).mean()
@@ -759,7 +755,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         hidden_layers=hiddenLayers,
         outermost_linear=True,
         RBFKernelSetup= {
-            "use": False,
+            "use": True,
             "W": -1,
             "H": -1,
             "anisotropic": True,

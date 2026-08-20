@@ -32,13 +32,15 @@ class RBFKernel(nn.Module):
         return coords
 
 
-    def init_weights(self, d, anisotropic:bool) -> tuple[torch.Tensor, torch.Tensor]:
+    def init_weights(self, d, anisotropic:bool, imageGrad: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """
         Initializes the center (mu) and spread (gamma) parameters for the RBF.
         - mu is initialized in a grid normalized grid of dimensions sqrt(d), sqrt(d), which scales to patchify the larger image space.
         (This type of init for mu ensures that the centers don't cluster around 0, which is what would happen when mu is pulled from a uniform distribution)
         - gamma is pulled from a gaussian distribution
         """
+
+        mu_init_type = "dynamic" # dynamic uses the image gradients, center inits all to zero, meshgrid inits all to [-1, 1]^2
 
         # Find the dimensions of the neuron coordinate grid (neuronPatches), dW and dH
         dW = d
@@ -49,51 +51,55 @@ class RBFKernel(nn.Module):
                 dH = d // i
                 break
         # Initialize mu directly from the coordinate grid
-        mu = self.genCoordinates(dW, dH) # (1, d, 2)
+
+        if mu_init_type == "meshgrid":
+            mu = self.genCoordinates(dW, dH) # (1, d, 2)
+        elif mu_init_type == "center":
+            mu = torch.zeros(1, d, 2)
+        else:
+            # dynamic initialization
+            # grad has shape (1, H * W, 2) containing dx, dy for images
+            imageSize = int(imageGrad.shape[1] ** 0.5) # eg: 4258
+            coords = self.genCoordinates(imageSize, imageSize) # (1, W * H, 2)
+            grad_norm = torch.linalg.norm(imageGrad, dim=-1, keepdim=False).squeeze(0) # (H * W)
+            grad_pdf = grad_norm/grad_norm.sum()
+
+            """
+            1. Choose d indices (with or without replacement from the probability distribution), grad_pdf, 
+            2. Read off those d indices from coords, like this: coords[:, indices, :]
+            3. Those indices will become the mu init location
+            """
+            # need mu of size (1, d, 2)
+            sampled_indices = torch.multinomial(grad_pdf, d, grad_pdf.numel() < d)
+            mu = coords[:, sampled_indices, :] # (1, d, 2)
+
         mu = torch.permute(mu, (0, 2, 1)).unsqueeze(0).contiguous() # (1, 1, 2, d) mu_x and mu_y for d neurons along dim = 3
         if anisotropic:
             # Need 2 gammas for 2 directions (x and y)
-            gamma = torch.full((1, 1, 2, d), fill_value=1)
+            gamma = torch.full((1, 1, 2, d), fill_value=7.5)
         else:
-            gamma = torch.full((1, 1, 1, d), fill_value=1)
+            gamma = torch.full((1, 1, 1, d), fill_value=7.5)
 
         return mu, gamma
 
-    def init_coords(self, WNew, HNew) -> None:
+    def init_coords(self, coordsIn: torch.Tensor) -> None:
         """"
         Method used to reinitialize self.perNeuronCoords for each image.
         """
-        self.perNeuronCoords = self.genCoordinates(WNew, HNew)  # (1, W * H, 2) for a single neuron (needs to be broadcasted d times along dim = 3)
+        self.perNeuronCoords = coordsIn
         # Move it to the device retroactively
         self.perNeuronCoords = self.perNeuronCoords.to(device=self.mu.device)
-
-    def shuffle_coords(self, shuffle_indices) -> None:
-        """
-        Method used to shuffle self.perNeuronCoords as soon as the coordinates in the main training loop are shuffled.
-        """
-        self.perNeuronCoords = self.perNeuronCoords[:, shuffle_indices, ...]
-
-    def init_epochIndices(self, start, end):
-        """
-        Method used to set epoch indices. The epoch indices will be used to slice the neuron coords tensor so during forward() the correct coords for that batch are
-        applied by the RBF kernel.
-        """
-        self.epochIndicesStart = start
-        self.epochIndicesEnd = end
 
 
     def __init__(self, d: int, anisotropic: bool=True, trainable:bool=True):
         super().__init__()
+
         self.perNeuronCoords = None # This is initialized using self.init_coords, the helper function. The helper function is also called for each new image.
         # Ensure it is moved to cuda by registering it in the buffer.
         self.register_buffer('coords', self.perNeuronCoords, persistent=False)
 
         self.mu, self.gamma = self.init_weights(d, anisotropic)
         self.anisotropic = anisotropic
-
-        # Epoch indices: set by init_epochIndices helper function
-        self.epochIndicesStart = None
-        self.epochIndicesEnd = None
 
         # Make the parameters trainable if needed
         if trainable:
@@ -112,7 +118,7 @@ class RBFKernel(nn.Module):
         step 2: scale that norm by gamma in each dimension (broadcast for 1-isotropic)
         step 3: apply exponential to the scaled squared norms
         """
-        scaledL2 = (self.gamma ** 2) * ((self.perNeuronCoords[:, self.epochIndicesStart:self.epochIndicesEnd, ...].unsqueeze(-1) - self.mu) ** 2)  # (1, maxPoints, 2, d) squared distances to mu in each dimension, scaled by gamma ** 2
+        scaledL2 = (self.gamma ** 2) * ((self.perNeuronCoords.unsqueeze(-1) - self.mu) ** 2)  # (1, maxPoints, 2, d) squared distances to mu in each dimension, scaled by gamma ** 2
         basis = torch.sum(scaledL2, dim=2, keepdim=False) # (1, maxPoints, d)
         gate = torch.exp(-basis)
 

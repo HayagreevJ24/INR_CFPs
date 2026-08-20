@@ -1,0 +1,1526 @@
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 316, in processImageINR
+    torchvision.io.write_png(grad_uint8, "gt_grad.png")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 152, in write_png
+    output = encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 134, in encode_png
+    output = torch.ops.image.encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_ops.py", line 1209, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+RuntimeError: Invalid IHDR data
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 316, in processImageINR
+    torchvision.io.write_png(grad_uint8, "gt_grad.png")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 152, in write_png
+    output = encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 134, in encode_png
+    output = torch.ops.image.encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_ops.py", line 1209, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+RuntimeError: Invalid IHDR data
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 316, in processImageINR
+    torchvision.io.write_png(grad_uint8, "gt_grad.png")
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 152, in write_png
+    output = encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torchvision/io/image.py", line 134, in encode_png
+    output = torch.ops.image.encode_png(input, compression_level)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_ops.py", line 1209, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+RuntimeError: Input tensor should be on CPU
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 313, in processImageINR
+    plt.imsave("gt_grad.png", grad_uint8, mode='L')
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/matplotlib/pyplot.py", line 2621, in imsave
+    matplotlib.image.imsave(fname, arr, **kwargs)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+TypeError: imsave() got an unexpected keyword argument 'mode'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 270, in processImageINR
+    print(optim.param_groups.keys())
+          ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'keys'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 270, in processImageINR
+    print(optim.param_groups[1]['param_names'])
+          ~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 274, in processImageINR
+    optim.param_groups[0]['lr'][i] *= 100
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'float' object is not subscriptable
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 274, in processImageINR
+    optim.param_groups[0]['lr'][i] *= 100
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+TypeError: 'float' object is not subscriptable
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 270, in processImageINR
+    print(optim.param_groups[1]['lr'])
+          ~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 278, in processImageINR
+    for i in range(len(optim.param_groups[0]['param_names'])):
+                       ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+KeyError: 'param_names'
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3378, in UNPACK_SEQUENCE
+    val = seq.unpack_var_sequence(self, idxes=range(inst.argval))  # type: ignore[arg-type]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/tensor.py", line 615, in unpack_var_sequence
+    assert len(idxes) == length, (
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: Can't unpack a tensor of 1 rows into a tuple of 2 elements.
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 267, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct + self.skipWeight * incomingSkipAct2)
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3378, in UNPACK_SEQUENCE
+    val = seq.unpack_var_sequence(self, idxes=range(inst.argval))  # type: ignore[arg-type]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/tensor.py", line 615, in unpack_var_sequence
+    assert len(idxes) == length, (
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: Can't unpack a tensor of 1 rows into a tuple of 2 elements.
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 267, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct + self.skipWeight * incomingSkipAct2)
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3378, in UNPACK_SEQUENCE
+    val = seq.unpack_var_sequence(self, idxes=range(inst.argval))  # type: ignore[arg-type]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/tensor.py", line 615, in unpack_var_sequence
+    assert len(idxes) == length, (
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: Can't unpack a tensor of 1 rows into a tuple of 2 elements.
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 267, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct + self.skipWeight * incomingSkipAct2)
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 268, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct + self.skipWeight * incomingSkipAct2)
+    ^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 268, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct + self.skipWeight * incomingSkipAct2)
+    ^^^^^^^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 2, got 1)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 967, in compile_wrapper
+    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/output_graph.py", line 2437, in _call_user_compiler
+    raise BackendCompilerFailed(
+        self.compiler_fn, e, inspect.currentframe()
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/output_graph.py", line 2412, in _call_user_compiler
+    compiled_fn = compiler_fn(gm, example_inputs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/repro/after_dynamo.py", line 156, in __call__
+    compiled_gm = compiler_fn(gm, example_inputs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/__init__.py", line 2440, in __call__
+    return compile_fx(model_, inputs_, config_patches=self.config)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2537, in compile_fx
+    return _maybe_wrap_and_compile_fx_main(
+        model_,
+    ...<3 lines>...
+        ignore_shape_env,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2614, in _maybe_wrap_and_compile_fx_main
+    return _compile_fx_main(
+        model_,
+    ...<3 lines>...
+        ignore_shape_env,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2809, in _compile_fx_main
+    return aot_autograd(
+           ~~~~~~~~~~~~~
+    ...<8 lines>...
+        ignore_shape_env=ignore_shape_env,
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    )(model_, example_inputs_)
+    ~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/backends/common.py", line 123, in __call__
+    cg = aot_module_simplified(gm, example_inputs, **self.kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/aot_autograd.py", line 1114, in aot_module_simplified
+    aot_graph_capture = aot_stage1_graph_capture(aot_state, functional_call)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_compile.py", line 222, in aot_stage1_graph_capture
+    ) = aot_dispatch_autograd_graph(
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        flat_fn,
+        ^^^^^^^^
+    ...<3 lines>...
+        fw_metadata=aot_state.fw_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 461, in aot_dispatch_autograd_graph
+    fx_g = _create_graph(
+        joint_fn_to_trace,
+    ...<2 lines>...
+        aot_config=aot_config,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 89, in _create_graph
+    fx_g = make_fx(
+    ...<3 lines>...
+        pre_dispatch=aot_config.pre_dispatch,
+    )(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2701, in wrapped
+    return make_fx_tracer.trace(f, *args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2626, in trace
+    return self._trace_inner(f, *args)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2588, in _trace_inner
+    t = dispatch_trace(
+        wrap_key(func, args, self.fx_tracer, self.pre_dispatch),
+        tracer=self.fx_tracer,
+        concrete_args=tuple(phs),
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1460, in dispatch_trace
+    graph = tracer.trace(root, concrete_args)  # type: ignore[arg-type]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/_symbolic_trace.py", line 879, in trace
+    (self.create_arg(fn(*args)),),
+                     ~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/_symbolic_trace.py", line 731, in flatten_fn
+    tree_out = root_fn(*tree_args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1526, in wrapped
+    out = f(*tensors)  # type:ignore[call-arg]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 72, in inner_f
+    out, out_descs = call_and_expect_output_descs(f, args)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 1106, in inner_fn
+    outs, outs_descs = call_and_expect_output_descs(fn, args)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 1054, in joint_helper
+    return _functionalized_f_helper(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 812, in _functionalized_f_helper
+    f_outs, f_outs_descs = call_and_expect_output_descs(fn, f_args)
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 441, in joint_helper
+    return inner_fn_with_anomaly(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 438, in inner_fn_with_anomaly
+    return inner_fn(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 404, in inner_fn
+    backward_out = torch.autograd.grad(
+        needed_outs,
+    ...<2 lines>...
+        allow_unused=True,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/__init__.py", line 464, in grad
+    return handle_torch_function(
+        grad,
+    ...<9 lines>...
+        materialize_grads=materialize_grads,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/overrides.py", line 1740, in handle_torch_function
+    result = mode.__torch_function__(public_api, types, args, kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1577, in __torch_function__
+    return func(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/__init__.py", line 515, in grad
+    result = _engine_run_backward(
+        outputs,
+    ...<5 lines>...
+        accumulate_grad=False,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/graph.py", line 865, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        t_outputs, *args, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )  # Calls into the C++ engine to run the backward pass
+    ^
+torch._dynamo.exc.BackendCompilerFailed: backend='inductor' raised:
+RuntimeError: one of the variables needed for gradient computation has been modified by an inplace operation: [torch.cuda.FloatTensor [1, 42436, 192]], which is output 0 of ExpBackward0, is at version 1; expected version 0 instead. Hint: the backtrace further above shows the operation that failed to compute its gradient. The variable in question was changed in there or anywhere later. Good luck!
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 247, in forward
+    output = self.net(coords)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 48, in forward
+    return self.RBFKernel() * activation
+           ~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 105, in forward
+    print(gate.min())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 106, in torch_dynamo_resume_in_forward_at_105
+    print(gate.sum())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1815, in _compile
+    raise InternalTorchDynamoError(
+        f"{type(e).__qualname__}: {str(e)}"
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 866, in wrapper
+    return inner_fn(self, inst)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3807, in CALL
+    self._call(inst)
+    ~~~~~~~~~~^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3798, in _call
+    self.call_function(fn, args, kwargs)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1240, in call_function
+    self.push(fn.call_function(self, args, kwargs))  # type: ignore[arg-type]
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/lazy.py", line 229, in realize_and_forward
+    return getattr(self.realize(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1429, in call_function
+    self.call_function_handler_cache[key] = handler = self._make_handler(  # type: ignore[assignment]
+                                                      ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.fn, [type(x) for x in args], bool(kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1082, in _make_handler
+    self_handler = getattr(obj, f"call_{fn.__name__}", None)
+                                        ^^^^^^^^^^^
+torch._dynamo.exc.InternalTorchDynamoError: AttributeError: 'Quitter' object has no attribute '__name__'
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 107, in torch_dynamo_resume_in_forward_at_106
+    exit()
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 247, in forward
+    output = self.net(coords)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 48, in forward
+    return self.RBFKernel() * activation
+           ~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 105, in forward
+    print(gate.max())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 106, in torch_dynamo_resume_in_forward_at_105
+    print(gate.min())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 107, in torch_dynamo_resume_in_forward_at_106
+    print(gate.sum())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1815, in _compile
+    raise InternalTorchDynamoError(
+        f"{type(e).__qualname__}: {str(e)}"
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 866, in wrapper
+    return inner_fn(self, inst)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3807, in CALL
+    self._call(inst)
+    ~~~~~~~~~~^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3798, in _call
+    self.call_function(fn, args, kwargs)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1240, in call_function
+    self.push(fn.call_function(self, args, kwargs))  # type: ignore[arg-type]
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/lazy.py", line 229, in realize_and_forward
+    return getattr(self.realize(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1429, in call_function
+    self.call_function_handler_cache[key] = handler = self._make_handler(  # type: ignore[assignment]
+                                                      ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.fn, [type(x) for x in args], bool(kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1082, in _make_handler
+    self_handler = getattr(obj, f"call_{fn.__name__}", None)
+                                        ^^^^^^^^^^^
+torch._dynamo.exc.InternalTorchDynamoError: AttributeError: 'Quitter' object has no attribute '__name__'
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 108, in torch_dynamo_resume_in_forward_at_107
+    exit()
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 967, in compile_wrapper
+    raise e.remove_dynamo_frames() from None  # see TORCHDYNAMO_VERBOSE=1
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/output_graph.py", line 2437, in _call_user_compiler
+    raise BackendCompilerFailed(
+        self.compiler_fn, e, inspect.currentframe()
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/output_graph.py", line 2412, in _call_user_compiler
+    compiled_fn = compiler_fn(gm, example_inputs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/repro/after_dynamo.py", line 156, in __call__
+    compiled_gm = compiler_fn(gm, example_inputs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/__init__.py", line 2440, in __call__
+    return compile_fx(model_, inputs_, config_patches=self.config)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2537, in compile_fx
+    return _maybe_wrap_and_compile_fx_main(
+        model_,
+    ...<3 lines>...
+        ignore_shape_env,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2614, in _maybe_wrap_and_compile_fx_main
+    return _compile_fx_main(
+        model_,
+    ...<3 lines>...
+        ignore_shape_env,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_inductor/compile_fx.py", line 2809, in _compile_fx_main
+    return aot_autograd(
+           ~~~~~~~~~~~~~
+    ...<8 lines>...
+        ignore_shape_env=ignore_shape_env,
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    )(model_, example_inputs_)
+    ~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/backends/common.py", line 123, in __call__
+    cg = aot_module_simplified(gm, example_inputs, **self.kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/aot_autograd.py", line 1114, in aot_module_simplified
+    aot_graph_capture = aot_stage1_graph_capture(aot_state, functional_call)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_compile.py", line 222, in aot_stage1_graph_capture
+    ) = aot_dispatch_autograd_graph(
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        flat_fn,
+        ^^^^^^^^
+    ...<3 lines>...
+        fw_metadata=aot_state.fw_metadata,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 461, in aot_dispatch_autograd_graph
+    fx_g = _create_graph(
+        joint_fn_to_trace,
+    ...<2 lines>...
+        aot_config=aot_config,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 89, in _create_graph
+    fx_g = make_fx(
+    ...<3 lines>...
+        pre_dispatch=aot_config.pre_dispatch,
+    )(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2701, in wrapped
+    return make_fx_tracer.trace(f, *args)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2626, in trace
+    return self._trace_inner(f, *args)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 2588, in _trace_inner
+    t = dispatch_trace(
+        wrap_key(func, args, self.fx_tracer, self.pre_dispatch),
+        tracer=self.fx_tracer,
+        concrete_args=tuple(phs),
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_compile.py", line 54, in inner
+    return disable_fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1460, in dispatch_trace
+    graph = tracer.trace(root, concrete_args)  # type: ignore[arg-type]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/_symbolic_trace.py", line 879, in trace
+    (self.create_arg(fn(*args)),),
+                     ~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/_symbolic_trace.py", line 731, in flatten_fn
+    tree_out = root_fn(*tree_args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1526, in wrapped
+    out = f(*tensors)  # type:ignore[call-arg]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture.py", line 72, in inner_f
+    out, out_descs = call_and_expect_output_descs(f, args)
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 1106, in inner_fn
+    outs, outs_descs = call_and_expect_output_descs(fn, args)
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 1054, in joint_helper
+    return _functionalized_f_helper(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 812, in _functionalized_f_helper
+    f_outs, f_outs_descs = call_and_expect_output_descs(fn, f_args)
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/utils.py", line 738, in call_and_expect_output_descs
+    outs_pair = fn(*args)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 441, in joint_helper
+    return inner_fn_with_anomaly(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 438, in inner_fn_with_anomaly
+    return inner_fn(primals, tangents)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_functorch/_aot_autograd/graph_capture_wrappers.py", line 404, in inner_fn
+    backward_out = torch.autograd.grad(
+        needed_outs,
+    ...<2 lines>...
+        allow_unused=True,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/__init__.py", line 464, in grad
+    return handle_torch_function(
+        grad,
+    ...<9 lines>...
+        materialize_grads=materialize_grads,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/overrides.py", line 1740, in handle_torch_function
+    result = mode.__torch_function__(public_api, types, args, kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/fx/experimental/proxy_tensor.py", line 1577, in __torch_function__
+    return func(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/__init__.py", line 515, in grad
+    result = _engine_run_backward(
+        outputs,
+    ...<5 lines>...
+        accumulate_grad=False,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/autograd/graph.py", line 865, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        t_outputs, *args, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )  # Calls into the C++ engine to run the backward pass
+    ^
+torch._dynamo.exc.BackendCompilerFailed: backend='inductor' raised:
+RuntimeError: one of the variables needed for gradient computation has been modified by an inplace operation: [torch.cuda.FloatTensor [1, 42436, 192]], which is output 0 of ExpBackward0, is at version 1; expected version 0 instead. Hint: the backtrace further above shows the operation that failed to compute its gradient. The variable in question was changed in there or anywhere later. Good luck!
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 247, in forward
+    output = self.net(coords)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 48, in forward
+    return self.RBFKernel() * activation
+           ~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 105, in forward
+    print(gate.max())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 106, in torch_dynamo_resume_in_forward_at_105
+    print(gate.min())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 107, in torch_dynamo_resume_in_forward_at_106
+    print(gate.sum())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1815, in _compile
+    raise InternalTorchDynamoError(
+        f"{type(e).__qualname__}: {str(e)}"
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 866, in wrapper
+    return inner_fn(self, inst)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3807, in CALL
+    self._call(inst)
+    ~~~~~~~~~~^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3798, in _call
+    self.call_function(fn, args, kwargs)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1240, in call_function
+    self.push(fn.call_function(self, args, kwargs))  # type: ignore[arg-type]
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/lazy.py", line 229, in realize_and_forward
+    return getattr(self.realize(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1429, in call_function
+    self.call_function_handler_cache[key] = handler = self._make_handler(  # type: ignore[assignment]
+                                                      ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.fn, [type(x) for x in args], bool(kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1082, in _make_handler
+    self_handler = getattr(obj, f"call_{fn.__name__}", None)
+                                        ^^^^^^^^^^^
+torch._dynamo.exc.InternalTorchDynamoError: AttributeError: 'Quitter' object has no attribute '__name__'
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 108, in torch_dynamo_resume_in_forward_at_107
+    exit()
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 247, in forward
+    output = self.net(coords)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 48, in forward
+    return self.RBFKernel() * activation
+           ~~~~~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 104, in forward
+    print(gate.max())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 105, in torch_dynamo_resume_in_forward_at_104
+    print(gate.min())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 106, in torch_dynamo_resume_in_forward_at_105
+    print(gate.sum())
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1815, in _compile
+    raise InternalTorchDynamoError(
+        f"{type(e).__qualname__}: {str(e)}"
+    ).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 866, in wrapper
+    return inner_fn(self, inst)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3807, in CALL
+    self._call(inst)
+    ~~~~~~~~~~^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3798, in _call
+    self.call_function(fn, args, kwargs)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1240, in call_function
+    self.push(fn.call_function(self, args, kwargs))  # type: ignore[arg-type]
+              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/lazy.py", line 229, in realize_and_forward
+    return getattr(self.realize(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1429, in call_function
+    self.call_function_handler_cache[key] = handler = self._make_handler(  # type: ignore[assignment]
+                                                      ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        self.fn, [type(x) for x in args], bool(kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1082, in _make_handler
+    self_handler = getattr(obj, f"call_{fn.__name__}", None)
+                                        ^^^^^^^^^^^
+torch._dynamo.exc.InternalTorchDynamoError: AttributeError: 'Quitter' object has no attribute '__name__'
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 107, in torch_dynamo_resume_in_forward_at_106
+    exit()
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3740, in BINARY_OP
+    return _binary_op_lookup[inst.arg](self, inst)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 471, in impl
+    self.push(fn_var.call_function(self, self.popn(nargs), {}))
+              ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1433, in call_function
+    return handler(tx, args, kwargs)  # type: ignore[return-value]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1392, in _handle_insert_op_in_graph
+    return wrap_fx_proxy(tx, proxy)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2795, in wrap_fx_proxy
+    return wrap_fx_proxy_cls(target_cls=TensorVariable, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2861, in wrap_fx_proxy_cls
+    out = _wrap_fx_proxy(
+        target_cls, tx, proxy, example_value, subclass_type, **options
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2972, in _wrap_fx_proxy
+    example_value = get_fake_value(proxy.node, tx, allow_non_graph_fake=True)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3626, in get_fake_value
+    raise TorchRuntimeError(msg).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3524, in get_fake_value
+    ret_val = wrap_fake_exception(
+        lambda: run_node(tx.output, node, args, kwargs, nnmodule)
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 2966, in wrap_fake_exception
+    return fn()
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3525, in <lambda>
+    lambda: run_node(tx.output, node, args, kwargs, nnmodule)
+            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3735, in run_node
+    raise RuntimeError(make_error_message(e)).with_traceback(
+        e.__traceback__
+    ) from e
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3694, in run_node
+    return node.target(*args, **kwargs)  # type: ignore[operator]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+torch._dynamo.exc.TorchRuntimeError: Dynamo failed to run FX node with fake tensors: call_function <built-in function add>(*((FakeTensor(..., device='cuda:0', size=(1, 42436, 192), grad_fn=<MulBackward0>), FakeTensor(..., device='cuda:0', size=(1, 42436, 192), grad_fn=<MulBackward0>)), FakeTensor(..., device='cuda:0', size=(1, 42436, 192), grad_fn=<MulBackward0>)), **{}): got TypeError('can only concatenate tuple (not "FakeTensor") to tuple')
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 267, in forward
+    prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct) + self.skipWeight * incomingSkipAct1
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 357, in processImageINR
+    epochYHat = model(epochX) # (T, maxPoints, 3)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 465, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/eval_frame.py", line 953, in compile_wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 2202, in __call__
+    result = self._torchdynamo_orig_backend(
+        frame, cache_entry, self.hooks, frame_state, skip=1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1945, in __call__
+    result = self._inner_convert(
+        frame, cache_entry, hooks, frame_state, skip=skip + 1
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 707, in __call__
+    result = _compile(
+        frame.f_code,
+    ...<16 lines>...
+        convert_frame_box=self._box,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1752, in _compile
+    guarded_code, tracer_output = compile_inner(code, one_graph, hooks)
+                                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_utils_internal.py", line 97, in wrapper_function
+    return function(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1433, in compile_inner
+    return _compile_inner(code, one_graph, hooks)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1467, in _compile_inner
+    dynamo_output = compile_frame(
+        code,
+    ...<11 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1341, in compile_frame
+    bytecode, tracer_output = transform_code_object(code, transform)
+                              ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/bytecode_transformation.py", line 1600, in transform_code_object
+    tracer_output = transformations(instructions, code_options)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 1313, in transform
+    tracer_output = trace_frame(
+        code,
+    ...<14 lines>...
+        package=package,
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 328, in _fn
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 838, in trace_frame
+    run_tracer()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/convert_frame.py", line 819, in run_tracer
+    tracer.run()
+    ~~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1654, in run
+    while self.step():
+          ~~~~~~~~~^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 1334, in step
+    self.dispatch_table[inst.opcode](self, inst)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 3740, in BINARY_OP
+    return _binary_op_lookup[inst.arg](self, inst)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/symbolic_convert.py", line 471, in impl
+    self.push(fn_var.call_function(self, self.popn(nargs), {}))
+              ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1433, in call_function
+    return handler(tx, args, kwargs)  # type: ignore[return-value]
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builtin.py", line 1392, in _handle_insert_op_in_graph
+    return wrap_fx_proxy(tx, proxy)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2795, in wrap_fx_proxy
+    return wrap_fx_proxy_cls(target_cls=TensorVariable, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2861, in wrap_fx_proxy_cls
+    out = _wrap_fx_proxy(
+        target_cls, tx, proxy, example_value, subclass_type, **options
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/variables/builder.py", line 2972, in _wrap_fx_proxy
+    example_value = get_fake_value(proxy.node, tx, allow_non_graph_fake=True)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3626, in get_fake_value
+    raise TorchRuntimeError(msg).with_traceback(e.__traceback__) from None
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3524, in get_fake_value
+    ret_val = wrap_fake_exception(
+        lambda: run_node(tx.output, node, args, kwargs, nnmodule)
+    )
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 2966, in wrap_fake_exception
+    return fn()
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3525, in <lambda>
+    lambda: run_node(tx.output, node, args, kwargs, nnmodule)
+            ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3735, in run_node
+    raise RuntimeError(make_error_message(e)).with_traceback(
+        e.__traceback__
+    ) from e
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_dynamo/utils.py", line 3694, in run_node
+    return node.target(*args, **kwargs)  # type: ignore[operator]
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/utils/_stats.py", line 29, in wrapper
+    return fn(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_subclasses/fake_tensor.py", line 1397, in __torch_dispatch__
+    return self.dispatch(func, types, args, kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_subclasses/fake_tensor.py", line 2155, in dispatch
+    return self._cached_dispatch_impl(func, types, args, kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_subclasses/fake_tensor.py", line 1544, in _cached_dispatch_impl
+    output = self._dispatch_impl(func, types, args, kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_subclasses/fake_tensor.py", line 2823, in _dispatch_impl
+    r = func(*args, **kwargs)
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_ops.py", line 819, in __call__
+    return self._op(*args, **kwargs)
+           ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_meta_registrations.py", line 4234, in meta_binop_inplace_alpha
+    check_inplace_broadcast(self.shape, other.shape)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_meta_registrations.py", line 107, in check_inplace_broadcast
+    broadcasted_shape = tuple(_broadcast_shapes(self_shape, *args_shape))
+                              ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/_refs/__init__.py", line 458, in _broadcast_shapes
+    torch._check(
+    ~~~~~~~~~~~~^
+        common_shape[idx] == shape[idx],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        f"should be broadcastable to {common_shape}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/__init__.py", line 1737, in _check
+    _check_with(RuntimeError, cond, message)  # pyrefly: ignore [bad-argument-type]
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/venv/lib/python3.14/site-packages/torch/__init__.py", line 1719, in _check_with
+    raise error_type(message_evaluated)
+torch._dynamo.exc.TorchRuntimeError: Dynamo failed to run FX node with fake tensors: call_function <built-in function iadd>(*(FakeTensor(..., device='cuda:0', size=(1, 42436, 3), grad_fn=<ViewBackward0>), FakeTensor(..., device='cuda:0', size=(1, 42436, 192), grad_fn=<MulBackward0>)), **{}): got RuntimeError('Attempting to broadcast a dimension of length 192 at -1! Mismatching argument at index 1 had torch.Size([1, 42436, 192]); but expected shape should be broadcastable to [1, 42436, 3]')
+
+from user code:
+   File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 271, in forward
+    prevLayerGatedAct +=  self.skipWeight * incomingSkipAct2
+
+Set TORCHDYNAMO_VERBOSE=1 for the internal stack trace (please do this especially if you're reporting a bug to PyTorch). For even more developer context, set TORCH_LOGS="+dynamo"
+
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/INR.py", line 444, in processImageINR
+    model.update_gamma(epoch)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/wire.py", line 250, in update_gamma
+    thisModule.update_gamma(epoch)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/neuronLocalizationRBF.py", line 81, in update_gamma
+    self.gamma.fill_(newGamma)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+. Please re-run the script after fixing the error.

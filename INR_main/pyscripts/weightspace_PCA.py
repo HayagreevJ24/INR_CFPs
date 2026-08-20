@@ -21,10 +21,17 @@ import torch
 import torch.nn as nn
 import contrastive_subspace_final
 import pls_final as pls
+import argparse
+
+# TODO: Remove After Hyperparameter sweep
+parser = argparse.ArgumentParser(description="Sweep PLS components")
+parser.add_argument("--k", type=int, required=True, help="Number of PLS components to use")
+args = parser.parse_args()
+
 
 encoderType = "pls" # pca or contrastive_pca or pls or mlp or autoencoder (mlp: only transforms into latent space, autoencoder: does the reverse too)
 classifierType = "mlp" # lreg (/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/checkpoint/test_checkpoint_ordered_filePaths.ptlogistic regression) or mlp
-
+# testfeaturevectors_pls_mlpMetrics.txt
 #----------------------------------------------------------------------------------------------------------------------
 # PyTorch setup for MLP classifier on PCA features
 # Dataset order: x, y, file path, INR image key
@@ -301,10 +308,10 @@ elif encoderType == "contrastive_pca":
     testFeatures_proj = heldFeatures_proj["test"]
     valFeatures_proj = heldFeatures_proj["val"]
 elif encoderType == "pls":
-    trainMeans, basis = pls.pls(trainFeatures, torch.from_numpy(trainY).cuda(), n_components)
-    trainFeatures_proj = (trainFeatures - trainMeans) @ basis
-    testFeatures_proj = (testFeatures.cuda() - trainMeans) @ basis
-    valFeatures_proj = (valFeatures.cuda() - trainMeans) @ basis
+    trainMeans, trainPreprocessRotation, basis = pls.pls(trainFeatures, torch.from_numpy(trainY).cuda(), args.k) # TODO: Remove After Hyperparameter sweep
+    trainFeatures_proj = (trainFeatures - trainMeans) @ trainPreprocessRotation @ basis
+    testFeatures_proj = (testFeatures.cuda() - trainMeans) @ trainPreprocessRotation @ basis
+    valFeatures_proj = (valFeatures.cuda() - trainMeans) @ trainPreprocessRotation @ basis
 else:
     # encoder is an MLP
     # initialize the MLP

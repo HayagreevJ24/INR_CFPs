@@ -1,0 +1,1368 @@
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 7.124496914912015e-05 | MSE: final: 7.349834049819037e-05 | PSNR: best: 41.47245788574219 | PSNR: final: 41.337223052978516 | Time: 28.600296020507812 | Epochs: 5582 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 7.124496914912015e-05
+Mean Best Reconstruction PSNR: 41.47245788574219
+Mean Final Reconstruction MSE: 7.349834049819037e-05
+Mean Final Reconstruction PSNR: 41.337223052978516
+Mean INR fitting time: 28.600296020507812
+Mean number of epochs trained for: 5582.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 6.967163062654436e-05 | MSE: final: 7.258484401972964e-05 | PSNR: best: 41.56944274902344 | PSNR: final: 41.39154052734375 | Time: 29.636611700057983 | Epochs: 5545 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 6.967163062654436e-05
+Mean Best Reconstruction PSNR: 41.56944274902344
+Mean Final Reconstruction MSE: 7.258484401972964e-05
+Mean Final Reconstruction PSNR: 41.39154052734375
+Mean INR fitting time: 29.636611700057983
+Mean number of epochs trained for: 5545.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0002446994767524302 | MSE: final: 0.00025612307945266366 | PSNR: best: 36.113670349121094 | PSNR: final: 35.9155158996582 | Time: 21.123551845550537 | Epochs: 3846 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0002446994767524302
+Mean Best Reconstruction PSNR: 36.113670349121094
+Mean Final Reconstruction MSE: 0.00025612307945266366
+Mean Final Reconstruction PSNR: 35.9155158996582
+Mean INR fitting time: 21.123551845550537
+Mean number of epochs trained for: 3846.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00024457750259898603 | MSE: final: 0.000253521982813254 | PSNR: best: 36.1158332824707 | PSNR: final: 35.95984649658203 | Time: 21.216647148132324 | Epochs: 3973 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00024457750259898603
+Mean Best Reconstruction PSNR: 36.1158332824707
+Mean Final Reconstruction MSE: 0.000253521982813254
+Mean Final Reconstruction PSNR: 35.95984649658203
+Mean INR fitting time: 21.216647148132324
+Mean number of epochs trained for: 3973.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00024553356342948973 | MSE: final: 0.0002581956796348095 | PSNR: best: 36.09889221191406 | PSNR: final: 35.88051223754883 | Time: 22.121431350708008 | Epochs: 4160 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00024553356342948973
+Mean Best Reconstruction PSNR: 36.09889221191406
+Mean Final Reconstruction MSE: 0.0002581956796348095
+Mean Final Reconstruction PSNR: 35.88051223754883
+Mean INR fitting time: 22.121431350708008
+Mean number of epochs trained for: 4160.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00024771428434178233 | MSE: final: 0.00025952994474209845 | PSNR: best: 36.06049346923828 | PSNR: final: 35.858123779296875 | Time: 22.056281089782715 | Epochs: 4156 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00024771428434178233
+Mean Best Reconstruction PSNR: 36.06049346923828
+Mean Final Reconstruction MSE: 0.00025952994474209845
+Mean Final Reconstruction PSNR: 35.858123779296875
+Mean INR fitting time: 22.056281089782715
+Mean number of epochs trained for: 4156.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0002501053677406162 | MSE: final: 0.000260458851698786 | PSNR: best: 36.01877212524414 | PSNR: final: 35.842613220214844 | Time: 20.738449811935425 | Epochs: 3907 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0002501053677406162
+Mean Best Reconstruction PSNR: 36.01877212524414
+Mean Final Reconstruction MSE: 0.000260458851698786
+Mean Final Reconstruction PSNR: 35.842613220214844
+Mean INR fitting time: 20.738449811935425
+Mean number of epochs trained for: 3907.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00025760658900253475 | MSE: final: 0.00027001032140105963 | PSNR: best: 35.89043045043945 | PSNR: final: 35.686195373535156 | Time: 18.84877324104309 | Epochs: 3375 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00025760658900253475
+Mean Best Reconstruction PSNR: 35.89043045043945
+Mean Final Reconstruction MSE: 0.00027001032140105963
+Mean Final Reconstruction PSNR: 35.686195373535156
+Mean INR fitting time: 18.84877324104309
+Mean number of epochs trained for: 3375.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00024564500199630857 | MSE: final: 0.0002558635314926505 | PSNR: best: 36.096923828125 | PSNR: final: 35.919918060302734 | Time: 22.355255842208862 | Epochs: 4386 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00024564500199630857
+Mean Best Reconstruction PSNR: 36.096923828125
+Mean Final Reconstruction MSE: 0.0002558635314926505
+Mean Final Reconstruction PSNR: 35.919918060302734
+Mean INR fitting time: 22.355255842208862
+Mean number of epochs trained for: 4386.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00012272012827452272 | MSE: final: 0.00012896685802843422 | PSNR: best: 39.11083984375 | PSNR: final: 38.89522171020508 | Time: 43.07548666000366 | Epochs: 4085 | Learning Rate: 0.0009962203171601997 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00012272012827452272
+Mean Best Reconstruction PSNR: 39.11083984375
+Mean Final Reconstruction MSE: 0.00012896685802843422
+Mean Final Reconstruction PSNR: 38.89522171020508
+Mean INR fitting time: 43.07548666000366
+Mean number of epochs trained for: 4085.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00012002233415842056 | MSE: final: 0.00012512289686128497 | PSNR: best: 39.20738220214844 | PSNR: final: 39.02663040161133 | Time: 52.94018244743347 | Epochs: 4283 | Learning Rate: 0.0007969762537281598 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00012002233415842056
+Mean Best Reconstruction PSNR: 39.20738220214844
+Mean Final Reconstruction MSE: 0.00012512289686128497
+Mean Final Reconstruction PSNR: 39.02663040161133
+Mean INR fitting time: 52.94018244743347
+Mean number of epochs trained for: 4283.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00011338755575707182 | MSE: final: 0.00011848919530166313 | PSNR: best: 39.454345703125 | PSNR: final: 39.263214111328125 | Time: 60.513102293014526 | Epochs: 4096 | Learning Rate: 0.0006644789515458532 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00011338755575707182
+Mean Best Reconstruction PSNR: 39.454345703125
+Mean Final Reconstruction MSE: 0.00011848919530166313
+Mean Final Reconstruction PSNR: 39.263214111328125
+Mean INR fitting time: 60.513102293014526
+Mean number of epochs trained for: 4096.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00011258095764787868 | MSE: final: 0.00011726583761628717 | PSNR: best: 39.4853515625 | PSNR: final: 39.30828857421875 | Time: 80.74245834350586 | Epochs: 4175 | Learning Rate: 0.0004981101585800999 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00011258095764787868
+Mean Best Reconstruction PSNR: 39.4853515625
+Mean Final Reconstruction MSE: 0.00011726583761628717
+Mean Final Reconstruction PSNR: 39.30828857421875
+Mean INR fitting time: 80.74245834350586
+Mean number of epochs trained for: 4175.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 9.512554242974147e-05 | MSE: final: 9.87530656857416e-05 | PSNR: best: 40.21702575683594 | PSNR: final: 40.05449295043945 | Time: 240.7884407043457 | Epochs: 4027 | Learning Rate: 0.00024905507929004993 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 9.512554242974147e-05
+Mean Best Reconstruction PSNR: 40.21702575683594
+Mean Final Reconstruction MSE: 9.87530656857416e-05
+Mean Final Reconstruction PSNR: 40.05449295043945
+Mean INR fitting time: 240.7884407043457
+Mean number of epochs trained for: 4027.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0002488955215085298 | MSE: final: 0.00026096863439306617 | PSNR: best: 36.03982925415039 | PSNR: final: 35.8341178894043 | Time: 23.76497173309326 | Epochs: 4663 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0002488955215085298
+Mean Best Reconstruction PSNR: 36.03982925415039
+Mean Final Reconstruction MSE: 0.00026096863439306617
+Mean Final Reconstruction PSNR: 35.8341178894043
+Mean INR fitting time: 23.76497173309326
+Mean number of epochs trained for: 4663.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00026046589482575655 | MSE: final: 0.00027104440960101783 | PSNR: best: 35.842491149902344 | PSNR: final: 35.66959762573242 | Time: 21.323768377304077 | Epochs: 4198 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00026046589482575655
+Mean Best Reconstruction PSNR: 35.842491149902344
+Mean Final Reconstruction MSE: 0.00027104440960101783
+Mean Final Reconstruction PSNR: 35.66959762573242
+Mean INR fitting time: 21.323768377304077
+Mean number of epochs trained for: 4198.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.001986271468922496 | MSE: final: 0.0020538964308798313 | PSNR: best: 27.019615173339844 | PSNR: final: 26.874216079711914 | Time: 13.278908014297485 | Epochs: 2516 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.001986271468922496
+Mean Best Reconstruction PSNR: 27.019615173339844
+Mean Final Reconstruction MSE: 0.0020538964308798313
+Mean Final Reconstruction PSNR: 26.874216079711914
+Mean INR fitting time: 13.278908014297485
+Mean number of epochs trained for: 2516.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0004322960739955306 | MSE: final: 0.0004501362273003906 | PSNR: best: 33.642189025878906 | PSNR: final: 33.46656036376953 | Time: 25.312071084976196 | Epochs: 5032 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0004322960739955306
+Mean Best Reconstruction PSNR: 33.642189025878906
+Mean Final Reconstruction MSE: 0.0004501362273003906
+Mean Final Reconstruction PSNR: 33.46656036376953
+Mean INR fitting time: 25.312071084976196
+Mean number of epochs trained for: 5032.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0018668411066755652 | MSE: final: 0.0019397697178646922 | PSNR: best: 27.288925170898438 | PSNR: final: 27.12249755859375 | Time: 14.936432600021362 | Epochs: 2853 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0018668411066755652
+Mean Best Reconstruction PSNR: 27.288925170898438
+Mean Final Reconstruction MSE: 0.0019397697178646922
+Mean Final Reconstruction PSNR: 27.12249755859375
+Mean INR fitting time: 14.936432600021362
+Mean number of epochs trained for: 2853.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.026751194149255753 | MSE: final: 0.02737293392419815 | PSNR: best: 15.726568222045898 | PSNR: final: 15.626787185668945 | Time: 18.984735250473022 | Epochs: 3762 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.026751194149255753
+Mean Best Reconstruction PSNR: 15.726568222045898
+Mean Final Reconstruction MSE: 0.02737293392419815
+Mean Final Reconstruction PSNR: 15.626787185668945
+Mean INR fitting time: 18.984735250473022
+Mean number of epochs trained for: 3762.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.008686293847858906 | MSE: final: 0.008870253339409828 | PSNR: best: 20.611656188964844 | PSNR: final: 20.520639419555664 | Time: 26.11284351348877 | Epochs: 5235 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.008686293847858906
+Mean Best Reconstruction PSNR: 20.611656188964844
+Mean Final Reconstruction MSE: 0.008870253339409828
+Mean Final Reconstruction PSNR: 20.520639419555664
+Mean INR fitting time: 26.11284351348877
+Mean number of epochs trained for: 5235.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.000837902829516679 | MSE: final: 0.0008927793242037296 | PSNR: best: 30.76806640625 | PSNR: final: 30.492557525634766 | Time: 19.490731716156006 | Epochs: 3782 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.000837902829516679
+Mean Best Reconstruction PSNR: 30.76806640625
+Mean Final Reconstruction MSE: 0.0008927793242037296
+Mean Final Reconstruction PSNR: 30.492557525634766
+Mean INR fitting time: 19.490731716156006
+Mean number of epochs trained for: 3782.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0008006816497072577 | MSE: final: 0.0008550988277420402 | PSNR: best: 30.965402603149414 | PSNR: final: 30.67983627319336 | Time: 19.130329370498657 | Epochs: 3703 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0008006816497072577
+Mean Best Reconstruction PSNR: 30.965402603149414
+Mean Final Reconstruction MSE: 0.0008550988277420402
+Mean Final Reconstruction PSNR: 30.67983627319336
+Mean INR fitting time: 19.130329370498657
+Mean number of epochs trained for: 3703.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.002789567457512021 | MSE: final: 0.0028741280548274517 | PSNR: best: 25.544631958007812 | PSNR: final: 25.414939880371094 | Time: 31.91892123222351 | Epochs: 6332 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.002789567457512021
+Mean Best Reconstruction PSNR: 25.544631958007812
+Mean Final Reconstruction MSE: 0.0028741280548274517
+Mean Final Reconstruction PSNR: 25.414939880371094
+Mean INR fitting time: 31.91892123222351
+Mean number of epochs trained for: 6332.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00016022074851207435 | MSE: final: 0.00016883011267054826 | PSNR: best: 37.95281219482422 | PSNR: final: 37.725502014160156 | Time: 19.65485692024231 | Epochs: 3819 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00016022074851207435
+Mean Best Reconstruction PSNR: 37.95281219482422
+Mean Final Reconstruction MSE: 0.00016883011267054826
+Mean Final Reconstruction PSNR: 37.725502014160156
+Mean INR fitting time: 19.65485692024231
+Mean number of epochs trained for: 3819.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0010361672611907125 | MSE: final: 0.0010858032619580626 | PSNR: best: 29.845703125 | PSNR: final: 29.642488479614258 | Time: 19.63242244720459 | Epochs: 3795 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0010361672611907125
+Mean Best Reconstruction PSNR: 29.845703125
+Mean Final Reconstruction MSE: 0.0010858032619580626
+Mean Final Reconstruction PSNR: 29.642488479614258
+Mean INR fitting time: 19.63242244720459
+Mean number of epochs trained for: 3795.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00017391501751262695 | MSE: final: 0.00018519809236750007 | PSNR: best: 37.59663009643555 | PSNR: final: 37.323638916015625 | Time: 16.192124843597412 | Epochs: 3113 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00017391501751262695
+Mean Best Reconstruction PSNR: 37.59663009643555
+Mean Final Reconstruction MSE: 0.00018519809236750007
+Mean Final Reconstruction PSNR: 37.323638916015625
+Mean INR fitting time: 16.192124843597412
+Mean number of epochs trained for: 3113.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0002489643229637295 | MSE: final: 0.0002681725309230387 | PSNR: best: 36.03862762451172 | PSNR: final: 35.715858459472656 | Time: 19.988362789154053 | Epochs: 3889 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0002489643229637295
+Mean Best Reconstruction PSNR: 36.03862762451172
+Mean Final Reconstruction MSE: 0.0002681725309230387
+Mean Final Reconstruction PSNR: 35.715858459472656
+Mean INR fitting time: 19.988362789154053
+Mean number of epochs trained for: 3889.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0003112677368335426 | MSE: final: 0.00032636444666422904 | PSNR: best: 35.06865692138672 | PSNR: final: 34.862972259521484 | Time: 13.599656820297241 | Epochs: 4020 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0003112677368335426
+Mean Best Reconstruction PSNR: 35.06865692138672
+Mean Final Reconstruction MSE: 0.00032636444666422904
+Mean Final Reconstruction PSNR: 34.862972259521484
+Mean INR fitting time: 13.599656820297241
+Mean number of epochs trained for: 4020.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.002034988487139344 | MSE: final: 0.0021145103964954615 | PSNR: best: 26.914382934570312 | PSNR: final: 26.74790382385254 | Time: 12.152915477752686 | Epochs: 4108 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.002034988487139344
+Mean Best Reconstruction PSNR: 26.914382934570312
+Mean Final Reconstruction MSE: 0.0021145103964954615
+Mean Final Reconstruction PSNR: 26.74790382385254
+Mean INR fitting time: 12.152915477752686
+Mean number of epochs trained for: 4108.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.001842403900809586 | MSE: final: 0.001923590200021863 | PSNR: best: 27.346153259277344 | PSNR: final: 27.15887451171875 | Time: 16.181928634643555 | Epochs: 3110 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.001842403900809586
+Mean Best Reconstruction PSNR: 27.346153259277344
+Mean Final Reconstruction MSE: 0.001923590200021863
+Mean Final Reconstruction PSNR: 27.15887451171875
+Mean INR fitting time: 16.181928634643555
+Mean number of epochs trained for: 3110.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.001642448827624321 | MSE: final: 0.0017233705148100853 | PSNR: best: 27.845081329345703 | PSNR: final: 27.636215209960938 | Time: 23.760173320770264 | Epochs: 3707 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.001642448827624321
+Mean Best Reconstruction PSNR: 27.845081329345703
+Mean Final Reconstruction MSE: 0.0017233705148100853
+Mean Final Reconstruction PSNR: 27.636215209960938
+Mean INR fitting time: 23.760173320770264
+Mean number of epochs trained for: 3707.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0013261158019304276 | MSE: final: 0.001400511129759252 | PSNR: best: 28.774187088012695 | PSNR: final: 28.53713607788086 | Time: 19.975200653076172 | Epochs: 3642 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0013261158019304276
+Mean Best Reconstruction PSNR: 28.774187088012695
+Mean Final Reconstruction MSE: 0.001400511129759252
+Mean Final Reconstruction PSNR: 28.53713607788086
+Mean INR fitting time: 19.975200653076172
+Mean number of epochs trained for: 3642.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0018038117559626698 | MSE: final: 0.0018874108791351318 | PSNR: best: 27.43808937072754 | PSNR: final: 27.241334915161133 | Time: 18.876781940460205 | Epochs: 3184 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0018038117559626698
+Mean Best Reconstruction PSNR: 27.43808937072754
+Mean Final Reconstruction MSE: 0.0018874108791351318
+Mean Final Reconstruction PSNR: 27.241334915161133
+Mean INR fitting time: 18.876781940460205
+Mean number of epochs trained for: 3184.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0021226273383945227 | MSE: final: 0.002206967445090413 | PSNR: best: 26.731264114379883 | PSNR: final: 26.562042236328125 | Time: 15.078577041625977 | Epochs: 2504 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0021226273383945227
+Mean Best Reconstruction PSNR: 26.731264114379883
+Mean Final Reconstruction MSE: 0.002206967445090413
+Mean Final Reconstruction PSNR: 26.562042236328125
+Mean INR fitting time: 15.078577041625977
+Mean number of epochs trained for: 2504.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.03705728054046631 | MSE: final: 0.03764593228697777 | PSNR: best: 14.311264991760254 | PSNR: final: 14.242819786071777 | Time: 14.711422681808472 | Epochs: 2900 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.03705728054046631
+Mean Best Reconstruction PSNR: 14.311264991760254
+Mean Final Reconstruction MSE: 0.03764593228697777
+Mean Final Reconstruction PSNR: 14.242819786071777
+Mean INR fitting time: 14.711422681808472
+Mean number of epochs trained for: 2900.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0019090053392574191 | MSE: final: 0.001979951513931155 | PSNR: best: 27.191926956176758 | PSNR: final: 27.03345489501953 | Time: 16.884894132614136 | Epochs: 3214 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0019090053392574191
+Mean Best Reconstruction PSNR: 27.191926956176758
+Mean Final Reconstruction MSE: 0.001979951513931155
+Mean Final Reconstruction PSNR: 27.03345489501953
+Mean INR fitting time: 16.884894132614136
+Mean number of epochs trained for: 3214.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.040033649653196335 | MSE: final: 0.04330319166183472 | PSNR: best: 13.975749015808105 | PSNR: final: 13.634800910949707 | Time: 18.889997720718384 | Epochs: 2658 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.040033649653196335
+Mean Best Reconstruction PSNR: 13.975749015808105
+Mean Final Reconstruction MSE: 0.04330319166183472
+Mean Final Reconstruction PSNR: 13.634800910949707
+Mean INR fitting time: 18.889997720718384
+Mean number of epochs trained for: 2658.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.001995180267840624 | MSE: final: nan | PSNR: best: 27.000179290771484 | PSNR: final: nan | Time: 27.634846210479736 | Epochs: 3036 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.001995180267840624
+Mean Best Reconstruction PSNR: 27.000179290771484
+Mean Final Reconstruction MSE: nan
+Mean Final Reconstruction PSNR: nan
+Mean INR fitting time: 27.634846210479736
+Mean number of epochs trained for: 3036.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: inf | MSE: final: nan | PSNR: best: -inf | PSNR: final: nan | Time: 50.833704233169556 | Epochs: 10000 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: inf
+Mean Best Reconstruction PSNR: -inf
+Mean Final Reconstruction MSE: nan
+Mean Final Reconstruction PSNR: nan
+Mean INR fitting time: 50.833704233169556
+Mean number of epochs trained for: 10000.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0022217759396880865 | MSE: final: 0.0022978715132921934 | PSNR: best: 26.532997131347656 | PSNR: final: 26.386741638183594 | Time: 14.542467594146729 | Epochs: 2741 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0022217759396880865
+Mean Best Reconstruction PSNR: 26.532997131347656
+Mean Final Reconstruction MSE: 0.0022978715132921934
+Mean Final Reconstruction PSNR: 26.386741638183594
+Mean INR fitting time: 14.542467594146729
+Mean number of epochs trained for: 2741.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.036888185888528824 | MSE: final: 0.03749532625079155 | PSNR: best: 14.33112621307373 | PSNR: final: 14.260229110717773 | Time: 11.758399248123169 | Epochs: 2507 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.036888185888528824
+Mean Best Reconstruction PSNR: 14.33112621307373
+Mean Final Reconstruction MSE: 0.03749532625079155
+Mean Final Reconstruction PSNR: 14.260229110717773
+Mean INR fitting time: 11.758399248123169
+Mean number of epochs trained for: 2507.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0018000320997089148 | MSE: final: 0.0018748852889984846 | PSNR: best: 27.44719696044922 | PSNR: final: 27.270252227783203 | Time: 17.70915699005127 | Epochs: 3343 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0018000320997089148
+Mean Best Reconstruction PSNR: 27.44719696044922
+Mean Final Reconstruction MSE: 0.0018748852889984846
+Mean Final Reconstruction PSNR: 27.270252227783203
+Mean INR fitting time: 17.70915699005127
+Mean number of epochs trained for: 3343.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0001682614383753389 | MSE: final: 0.00017716489674057811 | PSNR: best: 37.74015808105469 | PSNR: final: 37.5162239074707 | Time: 20.540921211242676 | Epochs: 3965 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0001682614383753389
+Mean Best Reconstruction PSNR: 37.74015808105469
+Mean Final Reconstruction MSE: 0.00017716489674057811
+Mean Final Reconstruction PSNR: 37.5162239074707
+Mean INR fitting time: 20.540921211242676
+Mean number of epochs trained for: 3965.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.001960806781426072 | MSE: final: 0.0020307507365942 | PSNR: best: 27.075653076171875 | PSNR: final: 26.92343521118164 | Time: 17.836796283721924 | Epochs: 3396 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.001960806781426072
+Mean Best Reconstruction PSNR: 27.075653076171875
+Mean Final Reconstruction MSE: 0.0020307507365942
+Mean Final Reconstruction PSNR: 26.92343521118164
+Mean INR fitting time: 17.836796283721924
+Mean number of epochs trained for: 3396.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00016510157729499042 | MSE: final: 0.0001725616166368127 | PSNR: best: 37.82249069213867 | PSNR: final: 37.630558013916016 | Time: 22.67609691619873 | Epochs: 4370 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00016510157729499042
+Mean Best Reconstruction PSNR: 37.82249069213867
+Mean Final Reconstruction MSE: 0.0001725616166368127
+Mean Final Reconstruction PSNR: 37.630558013916016
+Mean INR fitting time: 22.67609691619873
+Mean number of epochs trained for: 4370.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0016060617053881288 | MSE: final: 0.0017008711583912373 | PSNR: best: 27.942378997802734 | PSNR: final: 27.693286895751953 | Time: 19.16944932937622 | Epochs: 3467 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0016060617053881288
+Mean Best Reconstruction PSNR: 27.942378997802734
+Mean Final Reconstruction MSE: 0.0017008711583912373
+Mean Final Reconstruction PSNR: 27.693286895751953
+Mean INR fitting time: 19.16944932937622
+Mean number of epochs trained for: 3467.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0002649311791174114 | MSE: final: 0.00027782897814176977 | PSNR: best: 35.76866912841797 | PSNR: final: 35.562225341796875 | Time: 21.661168575286865 | Epochs: 3959 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0002649311791174114
+Mean Best Reconstruction PSNR: 35.76866912841797
+Mean Final Reconstruction MSE: 0.00027782897814176977
+Mean Final Reconstruction PSNR: 35.562225341796875
+Mean INR fitting time: 21.661168575286865
+Mean number of epochs trained for: 3959.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0019087530672550201 | MSE: final: 0.001973191974684596 | PSNR: best: 27.192501068115234 | PSNR: final: 27.04830551147461 | Time: 16.926133394241333 | Epochs: 3208 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0019087530672550201
+Mean Best Reconstruction PSNR: 27.192501068115234
+Mean Final Reconstruction MSE: 0.001973191974684596
+Mean Final Reconstruction PSNR: 27.04830551147461
+Mean INR fitting time: 16.926133394241333
+Mean number of epochs trained for: 3208.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.042681217193603516 | MSE: final: 0.04335865005850792 | PSNR: best: 13.697632789611816 | PSNR: final: 13.629241943359375 | Time: 18.14879083633423 | Epochs: 2501 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.042681217193603516
+Mean Best Reconstruction PSNR: 13.697632789611816
+Mean Final Reconstruction MSE: 0.04335865005850792
+Mean Final Reconstruction PSNR: 13.629241943359375
+Mean INR fitting time: 18.14879083633423
+Mean number of epochs trained for: 2501.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: inf | MSE: final: nan | PSNR: best: -inf | PSNR: final: nan | Time: 60.152170181274414 | Epochs: 10000 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: inf
+Mean Best Reconstruction PSNR: -inf
+Mean Final Reconstruction MSE: nan
+Mean Final Reconstruction PSNR: nan
+Mean INR fitting time: 60.152170181274414
+Mean number of epochs trained for: 10000.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.000891156611032784 | MSE: final: 0.0009363454882986844 | PSNR: best: 30.500459671020508 | PSNR: final: 30.285640716552734 | Time: 23.90778398513794 | Epochs: 4074 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.000891156611032784
+Mean Best Reconstruction PSNR: 30.500459671020508
+Mean Final Reconstruction MSE: 0.0009363454882986844
+Mean Final Reconstruction PSNR: 30.285640716552734
+Mean INR fitting time: 23.90778398513794
+Mean number of epochs trained for: 4074.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.00018200675549451262 | MSE: final: 0.00019200018141418695 | PSNR: best: 37.39912414550781 | PSNR: final: 37.16698455810547 | Time: 25.92033314704895 | Epochs: 4908 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.00018200675549451262
+Mean Best Reconstruction PSNR: 37.39912414550781
+Mean Final Reconstruction MSE: 0.00019200018141418695
+Mean Final Reconstruction PSNR: 37.16698455810547
+Mean INR fitting time: 25.92033314704895
+Mean number of epochs trained for: 4908.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0011379424249753356 | MSE: final: 0.0012002075091004372 | PSNR: best: 29.438798904418945 | PSNR: final: 29.20743751525879 | Time: 28.76478362083435 | Epochs: 5611 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0011379424249753356
+Mean Best Reconstruction PSNR: 29.438798904418945
+Mean Final Reconstruction MSE: 0.0012002075091004372
+Mean Final Reconstruction PSNR: 29.20743751525879
+Mean INR fitting time: 28.76478362083435
+Mean number of epochs trained for: 5611.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0003554010472726077 | MSE: final: 0.0003711037279572338 | PSNR: best: 34.49281311035156 | PSNR: final: 34.30504608154297 | Time: 25.83199119567871 | Epochs: 5017 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0003554010472726077
+Mean Best Reconstruction PSNR: 34.49281311035156
+Mean Final Reconstruction MSE: 0.0003711037279572338
+Mean Final Reconstruction PSNR: 34.30504608154297
+Mean INR fitting time: 25.83199119567871
+Mean number of epochs trained for: 5017.0
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+TRAIN IMAGE 1656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png | MSE: best: 0.0001766083005350083 | MSE: final: 0.00018342825933359563 | PSNR: best: 37.52989196777344 | PSNR: final: 37.36533737182617 | Time: 19.33202075958252 | Epochs: 3741 | Learning Rate: 0.0019924406343203994 | maxPoints: 42436 | Resolution: (4258, 4258).
+SUMMARY METRICS for TRAIN Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 1
+Mean Best Reconstruction MSE: 0.0001766083005350083
+Mean Best Reconstruction PSNR: 37.52989196777344
+Mean Final Reconstruction MSE: 0.00018342825933359563
+Mean Final Reconstruction PSNR: 37.36533737182617
+Mean INR fitting time: 19.33202075958252
+Mean number of epochs trained for: 3741.0
