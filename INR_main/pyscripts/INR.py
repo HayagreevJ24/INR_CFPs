@@ -12,6 +12,8 @@ import numpy as np
 import matplotlib
 import traceback
 
+import torchvision.io
+
 matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pixel data to buffer, HPC does not have GUI backend.
 import matplotlib.pyplot as plt
 from modules import models
@@ -26,6 +28,7 @@ import argparse
 from pathlib import Path
 import torch._dynamo
 torch._dynamo.config.allow_unspec_int_on_nn_module = True
+import torch.nn.functional as F
 import tqdm as tqdm
 
 # Configure remaining matplotlib settings
@@ -265,7 +268,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # TODO: Removed for the sake of testing large gamma for RBF, reimplement with LR Range test
         learningRate = utils_local.LRFunction(H)
-        maxPoints = 206 ** 2
+        maxPoints = 425 ** 2
         optim = torch.optim.Adam(lr=learningRate, params=model.named_parameters())
 
         # schedulerObject = LRSchedulerObject(0.1, 500, maxEpochs)
@@ -274,33 +277,51 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # To eliminate spectral bias in MSE loss, include data about edges in the loss function.
         # Step 5a: Compute the Scharr gradients (x edges and y edges)
-        if useScharr:
+        if True:
+            # 1. AGGRESSIVELY MASK THE OUTER BOUNDARY
+            # Kill the outer 30 pixels of the image tensor to eliminate the camera frame entirely
+            gt[:, :, :30, :] = 0.0
+            gt[:, :, -30:, :] = 0.0
+            gt[:, :, :, :30] = 0.0
+            gt[:, :, :, -30:] = 0.0
+
             scharrX = torch.tensor([
                 [-3, 0, 3],
                 [-10, 0, 10],
                 [-3, 0, 3]
-            ], dtype=torch.float32, device=device) # (shape 3, 3)
+            ], dtype=torch.float32, device=device) # shape (3, 3)
             scharrY = scharrX.T
             # Reshape the filters to (1, 1, 3, 3) so convolution is applied correctly, resulting in one output.
             scharrX = scharrX.reshape((1, 1, 3, 3))
             scharrY = scharrY.reshape((1, 1, 3, 3))
             # Then, average the channels to obtain a grayscale image.
             # gt.shape is (T, C, H, W)
-            gt_greyScale = gt.mean(dim=1, keepdim=True) # shape (T, 1, H, W)
+            gt_greyScale = gt.mean(dim=1, keepdim=True) # (T, 1, H, W)
             # Now, compute the gradients
+            gt_dx = torch.conv2d(gt_greyScale, scharrX, padding="same") # (T, 1, H, W)
+            gt_dy = torch.conv2d(gt_greyScale, scharrY, padding="same") # (T, 1, H, W)
 
-            gt_dx = torch.conv2d(gt_greyScale, scharrX, padding="same") # shape (T, 1, H, W)
-            gt_dy = torch.conv2d(gt_greyScale, scharrY, padding="same") # shape (T, 1, H, W)
-            gt_grad = torch.cat([gt_dx, gt_dy], dim=1)        # shape (T, 2, H, W)
+            # 2. WIDEN THE EROSION MASK so the retinal boundary disappears
+            # It shouldn't be the largest scharr gradient.
+            retina_mask = (gt_greyScale > 0.05).float()
+            # Kernel size 61 with padding 30 aggressively eats inward
+            eroded_mask = -F.max_pool2d(-retina_mask, kernel_size=51, stride=1, padding=25)
+
+            gt_dx = gt_dx * eroded_mask
+            gt_dy = gt_dy * eroded_mask
+
+            gt_grad = torch.cat([gt_dx, gt_dy], dim=1)
 
         # Step 5b: Generate INR targets and coordinates
         # Get coords
         fullCoords = genCoordinates(W, H)  # Shape: (1, H * W, 2)
         # Reshape the gt
         groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # shape (T, H * W, C)
-        if useScharr:
+        if True:
             gt_grad = gt_grad.permute(0, 2, 3, 1).reshape(T, H * W, 2)     # shape (T, H * W, 2)
-            model.init_weights(imageGradient=gt_grad)
+            gt_grad_visualize = gt_grad.reshape(H, W, 2).permute(2, 0, 1).cpu() # (2, H, W)
+            torchvision.io.write_png((torch.clip(gt_grad_visualize.norm(dim=0, keepdim=True), 0, 1) * 255).to(dtype=torch.uint8), "scharr_mask_visualiztion.png")
+            model.init_weights_wrapper(gt_grad) # Dynamically reinitialize the RBF kernel's weights using the wrapper. Comment this out to use static mu init.
 
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # Step 6: Reconstruction setup for the image
