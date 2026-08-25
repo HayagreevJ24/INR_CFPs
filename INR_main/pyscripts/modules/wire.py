@@ -2,6 +2,7 @@
 from typing import Any
 
 import torch
+
 from . import AbstractINRNetwork
 from torch import nn
 from . import gauss
@@ -223,12 +224,22 @@ class INR(AbstractINRNetwork):
 
         self.net = nn.Sequential(*net)
 
+        # Set up and register forward hooks for activation scaling
+        self.scaleFactor = nn.Parameter(torch.full((self.hidden_layers + 1, ), 3.75), requires_grad=True)
+        def getHook(layerIdx):
+            def hook(module, inTensor, outTensor):
+                return outTensor * self.scaleFactor[layerIdx]
+            return hook
+        for i, layer in enumerate(self.net):
+            if isinstance(layer, RealWIRELayer):
+                # Attach the hook that scales by the appropriate scale factor
+                layer.register_forward_hook(getHook(i))
+
+
+
         # Load the state dict of prior if available
         super().load_from_prior()
 
-        # TODO: remove, skip connections test
-        self.skipWeight = nn.Parameter(torch.tensor(1.0))
-        self.register_buffer("skip_weight", self.skipWeight)
 
     def init_coords(self, coordsIn):
         """
@@ -243,30 +254,50 @@ class INR(AbstractINRNetwork):
                 # Invoke the change image resolution method for each module
                 thisModule.init_coords(coordsIn)
 
+    @torch.no_grad()
+    def init_weights_wrapper(self, imageGrad):
+        """
+        Calculates the data-aware initialization ONCE, and clones it across all
+        depth layers to guarantee spatial alignment of the RBF gates.
+        """
+        shared_mu = None
+        shared_gamma = None
+
+        for thisModule in self.net.modules():
+            if isinstance(thisModule, neuronLocalizationRBF.RBFKernel):
+                # Only sample the Scharr gradients for the very first layer
+                if shared_mu is None:
+                    shared_mu, shared_gamma = thisModule.init_weights(thisModule.d, thisModule.anisotropic, imageGrad)
+
+                # Force all layers to perfectly align with the first layer's geometry
+                thisModule.mu.copy_(shared_mu)
+                thisModule.gamma.copy_(shared_gamma)
+
     def forward(self, coords: torch.Tensor) -> torch.Tensor:
+        # Forward pass 1: direct inference, no skip connections or intermediate scaling
         output = self.net(coords)
         if self.complex:
             return torch.real(output)
         else:
             return output
+        # Forward pass 2: Skip connections test
+        # TODO: remove, skip connections test
+        prevLayerGatedAct = coords
+        incomingSkipAct1 = None
+        incomingSkipAct2 = None
+        for i in range(len(self.net)):
+            if i == 0:
+                prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+            if i == 1:
+                prevLayerGatedAct, incomingSkipAct1 = self.net[i](prevLayerGatedAct)
+            if i == 2:
+                prevLayerGatedAct, incomingSkipAct2 = self.net[i](prevLayerGatedAct)
+            if i == 3:
+                prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+            if i == 4:
+                prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
+                prevLayerGatedAct += self.skipWeight * incomingSkipAct1
+            if i == 5:
+                prevLayerGatedAct = self.net[i](prevLayerGatedAct)
 
-        # # TODO: remove, skip connections test
-        # prevLayerGatedAct = coords
-        # incomingSkipAct1 = None
-        # incomingSkipAct2 = None
-        # for i in range(len(self.net)):
-        #     if i == 0:
-        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
-        #     if i == 1:
-        #         prevLayerGatedAct, incomingSkipAct1 = self.net[i](prevLayerGatedAct)
-        #     if i == 2:
-        #         prevLayerGatedAct, incomingSkipAct2 = self.net[i](prevLayerGatedAct)
-        #     if i == 3:
-        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
-        #     if i == 4:
-        #         prevLayerGatedAct, _ = self.net[i](prevLayerGatedAct)
-        #         prevLayerGatedAct += self.skipWeight * incomingSkipAct1
-        #     if i == 5:
-        #         prevLayerGatedAct = self.net[i](prevLayerGatedAct)
-        #
-        # return prevLayerGatedAct
+        return prevLayerGatedAct

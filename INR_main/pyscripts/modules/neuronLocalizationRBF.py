@@ -32,7 +32,7 @@ class RBFKernel(nn.Module):
         return coords
 
 
-    def init_weights(self, d, anisotropic:bool, imageGrad: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def init_weights(self, d, anisotropic:bool, imageGrad: torch.Tensor | None) -> tuple[torch.Tensor, torch.Tensor]:
         """
         Initializes the center (mu) and spread (gamma) parameters for the RBF.
         - mu is initialized in a grid normalized grid of dimensions sqrt(d), sqrt(d), which scales to patchify the larger image space.
@@ -40,7 +40,11 @@ class RBFKernel(nn.Module):
         - gamma is pulled from a gaussian distribution
         """
 
-        mu_init_type = "dynamic" # dynamic uses the image gradients, center inits all to zero, meshgrid inits all to [-1, 1]^2
+        if imageGrad is not None:
+            mu_init_type = "dynamic" # dynamic uses the image gradients, center inits all to zero, meshgrid inits all to [-1, 1]^2
+        else:
+            # specify init behavior here
+            mu_init_type = "meshgrid"
 
         # Find the dimensions of the neuron coordinate grid (neuronPatches), dW and dH
         dW = d
@@ -59,26 +63,33 @@ class RBFKernel(nn.Module):
         else:
             # dynamic initialization
             # grad has shape (1, H * W, 2) containing dx, dy for images
-            imageSize = int(imageGrad.shape[1] ** 0.5) # eg: 4258
-            coords = self.genCoordinates(imageSize, imageSize) # (1, W * H, 2)
-            grad_norm = torch.linalg.norm(imageGrad, dim=-1, keepdim=False).squeeze(0) # (H * W)
-            grad_pdf = grad_norm/grad_norm.sum()
+            imageSize = int(imageGrad.shape[1] ** 0.5)  # eg: 4258
+            coords = self.genCoordinates(imageSize, imageSize)  # (1, W * H, 2)
+            grad_norm = torch.linalg.norm(imageGrad, dim=-1, keepdim=False).squeeze(0)  # (H * W)
+
+            K = min(2**24, grad_norm.numel())
+            topk_vals, topk_indices = torch.topk(grad_norm, k=K)
+            topk_pdf = topk_vals / topk_vals.sum()
 
             """
             1. Choose d indices (with or without replacement from the probability distribution), grad_pdf, 
             2. Read off those d indices from coords, like this: coords[:, indices, :]
             3. Those indices will become the mu init location
             """
+
+            sampled_subset_indices = torch.multinomial(topk_pdf, d, replacement=False)
+
+            sampled_indices = topk_indices[sampled_subset_indices].cpu()
+
             # need mu of size (1, d, 2)
-            sampled_indices = torch.multinomial(grad_pdf, d, grad_pdf.numel() < d)
-            mu = coords[:, sampled_indices, :] # (1, d, 2)
+            mu = coords[:, sampled_indices, :]
 
         mu = torch.permute(mu, (0, 2, 1)).unsqueeze(0).contiguous() # (1, 1, 2, d) mu_x and mu_y for d neurons along dim = 3
         if anisotropic:
             # Need 2 gammas for 2 directions (x and y)
-            gamma = torch.full((1, 1, 2, d), fill_value=7.5)
+            gamma = torch.full((1, 1, 2, d), fill_value=6.5)
         else:
-            gamma = torch.full((1, 1, 1, d), fill_value=7.5)
+            gamma = torch.full((1, 1, 1, d), fill_value=6.5)
 
         return mu, gamma
 
@@ -90,6 +101,14 @@ class RBFKernel(nn.Module):
         # Move it to the device retroactively
         self.perNeuronCoords = self.perNeuronCoords.to(device=self.mu.device)
 
+    @torch.no_grad()
+    def init_weights_caller(self, imageGrad: torch.Tensor):
+        # Resets the mu and gamma for each new image
+        mu_new, gamma_new = self.init_weights(self.d, self.anisotropic, imageGrad)
+        self.mu.copy_(mu_new)
+        self.gamma.copy_(gamma_new)
+
+
 
     def __init__(self, d: int, anisotropic: bool=True, trainable:bool=True):
         super().__init__()
@@ -98,17 +117,19 @@ class RBFKernel(nn.Module):
         # Ensure it is moved to cuda by registering it in the buffer.
         self.register_buffer('coords', self.perNeuronCoords, persistent=False)
 
-        self.mu, self.gamma = self.init_weights(d, anisotropic)
+        mu, gamma = self.init_weights(d, anisotropic, None) # mu and gamma are meshgrid/center init'ed here, need to call init_weights again to initialize per image if dynamic init is needed.
         self.anisotropic = anisotropic
+        self.d = d
+        self.trainable = trainable
 
         # Make the parameters trainable if needed
         if trainable:
-            self.mu = nn.Parameter(self.mu, requires_grad=True)
-            self.gamma = nn.Parameter(self.gamma, requires_grad=False)
+            self.mu = nn.Parameter(mu, requires_grad=True)
+            self.gamma = nn.Parameter(gamma, requires_grad=True)
         else:
             # If they are not instantiated as parameters, register them in the module buffer so they are handled properly.
-            self.register_buffer('mu', self.mu, persistent=True)
-            self.register_buffer('gamma', self.gamma, persistent=True)
+            self.register_buffer('mu', mu, persistent=True)
+            self.register_buffer('gamma', gamma, persistent=True)
 
     def forward(self) -> torch.Tensor:
         # The forward method does not expect any parameters: it starts from the static lookup table

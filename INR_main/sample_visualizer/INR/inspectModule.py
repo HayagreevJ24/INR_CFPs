@@ -4,7 +4,6 @@ import numpy as np
 import torchvision.io
 from PIL import Image
 
-
 def genCoordinates(W, H) -> torch.Tensor:
     xCo = torch.linspace(-1, 1, W)
     yCo = torch.linspace(-1, 1, H)
@@ -13,7 +12,8 @@ def genCoordinates(W, H) -> torch.Tensor:
     return coordinates
 
 
-INRWeights = torch.load("1656_model.pth", map_location="cpu")
+
+INRWeights = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/sample_visualizer/INR/1656_model.pth", map_location="cpu")
 
 import torch
 import torchvision
@@ -98,17 +98,20 @@ gammas = torch.cat(gammas)
 print(gammas.shape)
 getHeatMap(mus.cuda(), gammas.cuda(), "/home/hayagjey/Desktop/INR_CFPs/INR_main/sample_visualizer/INR/1656_reconstruction.png")
 
-print(INRWeights["_orig_mod.skip_weight"])
+
+
+
 # Pass the dictionary values directly as a list of arrays, and keys as labels
 plt.boxplot(list(weightDict.values()), tick_labels=list(weightDict.keys()))
 
 # Rotate labels so they don't overlap on the X-axis
 plt.xticks(rotation=45, ha='right')
 plt.tight_layout()
+plt.savefig("mu_boxplot.png")
 plt.show()
 plt.clf()
 
-
+print(INRWeights['_orig_mod.scaleFactor'])
 
 # Visualize the localization heatmap for a neuron
 # layerNumber = 1  # 0..4

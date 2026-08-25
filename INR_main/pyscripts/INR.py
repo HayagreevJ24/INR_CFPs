@@ -54,7 +54,7 @@ torch.device(device)
 nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
 saveTest = True
 saveVal = True
@@ -75,12 +75,12 @@ maxPoints = 206 ** 2
 # Learning Rate defined in image loop (needs to be adjusted per image)
 # Gabor filter constants.
 # We suggest omega0 = 4 and sigma0 = 4 for denoising, and omega0=20, sigma0=30 for image representation
-omega_0 = 10
-s_0 = 30
+omega_0 = 20
+s_0 = 10
 parallelProcessingCount = 1 # NOTE: DO NOT CHANGE THIS - if you need to, move the model instantiation inside the worker.
 # Network parameters
-hiddenLayers = 4   # Number of Hidden Layers in the MLP
-hiddenFeatures = 192   # Number of perceptron units per Hidden Layer
+hiddenLayers = 5   # Number of Hidden Layers in the MLP
+hiddenFeatures = 384   # Number of perceptron units per Hidden Layer
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -212,7 +212,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # Step 2. Produce Images (no need to crop them, Automorph has cropped them already)
         # Representation invariant: if batchImages = True, then imagePath is a list[str]. If batchImages is false, then imagePath is a singe string path.
         if not batchImages:
-            img_numpy = np.array(Image.open(imagePath), dtype=np.uint8) # Loads one image into a numpy array
+            img_numpy = np.array(Image.open(imagePath), dtype=np.uint8)[..., :3] # Loads one image into a numpy array
             H, W, C = img_numpy.shape
             T = 1 # Not batching images
             img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float()/255.0 # (C, H, W) and normalize to float32 tensor
@@ -268,7 +268,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # If there are fewer pixels in image than sampling count, look at all the pixels per epoch.
         # TODO: Removed for the sake of testing large gamma for RBF, reimplement with LR Range test
         learningRate = utils_local.LRFunction(H)
-        maxPoints = 425 ** 2
+        maxPoints = 206 ** 2
         optim = torch.optim.Adam(lr=learningRate, params=model.named_parameters())
 
         # schedulerObject = LRSchedulerObject(0.1, 500, maxEpochs)
@@ -280,11 +280,6 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         if True:
             # 1. AGGRESSIVELY MASK THE OUTER BOUNDARY
             # Kill the outer 30 pixels of the image tensor to eliminate the camera frame entirely
-            gt[:, :, :30, :] = 0.0
-            gt[:, :, -30:, :] = 0.0
-            gt[:, :, :, :30] = 0.0
-            gt[:, :, :, -30:] = 0.0
-
             scharrX = torch.tensor([
                 [-3, 0, 3],
                 [-10, 0, 10],
@@ -297,6 +292,10 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             # Then, average the channels to obtain a grayscale image.
             # gt.shape is (T, C, H, W)
             gt_greyScale = gt.mean(dim=1, keepdim=True) # (T, 1, H, W)
+            gt_greyScale[:, :, :10, :] = 0.0
+            gt_greyScale[:, :, -10:, :] = 0.0
+            gt_greyScale[:, :, :, :10] = 0.0
+            gt_greyScale[:, :, :, -10:] = 0.0
             # Now, compute the gradients
             gt_dx = torch.conv2d(gt_greyScale, scharrX, padding="same") # (T, 1, H, W)
             gt_dy = torch.conv2d(gt_greyScale, scharrY, padding="same") # (T, 1, H, W)
@@ -319,9 +318,12 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         groundTruth = gt.permute(0, 2, 3, 1).reshape(T, H * W, C) # shape (T, H * W, C)
         if True:
             gt_grad = gt_grad.permute(0, 2, 3, 1).reshape(T, H * W, 2)     # shape (T, H * W, 2)
+            if T != 1:
+                # Sum the gradients acros all batched images
+                gt_grad = gt_grad.sum(0).unsqueeze(0) # shape (1, H * W, 2)
             gt_grad_visualize = gt_grad.reshape(H, W, 2).permute(2, 0, 1).cpu() # (2, H, W)
             torchvision.io.write_png((torch.clip(gt_grad_visualize.norm(dim=0, keepdim=True), 0, 1) * 255).to(dtype=torch.uint8), "scharr_mask_visualiztion.png")
-            model.init_weights_wrapper(gt_grad) # Dynamically reinitialize the RBF kernel's weights using the wrapper. Comment this out to use static mu init.
+            # model.init_weights_wrapper(gt_grad) # Dynamically reinitialize the RBF kernel's weights using the wrapper. Comment this out to use static mu init.
 
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
         # Step 6: Reconstruction setup for the image
@@ -431,7 +433,6 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
                 # 1. The Step Down: Cut the learning rate by 10x for precision mapping
                 for param_group in optim.param_groups:
                     param_group['lr'] /= 10.0
-
                 # 2. The Memory Wipe: Destroy Adam's low-frequency momentum hangover
                 optim.state.clear()
             elif epoch == 2000:
@@ -608,12 +609,12 @@ def logINRs(nodeNumber=0, verbose=False):
                 # Re-save the database after exception occurs
                 INRDBObject.to_pkl(visualizer)
 
-                plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
-                plt.xlabel("Epochs")
-                plt.ylabel("PSNR (dB)")
-                plt.title(f"PSNR history curve for image {index}")
-                plt.savefig(f"PSNRHistory_{index}.png")
-                plt.clf()
+                # plt.plot(np.arange(thisEpochs), PSNRHistory.cpu())
+                # plt.xlabel("Epochs")
+                # plt.ylabel("PSNR (dB)")
+                # plt.title(f"PSNR history curve for image {index}")
+                # plt.savefig(f"PSNRHistory_{index}.png")
+                # plt.clf()
 
 #-----------------------------------------------------------------------------------------------------------------------------------------------------------------------         
 # FINAL WORKFLOW - MAIN FUNCTION
@@ -741,10 +742,10 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
-
-    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png"]
-    allIndices = [1656]
-    allModes = ["train"]
+    #
+    # allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/dr/eyePACS_test_106_left_val_dr_severity2.png"]
+    # allIndices = [1302]
+    # allModes = ["train"]
 
 
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
@@ -780,7 +781,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
             "W": -1,
             "H": -1,
             "anisotropic": True,
-            "trainable": True
+            "trainable": False
         },
         bias=True,
         complex=False,
@@ -788,7 +789,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path=None
+        prior_path='/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5.pth'
     )
 
     model.to(device)
