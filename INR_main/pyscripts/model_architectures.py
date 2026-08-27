@@ -13,7 +13,9 @@ from torch import Tensor
 import utils_local
 import torch.nn as nn
 
-# Set PyTorch Device for Hardware Acceleration
+from modules.ICN import ICN
+
+ # Set PyTorch Device for Hardware Acceleration
 # Set PyTorch Device for Hardware Acceleration - This has been planned out with redundancy on the HPC cluster.
 device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
@@ -397,7 +399,7 @@ class DownstreamModel(nn.Module):
     Composition of encoder and classifier for simplified interface during training and evaluation phase.
     """
 
-    def __init__(self, encoderModel: DeepSetEncoder | Encoder, classifierModel: FCClassifier | ProbeClassifier):
+    def __init__(self, encoderModel: DeepSetEncoder | Encoder | ICN, classifierModel: FCClassifier | ProbeClassifier):
         super(DownstreamModel, self).__init__()
         self.encoderModel = encoderModel
         self.classifierModel = classifierModel

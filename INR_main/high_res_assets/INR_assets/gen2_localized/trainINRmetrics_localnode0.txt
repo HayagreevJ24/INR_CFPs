@@ -1,0 +1,8 @@
+
+
+------------INR FITTING RUN TRAINING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 30000
+Pooled End Index: 33867
+-----------------------------------------------------------------

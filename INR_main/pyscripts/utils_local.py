@@ -163,9 +163,9 @@ def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeT
                     case "pickle":
                         (dbSub := dbRoot / "active_config_db").mkdir(exist_ok=True)
                         return dbSub
-                    case "none":
+                    case None:
                         return dbRoot
-                    case _: raise ValueError("Illegal database sub type: expected one of 'models', 'rec', 'tensors', or 'pickle', got {DBsub} instead.")
+                    case _: raise ValueError(f"Illegal database sub type: expected one of 'models', 'rec', 'tensors', or 'pickle', got {DBsub} instead.")
 
             case "metrics":
                 match stage:

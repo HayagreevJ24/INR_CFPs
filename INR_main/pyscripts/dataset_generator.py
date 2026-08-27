@@ -15,9 +15,9 @@ The following dataloader generation capabilities are provided for the class:
 3) Baseline classifier
 
 """
+import math
 # Important Imports
 import warnings
-from mmap import MAP_SHARED
 from pathlib import Path
 import random
 from typing import MutableSequence
@@ -28,7 +28,6 @@ import torchvision
 from PIL import Image
 # PyTorch API
 import torch
-from torch._C import dtype
 from tqdm import tqdm
 
 from torch.utils.data import DataLoader, Dataset
@@ -610,12 +609,20 @@ class DatasetDB:
         # Use this for weight or activation space
 
         if pipelineConfig["pipelineType"] == "INR":
-            trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                             prefetch_factor=None)
-            testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                            prefetch_factor=None)
-            valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                           prefetch_factor=None)
+            if pipelineConfig["modality"] == "weights" or pipelineConfig["modality"] == "activations":
+                trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                                 prefetch_factor=None)
+                testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                                prefetch_factor=None)
+                valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
+                                               prefetch_factor=None)
+            elif pipelineConfig["modality"] == "weights_gridLocalized":
+                trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=12, pin_memory=True,
+                                                 prefetch_factor=8)
+                testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=False, num_workers=12, pin_memory=True,
+                                                prefetch_factor=8)
+                valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=False, num_workers=4, pin_memory=True,
+                                               prefetch_factor=8)
         elif pipelineConfig["pipelineType"] == "baselineUpsampled":
             # Instantiate dataloader objects
             # pin_memory=True enables fast async GPU transfer for CPU tensors
@@ -803,6 +810,82 @@ class DatasetDB:
 # _______________________________________________________________________________________________
 # Part 2a: Implement the Encoder + Classifier data loader.
 class EncClassDataset(Dataset):
+
+
+    @staticmethod
+    # helper for processWeights_gridLocalized
+    def genCoordinates(W, H) -> torch.Tensor:
+        """
+        Generates normalized coordinate tensors for initializing the kernel.
+        """
+        xFlat = torch.linspace(-1, 1, W) # (W, )
+        yFlat = torch.linspace(-1, 1, H) # (H, )
+        xMesh, yMesh = torch.meshgrid([xFlat, yFlat], indexing="xy") # (H, W), (H, W)
+        # flatten them again (row major form)
+        xMesh = xMesh.reshape(-1, 1) # (H * W, 1)
+        yMesh = yMesh.reshape(-1, 1) # (H * W, 1)
+        # Stack them into the final coordinate tensor
+        coords = torch.cat((xMesh, yMesh), dim=1)[torch.newaxis, ...] # (1, W * H , 2)
+        return coords
+
+    def processWeights_gridLocalized(self, INRWeightFilePath: str) -> torch.Tensor:
+        """
+        Processes INR weights from the RBF setup with the grid centers and spreads provided.
+        The centers of the RBF kernel must hold up under the following assumptions:
+        1. The centers are initialized on a regular grid and stay with this initialization (i.e., they are not trainable)
+        2. Corresponding neuron positions of all layers use the same centers. The initialization is locked between layers, so the weights from all layers can be stacked along the feature dimension.
+
+        Output: tensor of size (n, d_h, d_w), cpu bound.
+        Where n = (d + 1) * (l) * 2 if activation function is wire, else n = (d + 1) * l
+
+        Example naming scheme for dict keys (wire):
+        '_orig_mod.net.i.sineLayer.linear.weight' (d, d)
+        '_orig_mod.net.i.sineLayer.linear.bias' (d, )
+        '_orig_mod.net.i.gaussLayer.linear.weight', (d, d)
+        '_orig_mod.net.i.gaussLayer.linear.bias', (d, )
+        '_orig_mod.net.i.RBFKernel.mu', (1, 1, 2, d)
+        '_orig_mod.net.i.RBFKernel.gamma' (1, 1, 2, d)
+        i = 1 ... l
+        """
+
+        stateDict = torch.load(INRWeightFilePath, map_location="cpu")
+
+        # mu (grid positions) of neurons, fixed. arbitrarily pick any layer to read it.
+        mu = stateDict['_orig_mod.net.1.RBFKernel.mu'].squeeze().T # (d, 2) x and y coords
+        # generate a fresh grid of coordinates to orient the neurons
+        d = mu.shape[0]
+        dW = d
+        dH = 1
+        for i in range(math.isqrt(d), 0, -1):
+            if d % i == 0:
+                dW = i
+                dH = d // i
+                break
+            # eg: with d = 384, dW = 16, dH = 24
+
+        if self.activationFunction == "wire":
+            lastLayerParameterCount = 4 if "gaussLayer" in list(stateDict.keys())[-1] else 2
+            nHidden = ((len(stateDict.keys()) - lastLayerParameterCount) // 6) - 1  # divide by 4 since one wire layer has 6 params: gauss w, gauss b, sine w, sine b, mu, and gamma and subtract one to exclude the first layer that maps coords to hidden states
+            allFeatures = []
+            # Iterate through the layers and concatenate (n, d) features
+            for layerIdx in range(1, nHidden + 1):
+                sineLayer_w = stateDict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.weight"]  # (d, d)
+                sineLayer_b = stateDict[f"_orig_mod.net.{layerIdx}.sineLayer.linear.bias"][..., torch.newaxis]  # (d, 1)
+                gaussLayer_w = stateDict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.weight"]  # (d, d)
+                gaussLayer_b = stateDict[f"_orig_mod.net.{layerIdx}.gaussLayer.linear.bias"][..., torch.newaxis]  # (d, 1)
+                layerFeatures = torch.cat([sineLayer_w, sineLayer_b, gaussLayer_w, gaussLayer_b], dim=1) # (d, 2d + 1)
+                allFeatures.append(layerFeatures)
+
+            layerTensor = torch.cat(allFeatures, dim=1).T # (n, d)
+            # permute to align with the grid, then can reshape
+            layerTensor = layerTensor.reshape(layerTensor.shape[0], dH, dW)
+            # (n, dH, dW)
+            return layerTensor
+        elif self.activationFunction == "siren":
+            raise NotImplementedError
+        else:
+            raise ValueError(f"Unrecognized activation function passed to INR dataset class: {self.activationFunction}. Expected one of 'siren', 'wire'.")
+
     def stackWeights(self, INRWeightFilePaths: list[str]) -> dict[str, torch.Tensor]:
         """
         Processes INR weights for a batch of images.
@@ -985,6 +1068,9 @@ class EncClassDataset(Dataset):
             # Eager loading
             INRTensorArr = list(map(self.processWeights, tqdm(self.INRWeightPathArr, unit="INR Tensors", desc=f"Loading and processing weights on CPU (pinned for GPU transfer)")))
             self.INRTensors = torch.stack(INRTensorArr, dim=0)
+        elif self.nonBaselineOption == "weights_gridLocalized":
+            # Lazy loading performed in __getitem__
+            pass
         elif self.nonBaselineOption == "activations":
             # INR Tensors are generated inside the training loop, not in the dataloader or dataset.
             # The only task delegated to the dataloader is the quick stacking of weights
@@ -1014,6 +1100,8 @@ class EncClassDataset(Dataset):
             # Outsource probing to the training loop: Just return the INR index directly
             thisX = index
             # thisX = self.processActivations(self.INRWeightPathArr[index])
+        elif self.nonBaselineOption == "weights_gridLocalized":
+            thisX = self.processWeights_gridLocalized(self.INRWeightPathArr[index])
         thisY = self.yTensor[index]
         thisPath = self.imagePaths[index]
         thisImageKey = self.INRImageKeys[index]

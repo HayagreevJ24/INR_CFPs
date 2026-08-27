@@ -86,7 +86,7 @@ hiddenFeatures = 384   # Number of perceptron units per Hidden Layer
 # Settings for reproducibility
 torch.backends.cudnn.deterministic = False
 torch.backends.cudnn.benchmark = False
-torch.set_float32_matmul_precision('highest')
+torch.set_float32_matmul_precision('high')
 
 
 # Set metrics generation hyperparameters
@@ -119,7 +119,7 @@ def getDirs(mode:str) -> tuple:
         DBDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", None, None, nodeType)
         modelDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "models", nodeType)
         reconstructionDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "rec", nodeType)
-        imageTensorDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "imageTensors", nodeType)
+        imageTensorDir = utils_local.getFilePath(DATASETTYPE, False, "INR", "DB", mode, "tensors", nodeType)
     return modelDir, reconstructionDir, imageTensorDir, DBDir, metricsDir
 
 # 2d: Load the saved databases - fixed for reproducibility
@@ -321,8 +321,8 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             if T != 1:
                 # Sum the gradients acros all batched images
                 gt_grad = gt_grad.sum(0).unsqueeze(0) # shape (1, H * W, 2)
-            gt_grad_visualize = gt_grad.reshape(H, W, 2).permute(2, 0, 1).cpu() # (2, H, W)
-            torchvision.io.write_png((torch.clip(gt_grad_visualize.norm(dim=0, keepdim=True), 0, 1) * 255).to(dtype=torch.uint8), "scharr_mask_visualiztion.png")
+            # gt_grad_visualize = gt_grad.reshape(H, W, 2).permute(2, 0, 1).cpu() # (2, H, W)
+            # torchvision.io.write_png((torch.clip(gt_grad_visualize.norm(dim=0, keepdim=True), 0, 1) * 255).to(dtype=torch.uint8), "scharr_mask_visualiztion.png")
             # model.init_weights_wrapper(gt_grad) # Dynamically reinitialize the RBF kernel's weights using the wrapper. Comment this out to use static mu init.
 
         #--------------------------------------------- (Isotropic Scharr Edge detection filter) ----------------------------------------
@@ -743,9 +743,6 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
     #
-    # allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/val/dr/eyePACS_test_106_left_val_dr_severity2.png"]
-    # allIndices = [1302]
-    # allModes = ["train"]
 
 
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.

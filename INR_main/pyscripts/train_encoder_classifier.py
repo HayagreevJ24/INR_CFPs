@@ -22,7 +22,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import mil
+from modules import ICN
 import utils_local
 from datetime import datetime
 import copy
@@ -62,7 +62,7 @@ DATASETTYPE = "high"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
-# ... when pipelineType == INR, choose from "weights", "activations"
+# ... when pipelineType == INR, choose from "weights", "activations", "weights_gridLocalized", "weights_dynamicLocalized"
 # ... when pipelineType == baselineDownsampled or baselineUpsampled, choose from "images", "reconstructions", "recTensors", "infrTensors"
 # 3. activationType: (ONLY applicable when pipelineType == INR) choose from "wire", "siren".
 # 3. modelType (ONLY applicable when pipelineType != INR): the architecture of the model, eg: efficientNet_b0, efficientNet_b0_scratch, resNet_18, retFound
@@ -71,7 +71,7 @@ DATASETTYPE = "high"
 
 pipelineConfig = {
     "pipelineType": "INR",
-    "modality": "weights",
+    "modality": "weights_gridLocalized",
     "activationType": "wire",
     "modelType": "resNet_18",
     "upsamplingType": "INR",
@@ -81,13 +81,17 @@ pipelineConfig = {
 checkpoint = True
 earlyStopping = True
 numClasses = 2
-classNames = ["DR", "Normal"]
+classNames = ["AMD", "Normal"]
 
 # Optimization Hyperparameters
-minEpochs = 150
+minEpochs = 10
 match pipelineConfig["pipelineType"]:
     case "INR":
-        batchSize = 64
+        match pipelineConfig["modality"]:
+            case "weights_gridLocalized":
+                batchSize = 128
+            case "weights" | "activations":
+                batchSize = 64
         effBatchSize = batchSize
         epochs = 500
         lr = 1e-4
@@ -163,9 +167,17 @@ match pipelineConfig["pipelineType"]:
     case "INR":
         match pipelineConfig["modality"]:
             case "weights":
+                INRFeatures = 192
                 INRRows = 384
-                INRCols = 192 + 1  # weights + bias
+                INRCols = 192 + 1 # weights + bias
+                INRLayers = 4
+                branchedPath = [192, 128]
+                preEmbedDims = 256
+                fusedPath = [128, 128]  # NOT USED unless staggered compression is enabled for the encoder
+                embedDims = 50
+                ClassifierHiddenDims = [embedDims]  # Multiply by 2 for mean and std pooling
             case "activations":
+                INRFeatures = 192
                 INRRows = 16384  # K
                 probeGridWidth = INRRows
                 probeGridHeight = 1
@@ -175,12 +187,17 @@ match pipelineConfig["pipelineType"]:
                         probeGridHeight = INRRows // i
                         break
                 INRCols = 192  # Add two if posEncode is enabled
-        INRLayers = 4
-        branchedPath = [192, 128]
-        preEmbedDims = 256
-        fusedPath = [128, 128] # NOT USED unless staggered compression is enabled for the encoder
-        embedDims = 50
-        ClassifierHiddenDims = [embedDims] # Multiply by 2 for mean and std pooling
+                INRLayers = 4
+                branchedPath = [192, 128]
+                preEmbedDims = 256
+                fusedPath = [128, 128]  # NOT USED unless staggered compression is enabled for the encoder
+                embedDims = 50
+                ClassifierHiddenDims = [embedDims]  # Multiply by 2 for mean and std pooling
+            case "weights_gridLocalized":
+                INRFeatures = 384 # no need of rows/cols, just total number of neurons
+                INRLayers = 5
+                embedDims = 256
+                ClassifierHiddenDims = [embedDims] # convnet configuration
     case "baselineUpsampled":
         embedDims = 256
         classifierHiddenDims = [embedDims]
@@ -283,15 +300,6 @@ class CrossEntropyFocalLoss(nn.Module):
             return focalLoss.sum()
         else:
             return focalLoss
-
-#-------------------------------------------------------------------------------------------------------------------
-
-
-
-
-
-
-
 #-------------------------------------------------------------------------------------------------------------------
 class FineTuningOptimizer:
     """
@@ -321,7 +329,7 @@ class FineTuningOptimizer:
             # effnet
             self.earlyAttrs = [f"features.{i}" for i in range(7)] # features.0 through features.6
             self.deepAttrs = ["features.7", "features.8"]
-            self.headAttr = "classifier"
+            self.headAttr = ["classifier"]
 
         self.baseLR = baseLR
         self.baseWeightDecay = baseWeightDecay
@@ -330,9 +338,13 @@ class FineTuningOptimizer:
         self.model = modelRef # shallow alias for baseline model to perform weight freezing and unfreezing functions
         self.currentEpoch = 0
         # Now, initialize the individual optimizers
-        classifierHeadP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.headAttr)
-        deepConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.deepAttrs)
-        earlyConvBlocksP = list(refP for nameP, refP in self.model.named_parameters() if nameP.split('.')[0] in self.earlyAttrs)
+        # Now, initialize the individual optimizers
+        classifierHeadP = [refP for nameP, refP in self.model.named_parameters() if
+                           any(nameP.startswith(attr) for attr in self.headAttr)]
+        deepConvBlocksP = [refP for nameP, refP in self.model.named_parameters() if
+                           any(nameP.startswith(attr) for attr in self.deepAttrs)]
+        earlyConvBlocksP = [refP for nameP, refP in self.model.named_parameters() if
+                            any(nameP.startswith(attr) for attr in self.earlyAttrs)]
         self.classifierOpt = torch.optim.AdamW(classifierHeadP, lr=baseLR, weight_decay=baseWeightDecay)
         self.deepConvOpt = torch.optim.AdamW(deepConvBlocksP, lr=baseLR, weight_decay=baseWeightDecay)
         self.shallowConvOpt = torch.optim.AdamW(earlyConvBlocksP, lr=baseLR/scaleFactor, weight_decay=baseWeightDecay * scaleFactor)
@@ -353,7 +365,7 @@ class FineTuningOptimizer:
             # PHASE 1: Warmup classification head only
             # Freeze all feature extractor parameters
             for name, param in self.model.named_parameters():
-                if name.split('.')[0] not in self.headAttr:
+                if not any(name.startswith(prefix) for prefix in self.headAttr):
                     param.requires_grad = False
                 else:
                     param.requires_grad = True
@@ -510,19 +522,25 @@ def setupModel():
             model = model.to(device)
             model = torch.compile(model)
     else:
-        # INR encoder and classifier for weight and activation space
-        encoder = DeepSetEncoder(
-            hiddenRows=INRRows,
-            hiddenColumns=INRCols,
-            hiddenLayers=INRLayers,
-            branchHiddenDims=branchedPath,
-            embeddingDims=embedDims,
-            pool=("globalMax", "globalMax"),  # We recommend using globalMax for both stages for rapid convergence.
-            compression="one-shot",
-            preEmbedDim=preEmbedDims,
-            fusedPath=fusedPath,
-            normType="none"
-        ).to(device)
+        if pipelineConfig["modality"] == "weights" or pipelineConfig['modality'] == "activations":
+            # INR encoder and classifier for weight and activation space
+            encoder = DeepSetEncoder(
+                hiddenRows=INRRows,
+                hiddenColumns=INRCols,
+                hiddenLayers=INRLayers,
+                branchHiddenDims=branchedPath,
+                embeddingDims=embedDims,
+                pool=("globalMax", "globalMax"),  # We recommend using globalMax for both stages for rapid convergence.
+                compression="one-shot",
+                preEmbedDim=preEmbedDims,
+                fusedPath=fusedPath,
+                normType="none"
+            ).to(device)
+        elif pipelineConfig['modality'] == "weights_gridLocalized":
+            encoder = ICN.ICN(INRFeatures, INRLayers, embedDims, True, pipelineConfig["activationType"]).to(device)
+        else:
+            raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
+
         classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
             device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
@@ -570,7 +588,7 @@ def setupModel():
     # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
+    weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
     # Return the setup
@@ -751,7 +769,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
             totalTrainLoss += microBatchLoss.item()
 
             # Carry out backprop once every updateFrequency steps
-            if (batchIdx + 1) % updateFrequency == 0:
+            if (batchIdx + 1) % updateFrequency == 0 or batchIdx == len(trainDataLoader) - 1:
                 optimizer.step()
                 optimizer.zero_grad() # Reset the gradients
 
@@ -912,12 +930,13 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
     if pipelineConfig["pipelineType"] in ["baselineUpsampled", "baselineDownsampled"]:
         trainInformationDict["trainableParams"] = [thisName for thisName, thisParam in trainModel.named_parameters() if thisParam.requires_grad]
     else:
-        trainInformationDict["INRLayers"] = INRLayers,
-        trainInformationDict["INRWeightShape"] = (INRRows, INRCols)
-        trainInformationDict["encoderType"] = type(trainModel.encoderModel),
-        trainInformationDict["classifierType"] = type(trainModel.classifierModel),
-        trainInformationDict["encoderBranchedPath"] = branchedPath,
-        trainInformationDict["embedDims"] = embedDims,
+        trainInformationDict["INRLayers"] = INRLayers
+        trainInformationDict["INRFeatures"] = INRFeatures
+        trainInformationDict["encoderType"] = type(trainModel.encoderModel)
+        trainInformationDict["classifierType"] = type(trainModel.classifierModel)
+        if pipelineConfig["modality"] == "weights" or pipelineConfig["modality"] == "activations":
+            trainInformationDict["encoderBranchedPath"] = branchedPath
+        trainInformationDict["embedDims"] = embedDims
         trainInformationDict["classifierHiddenDims"] = ClassifierHiddenDims
 
     with open("trainInformation.pkl", "wb") as f:

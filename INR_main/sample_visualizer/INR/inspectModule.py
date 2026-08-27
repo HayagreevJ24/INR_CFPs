@@ -13,7 +13,10 @@ def genCoordinates(W, H) -> torch.Tensor:
 
 
 
-INRWeights = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/sample_visualizer/INR/1656_model.pth", map_location="cpu")
+INRWeights = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_INR_db/test_INR_models/5141_model.pth", map_location="cpu")
+print(INRWeights.keys())
+
+
 
 import torch
 import torchvision
@@ -26,7 +29,7 @@ def getHeatMap(mus, gammas, fpath, chunk_size=100000):
     gammas: tensor of shape (L, 2, d)
     chunk_size: number of pixels to process simultaneously.
     """
-    H, W = 4258, 4258
+    H, W = 3244, 3244
 
     # 1. Generate base coordinates (1, H*W, 2)
     coords = genCoordinates(W, H).to("cuda")
@@ -96,7 +99,7 @@ mus = torch.cat(mus)
 print(mus.shape)
 gammas = torch.cat(gammas)
 print(gammas.shape)
-getHeatMap(mus.cuda(), gammas.cuda(), "/home/hayagjey/Desktop/INR_CFPs/INR_main/sample_visualizer/INR/1656_reconstruction.png")
+getHeatMap(mus.cuda(), gammas.cuda(), "/home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_INR_db/test_INR_rec/5141_reconstruction.png")
 
 
 
@@ -110,8 +113,6 @@ plt.tight_layout()
 plt.savefig("mu_boxplot.png")
 plt.show()
 plt.clf()
-
-print(INRWeights['_orig_mod.scaleFactor'])
 
 # Visualize the localization heatmap for a neuron
 # layerNumber = 1  # 0..4
