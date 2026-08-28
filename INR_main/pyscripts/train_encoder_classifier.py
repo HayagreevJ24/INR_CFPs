@@ -22,7 +22,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import ICN
+from modules import ICN_1 as ICN
 import utils_local
 from datetime import datetime
 import copy
@@ -81,7 +81,7 @@ pipelineConfig = {
 checkpoint = True
 earlyStopping = True
 numClasses = 2
-classNames = ["AMD", "Normal"]
+classNames = ["DR", "Normal"]
 
 # Optimization Hyperparameters
 minEpochs = 10
@@ -541,7 +541,7 @@ def setupModel():
         else:
             raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
 
-        classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
+        classifier = ProbeClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
             device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
@@ -588,9 +588,10 @@ def setupModel():
     # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)])
+    weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
+    print(f"Number of parameters = {sum(p.numel() for p in model.parameters())}")
     # Return the setup
     return model, persistentINRModel, optimizer, LRScheduler, criterion
 #---------------------------------------------------------------------------------------------------------------------------------------
