@@ -89,7 +89,7 @@ class DatasetDB:
         self.classNames = classNames
         # Representation invariant
         assert(self.masterPath.is_dir())
-        assert self.datasetType == "high" or self.datasetType == "low"
+        assert self.datasetType == "high" or self.datasetType == "low" or self.datasetType == "imagenette2"
         assert(len(self.classNames) == self.numClasses)
         # Number of images
         self.numTrain = 0
@@ -263,9 +263,9 @@ class DatasetDB:
                f"    - Train: {self.trainFitted}\n"
                f"    - Test: {self.testFitted}\n"
                f"    - Cross-Validation: {self.valFitted}\n"
-         f"Preview of training examples: {random.sample(self.trainArr, 5)}\n"
-         f"Preview of testing examples: {random.sample(self.testArr, 5)}\n"
-         f"Preview of validation examples: {random.sample(self.valArr, 5)}\n")
+         f"Preview of training examples: {random.sample(self.trainArr, 5) if len(self.trainArr) > 5 else self.trainArr}\n"
+         f"Preview of testing examples: {random.sample(self.testArr, 5) if len(self.testArr) > 5 else self.testArr}\n"
+         f"Preview of validation examples: {random.sample(self.valArr, 5) if len(self.valArr) > 5 else self.valArr}\n")
 
     def head(self, mode, count):
         """Prints out the first <count> elements from the mode array."""
@@ -619,9 +619,9 @@ class DatasetDB:
             elif pipelineConfig["modality"] == "weights_gridLocalized":
                 trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=12, pin_memory=True,
                                                  prefetch_factor=8)
-                testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=False, num_workers=12, pin_memory=True,
+                testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=False, num_workers=4, pin_memory=True,
                                                 prefetch_factor=8)
-                valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=False, num_workers=4, pin_memory=True,
+                valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=False, num_workers=12, pin_memory=True,
                                                prefetch_factor=8)
         elif pipelineConfig["pipelineType"] == "baselineUpsampled":
             # Instantiate dataloader objects
@@ -1268,3 +1268,11 @@ class BaselineUpsampledDataset(Dataset):
         thisFilePath = self.imagePaths[index]
         thisImageKey = self.INRKeys[index]
         return thisX, thisY, thisFilePath, thisImageKey
+
+# ------------------------------------
+# Code to generate datasetDB for Imagenette2
+dbObject = DatasetDB("/home/hayagjey/Desktop/INR_CFPs/INR_storage", "imagenette2", 10, ["cathedral", "dog", "fish", "fuel", "golf", "handsaw", "parachute", "radio", "truck", "trumpet"])
+dbObject.generateDataset(("cathedral", "all", "all", 0), ("dog", "all", "all", 0), ("fish", "all", "all", 0), ("fuel", "all", "all", 0), ("golf", "all", "all", 0), ("handsaw", "all", "all", 0), ("parachute", "all", "all", 0), 
+("radio", "all", "all", 0), ("truck", "all", "all", 0), ("trumpet", "all", "all", 0))
+print(dbObject)
+dbObject.to_pkl(visualizer=False, verbose=True)

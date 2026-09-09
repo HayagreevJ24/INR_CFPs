@@ -376,14 +376,14 @@ class FCClassifier(nn.Module):
 class ProbeClassifier(nn.Module):
     def __init__(self, hiddenDims:list[int], numClasses:int):
         super(ProbeClassifier, self).__init__()
-        hiddenDims.append(numClasses)
-        print(hiddenDims)
+
         layers = []
-        for i in range(len(hiddenDims) - 1):
-            layers.append(nn.Linear(hiddenDims[i], hiddenDims[i + 1]))
+        if len(hiddenDims) > 1:
+            for i in range(len(hiddenDims) - 1):
+                layers.append(nn.Linear(hiddenDims[i], hiddenDims[i + 1]))
+        layers.append(nn.Linear(hiddenDims[-1], numClasses))
         self.net = nn.Sequential(*layers)
-
-
+        print(self.net)
     def forward(self, x:Tensor) -> Tensor:
         return self.net(x)
 #-------------------------------------------------------------------------------------

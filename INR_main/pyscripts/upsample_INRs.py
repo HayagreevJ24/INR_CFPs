@@ -11,6 +11,8 @@ Details:
 - All files are organized by their INR index in the destination directory. The filenames are stripped. DatasetDB can be used to retrieve filenames.
 - This file can be extended to other resampling techniques, eg: bicubic or lanczos (sinc resampling).
 """
+import modules.wire
+
 RESOLUTION = [2464, 2464]
 # Essential imports
 import torch
@@ -78,26 +80,27 @@ persistentINRModel = models.get_INR(
         "wire",
         in_features=2,
         out_features=3,
-        hidden_features=192,
-        hidden_layers=4,
+        hidden_features=384,
+        hidden_layers=5,
         outermost_linear=True,
-        RBFKernelSetup={
-            "use": False,
+        RBFKernelSetup= {
+            "use": True,
             "W": -1,
             "H": -1,
             "anisotropic": True,
-            "trainable": True
+            "trainable": False
         },
         bias=True,
         complex=False,
         rngSeed=42,
-        w_0=10,
-        s_0=30,
+        w_0=20,
+        s_0=10,
         hyperparameters_trainable=False,
         prior_path=None
     ).to("cuda")
 persistentINRModel = torch.compile(persistentINRModel)
 coords = genCoordinates(*RESOLUTION).to("cuda")
+persistentINRModel.init_coords(coords)
 
 
 
@@ -115,7 +118,6 @@ for splitType in ["train", "test", "val"]:
     )
     configurationDict[splitType]["absoluteDestPaths"] = list(map(lambda index: getDestPath(index, splitType),configurationDict[splitType]["INRIndices"]))
 
-# Run the resampler
 # Run the resampler
 for splitType in ["train", "test", "val"]:
     if mode == "bilinear":

@@ -22,7 +22,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import ICN_1 as ICN
+from modules import ICN as ICN
 import utils_local
 from datetime import datetime
 import copy
@@ -196,7 +196,7 @@ match pipelineConfig["pipelineType"]:
             case "weights_gridLocalized":
                 INRFeatures = 384 # no need of rows/cols, just total number of neurons
                 INRLayers = 5
-                embedDims = 256
+                embedDims = 256 # TODO: Change this to desired value after finalizing architecture
                 ClassifierHiddenDims = [embedDims] # convnet configuration
     case "baselineUpsampled":
         embedDims = 256
@@ -541,7 +541,7 @@ def setupModel():
         else:
             raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
 
-        classifier = ProbeClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
+        classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
             device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
         # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
@@ -846,22 +846,31 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
 
     # ------------------------------------------------------------------------------------------------------------------
     # PLOTTING the loss and metrics
-    fig, axes = plt.subplots(nrows=1, ncols=2, figsize=(14, 5))
-    axes[0].plot(epochArr, trainLossArr, color="blue", label="Training Loss")
-    axes[0].plot(epochArr, valLossArr, color="red", label="Validation Loss")
-    axes[0].legend(loc="best")
-    axes[0].set_title("Cross Entropy Training and Validation Loss vs. Epoch")
-    axes[0].set_xlabel("Epoch")
-    axes[0].set_ylabel("Loss")
-    axes[0].grid(True)
     if plotLossEMAS:
-        axes[1].plot(epochArr, trainLossEMAArr, color="green", label="Training Loss (EMA)")
-        axes[1].plot(epochArr, valLossEMAArr, color="purple", label="Validation Loss (EMA)")
-        axes[1].legend(loc="best")
-        axes[1].set_title(f"Cross Entropy Training and Validation Loss (EMA smoothing = {smoothing})")
-        axes[1].set_xlabel("Epoch")
-        axes[1].set_ylabel("Loss (EMA)")
-        axes[1].grid(True)
+        fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
+    else:
+        fig, axes = plt.subplots(nrows=1, nCols=2, figSize=(14, 5))
+    axes[0, 0].plot(epochArr, trainLossArr, color="blue")
+    axes[0, 1].plot(epochArr, valLossArr, color="red")
+    axes[0, 0].set_title("Cross Entropy Training Loss vs. Epoch")
+    axes[0, 1].set_title("Cross Entropy Validation Loss vs. Epoch")
+    axes[0, 0].set_xlabel("Epoch")
+    axes[0, 0].set_ylabel("Training Loss")
+    axes[0, 0].grid(True)
+    axes[0, 1].set_xlabel("Epoch")
+    axes[0, 1].set_ylabel("Validation Loss")
+    axes[0, 1].grid(True)
+    if plotLossEMAS:
+        axes[1, 0].plot(epochArr, trainLossEMAArr, color="green")
+        axes[1, 1].plot(epochArr, valLossEMAArr, color="purple")
+        axes[1, 0].set_title(f"Cross Entropy Training Loss vs. Epoch (EMA smoothing = {smoothing})")
+        axes[1, 0].set_xlabel("Epoch")
+        axes[1, 0].set_ylabel("Training Loss (EMA)")
+        axes[1, 0].grid(True)
+        axes[1, 1].set_title(f"Cross Entropy Validation Loss vs. Epoch (EMA smoothing = {smoothing})")
+        axes[1, 1].set_xlabel("Epoch")
+        axes[1, 1].set_ylabel("Validation Loss (EMA)")
+        axes[1, 1].grid(True)
     os.chdir(assetsDir)
     plt.savefig("CELossTrend.png", dpi=300, bbox_inches='tight')
 
@@ -1233,7 +1242,7 @@ def main():
     # TODO: Stop uncommenting here
 
     # # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
-    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineDownsampled_classifier_assets/resNet_18 (scratch)/binary_classification/DR v Normal/checkpoint/trainModel_checkpoint_72.pth"  # SPECIFY
+    # modelFPath = "/home/hayagjey/Desktop/INR_CFPs/INR_main/baselineUpsampled_classifier_assets/resNet_18 (Scratch)/Bilinear Upsampled - DR vs. Normal/checkpoint/trainModel_checkpoint_52.pth"  # SPECIFY
     # if modelFPath is None:
     #     raise AssertionError("Please specify the model you want to load for standalone evaluation.")
     # stateDict = torch.load(modelFPath, map_location=device)
@@ -1252,6 +1261,7 @@ def main():
         log_metrics(valMetrics, "val_checkpoint", f"{assetsDir}/checkpoint")
 
     # Save the final model regardless. If checkpointing is enabled both are saved in their own subdirectories.
+    # TODO: Remove the comments here when re-training downstream task.
     trainMetrics = eval(finalModel, persistentINRModel, trainDataloader, device)
     testMetrics = eval(finalModel, persistentINRModel, testDataLoader, device)
     valMetrics = eval(finalModel, persistentINRModel, valDataLoader, device)
