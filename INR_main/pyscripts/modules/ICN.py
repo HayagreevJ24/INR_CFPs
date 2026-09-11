@@ -35,7 +35,7 @@ class ICN(nn.Module):
             ])
         # now n holds # output_channels from group 1
 
-        group2_numBlocks = 2
+        group2_numBlocks = 4
         for i in range(group2_numBlocks):
             if i == 0:
                 in_channels = n
@@ -59,3 +59,5 @@ class ICN(nn.Module):
 
     def forward(self, x):
         return self.net(x).squeeze(-1).squeeze(-1)
+
+    

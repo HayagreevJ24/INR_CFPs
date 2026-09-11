@@ -139,20 +139,20 @@ def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeT
             case "root":
                 # Return the path to the top-level dataset folder containing all the images
                 match datasetType:
-                    case "high" | "low":
+                    case "high" | "low" | "imagenette2":
                         (dataRoot := dataMasterPath/ f"{datasetType}_res_data").mkdir(exist_ok=True)
                         return dataRoot
                     case _:
                         # Illegal dataset type
-                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', or imagenette2, got {datasetType} instead.")
             case "DB":
                 # First, form dbRoot using same dataset type checks
                 match datasetType:
-                    case "high" | "low":
+                    case "high" | "low" | "imagenette2":
                         (dbRoot := dataMasterPath / f"{datasetType}_res_INR_db").mkdir(exist_ok=True)
                     case _:
                         # Illegal dataset type
-                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+                        raise ValueError(f"Illegal dataset type. Expected one from 'high', 'low', or 'imagenette2', got {datasetType} instead.")
 
                 match DBsub:
                     case "models" | "rec" | "tensors":
@@ -179,27 +179,27 @@ def getFilePath(datasetType, visualizer, stage, purpose, splitType, DBsub, nodeT
                         # INR in pipelineType means the downstream INR classifier, which is encoded as 'classifier' in stage. INR in stage means INR fitting metrics.
                         # Need to check dataset once again
                         match datasetType:
-                            case "high" | "low":
+                            case "high" | "low" | "imagenette2":
                                 (assetsRoot := codebaseMasterPath / f"{datasetType}_res_assets").mkdir(exist_ok=True)
                                 (metricsDir := assetsRoot / f"{stage}_assets").mkdir(exist_ok=True)
                                 return metricsDir
                             case _:
                                 # Illegal dataset type
                                 raise ValueError(
-                                    f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+                                    f"Illegal dataset type. Expected one from 'high', 'low', or 'imagenette2', got {datasetType} instead.")
                     case _:
                         raise ValueError(
                             f"Illegal stage: {stage}, expected one from INR, classifier, baselineDownsampled, and baselineUpsampled.")
             case "hyperparams":
                 match datasetType:
-                    case "high" | "low":
+                    case "high" | "low" | "imagenette2":
                         (assetsRoot := codebaseMasterPath / f"{datasetType}_res_assets").mkdir(exist_ok=True)
                         (metricsDir := assetsRoot / f"hyperparam_optim_assets").mkdir(exist_ok=True)
                         return metricsDir
                     case _:
                         # Illegal dataset type
                         raise ValueError(
-                            f"Illegal dataset type. Expected one from 'high', 'low', got {datasetType} instead.")
+                            f"Illegal dataset type. Expected one from 'high', 'low', or 'imagenette2', got {datasetType} instead.")
             case _:
                 raise ValueError(f"Illegal purpose: expected one of 'root', 'db', 'metrics', 'hyperparams', got {stage} instead.")
 

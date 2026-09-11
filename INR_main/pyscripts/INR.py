@@ -59,7 +59,7 @@ visualizer = False
 saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
-DATASETTYPE = "high"
+DATASETTYPE = "imagenette2"
 rootPath = utils_local.getFilePath(datasetType=DATASETTYPE, visualizer=visualizer, stage="INR", purpose="root", splitType=None, DBsub=None, nodeType=nodeType) # directs to the main storage db
 numClasses = 6 # CHANGE THIS as needed
 
@@ -224,7 +224,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
             # Read image paths and determine the lowest resolution
             # Not needed for low resolution images: they are fixed in size
             allImagesTensors = []
-            if DATASETTYPE == "high":
+            if DATASETTYPE == "high" or DATASETTYPE == "imagenette2":
                 # High-res batching of images: determine the lowest resolution in the list of image paths
                 minRes = float("inf")
                 minH = 0
@@ -629,7 +629,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
     
     with open(f"testINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
-        f.write("\nimport time\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
+        f.write("\n\n" + "-" * 12 + "INR FITTING RUN TESTING SPLIT METRICS LOG" + "-" * 12)
         f.write(f"\nNode Type: {nodeType}\nNode Number: {nodeNumber}\nPooled Start Index: {startIdx}\nPooled End Index: {endIdx}\n{'-' * 65}\n")
 
     with open(f"valINRmetrics_{nodeType}node{nodeNumber}.txt", "a") as f:
@@ -742,7 +742,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
-    #
+    
 
 
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
@@ -786,7 +786,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path='/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5.pth'
+        prior_path=None
     )
 
     model.to(device)
