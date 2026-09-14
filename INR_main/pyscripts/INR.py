@@ -212,7 +212,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
         # Step 2. Produce Images (no need to crop them, Automorph has cropped them already)
         # Representation invariant: if batchImages = True, then imagePath is a list[str]. If batchImages is false, then imagePath is a singe string path.
         if not batchImages:
-            img_numpy = np.array(Image.open(imagePath), dtype=np.uint8)[..., :3] # Loads one image into a numpy array
+            img_numpy = np.array(Image.open(imagePath).convert('RGB'), dtype=np.uint8)[..., :3] # Loads one image into a numpy array
             H, W, C = img_numpy.shape
             T = 1 # Not batching images
             img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float()/255.0 # (C, H, W) and normalize to float32 tensor
@@ -742,6 +742,54 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
+
+    #------------------------------
+    import numpy as np
+
+    with open("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/INR_assets/glnodes_INRErrLog.txt", "r") as f:
+        fatalErrors = f.readlines()
+        fatalErrors = [x.strip() for x in fatalErrors]
+        fatalErrors = np.array(fatalErrors)
+
+    with open("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/INR_assets/localnodes_INRErrLog.txt", "r") as f:
+        fatalErrors2 = f.readlines()
+        fatalErrors2 = [x.strip() for x in fatalErrors2]
+        fatalErrors = np.append(fatalErrors, fatalErrors2)
+
+    def is_relevant_traceback(errMessage: str) -> bool:
+        return 'FATAL' in errMessage
+
+    fatalErrors_mask = np.vectorize(is_relevant_traceback)(fatalErrors)
+
+    fatalErrors = fatalErrors[fatalErrors_mask]
+
+    def getInfo(errStr: str):
+        imageIndex = errStr.find("image", 0, -1)
+        commaIndex = errStr.find(", /", 0, -1)
+
+        if errStr[imageIndex - 5: imageIndex - 1] == 'test':
+            imageNumber = int(errStr[(imageIndex + 6):commaIndex])
+            splitType = "test"
+        elif errStr[imageIndex - 6: imageIndex - 1] == 'train':
+            imageNumber = int(errStr[(imageIndex + 6):commaIndex])
+            splitType = "train"
+        return imageNumber, splitType
+
+    fatalErrored_imageInfo: np.ndarray = np.vectorize(getInfo)(fatalErrors)
+
+    allIndices = fatalErrored_imageInfo[0].tolist()
+    allModes = fatalErrored_imageInfo[1].tolist()
+    allImagePaths = []
+    # Find the image path manually
+    for thisIndex, thisMode in tqdm.tqdm(zip(allIndices, allModes)):
+        # arr to search should be dataset.{thisMode}arr
+        arrToSearch = getattr(INRDBObject, f"{thisMode}Arr")
+        for thisTuple in arrToSearch:
+            if thisTuple[0] == thisIndex:
+                long64label = torch.argmax(torch.tensor(thisTuple[2], dtype=torch.long)).unsqueeze(0)
+                allImagePaths.append(INRDBObject.getAbsolutePaths([thisTuple[1]], thisMode, long64label)[0])
+
+    #----------------------------------
     
 
 
