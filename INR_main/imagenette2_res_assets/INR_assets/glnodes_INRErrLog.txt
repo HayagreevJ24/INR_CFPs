@@ -1,0 +1,1267 @@
+
+FATAL! Error occurred while attempting to process INRs for train image 4002, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_4883.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3006, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_9127.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4009, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_36686.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5015, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_2236.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1020, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_16246.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9028, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_16143.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5029, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_19208.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2030, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_47296.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4044, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_3705.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3044, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_35048.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1047, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_40359.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2048, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_18097.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7055, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_15188.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9064, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_10014.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8073, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_715.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9078, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_4156.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5076, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_8966.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7078, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_1408.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2079, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_13257.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6084, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_16186.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4096, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_35408.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 94, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_16705.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6097, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_725.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 118, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_12105.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 125, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_57578.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4133, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_7616.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8147, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_29556.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3153, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_1587.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1193, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_8829.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1194, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_46858.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2191, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_16515.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4202, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_4636.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4212, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_5376.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9215, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_3956.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 219, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_13279.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5227, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_11578.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3233, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_38313.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7240, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_16733.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2257, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_10494.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8274, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_3193.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4271, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_5325.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9275, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_15397.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6268, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_40087.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4278, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_38326.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4283, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_3005.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7284, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_638.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4303, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_13255.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6298, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_14395.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2304, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/ILSVRC2012_val_00012634.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 311, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/ILSVRC2012_val_00030728.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7315, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_9683.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1318, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_16369.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7325, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_10576.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6326, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_65604.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2334, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_19753.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2338, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_14916.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3349, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_11389.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 369, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_42167.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3370, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_19117.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2375, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_20676.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4387, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_2654.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1382, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_1229.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9396, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_3493.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7389, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_2625.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8397, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_24595.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4398, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_20786.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3399, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_16595.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3425, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_13353.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4437, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_5243.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9443, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_20484.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3439, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_41133.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 446, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_37415.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9457, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_46607.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 9463, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_11789.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7465, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_7646.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1461, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/ILSVRC2012_val_00049943.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8482, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_14278.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 478, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_27545.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5474, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_10425.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1480, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_11104.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7505, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_9117.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2499, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_5737.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1511, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_24024.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 65, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_42422.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5514, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_15026.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1522, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_20918.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7531, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_3264.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6516, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_4516.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5523, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_29536.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5527, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_31453.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6532, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_14043.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3557, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_2688.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4570, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_5484.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8604, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_35544.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7599, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_15528.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5595, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_12686.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7621, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_35376.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2601, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_2156.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6612, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_27997.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 162, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/fish/n01440764_15560.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2611, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_13764.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4634, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_14604.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 644, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_26014.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1649, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_3575.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8669, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_4266.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 658, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_29106.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4678, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_173.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4686, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_14263.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1684, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_12685.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1685, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_3296.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6681, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_11333.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2677, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_1389.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2680, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_12839.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8707, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_20578.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4696, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_16924.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3686, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_45517.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5694, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_32505.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1714, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/ILSVRC2012_val_00035918.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2723, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_5316.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6729, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_19926.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 730, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_8683.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3726, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_4747.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 286, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_20360.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7756, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_16895.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4761, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_64147.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 757, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_598.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 305, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_32272.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6757, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_15946.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8778, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_37365.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4776, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_10027.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1772, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_13096.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2768, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_24023.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5772, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_3796.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5773, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_27139.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8791, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_3444.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8794, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_47688.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5786, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_426.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6787, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_10755.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8805, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_30289.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1799, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_9239.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4805, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/ILSVRC2012_val_00006787.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2796, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_7233.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8816, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_624.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7818, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_4023.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7825, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_33316.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3823, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_40257.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2838, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_15035.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6849, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_23104.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 391, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_116072.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2847, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_17715.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8873, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/truck/n03417042_2159.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3855, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_36924.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 858, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_785.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5875, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_38223.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8898, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/ILSVRC2012_val_00029203.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5888, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/handsaw/n03000684_2035.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5891, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_5864.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5893, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_14249.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 7911, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_3009.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4904, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_19933.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6904, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/radio/n02979186_14758.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 3894, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_46967.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6914, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_40416.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5911, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_7045.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 451, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_8971.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 458, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_31032.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 5928, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_2646.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 926, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_43058.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2930, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_13034.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6945, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_2149.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6947, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_37095.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 6958, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/n03445777_5743.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 1961, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/parachute/n03888257_28569.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 8972, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_20186.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4971, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_37874.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 508, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_43382.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 4986, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/golf/ILSVRC2012_val_00007755.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2974, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/cathedral/n03028079_31753.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2976, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_24385.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 985, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/trumpet/n03394916_1149.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for train image 2991, /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/train/dog/n02102040_3183.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/INR_CFPs/./INR_main/pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.

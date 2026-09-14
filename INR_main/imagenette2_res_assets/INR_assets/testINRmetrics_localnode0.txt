@@ -1,0 +1,115 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 0
+Pooled End Index: None
+-----------------------------------------------------------------
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: local
+Node Number: 0
+Pooled Start Index: 201
+Pooled End Index: 241
+-----------------------------------------------------------------
+TEST IMAGE 1682: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/handsaw/n03000684_2220.JPEG | MSE: best: 1.258538418369426e-06 | MSE: final: 1.5707453258073656e-06 | PSNR: best: 59.00133514404297 | PSNR: final: 58.038944244384766 | Time: 23.19661235809326 | Epochs: 5377 | Learning Rate: 0.0007309681761647924 | maxPoints: 42436 | Resolution: (135, 135).
+TEST IMAGE 1733: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_7022.JPEG | MSE: best: 0.0003730345342773944 | MSE: final: 0.0003948607190977782 | PSNR: best: 34.28251266479492 | PSNR: final: 34.035560607910156 | Time: 50.08047032356262 | Epochs: 6186 | Learning Rate: 0.0011275021650049735 | maxPoints: 42436 | Resolution: (500, 600).
+TEST IMAGE 1763: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_12980.JPEG | MSE: best: 0.002645566826686263 | MSE: final: 0.0027495964895933867 | PSNR: best: 25.774812698364258 | PSNR: final: 25.607311248779297 | Time: 42.16454219818115 | Epochs: 5230 | Learning Rate: 0.0009401398112653373 | maxPoints: 42436 | Resolution: (500, 321).
+TEST IMAGE 1817: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_32870.JPEG | MSE: best: 0.0004141413373872638 | MSE: final: 0.0004444881633389741 | PSNR: best: 33.828514099121094 | PSNR: final: 33.521400451660156 | Time: 40.43134665489197 | Epochs: 5009 | Learning Rate: 0.0009510466583874848 | maxPoints: 42436 | Resolution: (500, 334).
+TEST IMAGE 1877: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_13722.JPEG | MSE: best: 0.00010943211964331567 | MSE: final: 0.00012239716306794435 | PSNR: best: 39.608551025390625 | PSNR: final: 39.12228775024414 | Time: 38.26152992248535 | Epochs: 4716 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+TEST IMAGE 2069: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_47330.JPEG | MSE: best: 0.0003743424022104591 | MSE: final: 0.00039368204306811094 | PSNR: best: 34.267311096191406 | PSNR: final: 34.04854202270508 | Time: 45.883739709854126 | Epochs: 5634 | Learning Rate: 0.0009873770458679947 | maxPoints: 42436 | Resolution: (500, 380).
+TEST IMAGE 2090: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_8971.JPEG | MSE: best: 1.3824296729580965e-06 | MSE: final: 1.7872403077490162e-06 | PSNR: best: 58.59356689453125 | PSNR: final: 57.478172302246094 | Time: 26.805049419403076 | Epochs: 5508 | Learning Rate: 0.0007679563695188703 | maxPoints: 42436 | Resolution: (160, 160).
+TEST IMAGE 2114: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_42671.JPEG | MSE: best: 0.0015195617452263832 | MSE: final: 0.0016080206260085106 | PSNR: best: 28.182815551757812 | PSNR: final: 27.937084197998047 | Time: 47.2269229888916 | Epochs: 5783 | Learning Rate: 0.0009518730868239244 | maxPoints: 42436 | Resolution: (500, 335).
+TEST IMAGE 2187: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/ILSVRC2012_val_00007400.JPEG | MSE: best: 0.00021223598741926253 | MSE: final: 0.00022465724032372236 | PSNR: best: 36.731807708740234 | PSNR: final: 36.48479461669922 | Time: 39.614274978637695 | Epochs: 4869 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (500, 500).
+TEST IMAGE 2188: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13971.JPEG | MSE: best: 0.0004877529863733798 | MSE: final: 0.0005460659740492702 | PSNR: best: 33.118003845214844 | PSNR: final: 32.62754821777344 | Time: 43.99039936065674 | Epochs: 5399 | Learning Rate: 0.000988884107011984 | maxPoints: 42436 | Resolution: (500, 382).
+TEST IMAGE 2203: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_37171.JPEG | MSE: best: 0.00044807326048612595 | MSE: final: 0.0004783619660884142 | PSNR: best: 33.48651123046875 | PSNR: final: 33.20243453979492 | Time: 38.54473280906677 | Epochs: 4724 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (500, 500).
+TEST IMAGE 2254: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_37510.JPEG | MSE: best: 0.000513982551638037 | MSE: final: 0.0005504185683093965 | PSNR: best: 32.89051818847656 | PSNR: final: 32.59307098388672 | Time: 44.53846192359924 | Epochs: 5442 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 2280: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00003620.JPEG | MSE: best: 0.0033116054255515337 | MSE: final: 0.0034994916059076786 | PSNR: best: 24.79961585998535 | PSNR: final: 24.559951782226562 | Time: 38.424837827682495 | Epochs: 4698 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (500, 500).
+TEST IMAGE 2312: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_251.JPEG | MSE: best: 0.003220394253730774 | MSE: final: 0.0033408086746931076 | PSNR: best: 24.92091178894043 | PSNR: final: 24.761484146118164 | Time: 40.07087469100952 | Epochs: 4913 | Learning Rate: 0.0011366920162085834 | maxPoints: 42436 | Resolution: (803, 617).
+TEST IMAGE 2378: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_15630.JPEG | MSE: best: 0.0015078785363584757 | MSE: final: 0.0016215442446991801 | PSNR: best: 28.216339111328125 | PSNR: final: 27.900712966918945 | Time: 47.994189977645874 | Epochs: 5877 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (375, 500).
+TEST IMAGE 2469: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/dog/n02102040_8320.JPEG | MSE: best: 0.0001697742409305647 | MSE: final: 0.0001781041210051626 | PSNR: best: 37.7012825012207 | PSNR: final: 37.493263244628906 | Time: 44.48449969291687 | Epochs: 5460 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 2473: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_15951.JPEG | MSE: best: 0.0006397049291990697 | MSE: final: 0.000679022807162255 | PSNR: best: 31.940204620361328 | PSNR: final: 31.6811580657959 | Time: 39.69641661643982 | Epochs: 4869 | Learning Rate: 0.0009485567930548865 | maxPoints: 42436 | Resolution: (500, 331).
+TEST IMAGE 2522: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_2342.JPEG | MSE: best: 0.002047319896519184 | MSE: final: 0.0021325391717255116 | PSNR: best: 26.88814353942871 | PSNR: final: 26.71103286743164 | Time: 44.12094044685364 | Epochs: 5416 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 2560: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_19271.JPEG | MSE: best: 0.0005304947262629867 | MSE: final: 0.0005734711303375661 | PSNR: best: 32.75318908691406 | PSNR: final: 32.414886474609375 | Time: 45.01581120491028 | Epochs: 5521 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (332, 500).
+TEST IMAGE 2669: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_14722.JPEG | MSE: best: 0.0009653122979216278 | MSE: final: 0.0010071606375277042 | PSNR: best: 30.153322219848633 | PSNR: final: 29.969013214111328 | Time: 44.86509990692139 | Epochs: 5505 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (401, 500).
+TEST IMAGE 2696: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_3362.JPEG | MSE: best: 0.000840850465465337 | MSE: final: 0.0008886454161256552 | PSNR: best: 30.7528133392334 | PSNR: final: 30.512714385986328 | Time: 44.380942821502686 | Epochs: 5452 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (500, 500).
+TEST IMAGE 2703: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_9292.JPEG | MSE: best: 5.660092938342132e-05 | MSE: final: 6.456217670347542e-05 | PSNR: best: 42.471763610839844 | PSNR: final: 41.90021896362305 | Time: 34.55368995666504 | Epochs: 4244 | Learning Rate: 0.0009510466583874848 | maxPoints: 42436 | Resolution: (500, 334).
+TEST IMAGE 2717: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_29500.JPEG | MSE: best: 0.001095999963581562 | MSE: final: 0.0011464136186987162 | PSNR: best: 29.601896286010742 | PSNR: final: 29.406587600708008 | Time: 43.85011291503906 | Epochs: 5378 | Learning Rate: 0.0009341365857267931 | maxPoints: 42436 | Resolution: (500, 314).
+TEST IMAGE 2763: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/ILSVRC2012_val_00025591.JPEG | MSE: best: 0.0008833748288452625 | MSE: final: 0.0010013324208557606 | PSNR: best: 30.538551330566406 | PSNR: final: 29.994216918945312 | Time: 35.899611473083496 | Epochs: 4409 | Learning Rate: 0.0010051035929017418 | maxPoints: 42436 | Resolution: (500, 404).
+TEST IMAGE 2855: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/ILSVRC2012_val_00003351.JPEG | MSE: best: 0.0006756808143109083 | MSE: final: 0.0007234773365780711 | PSNR: best: 31.702585220336914 | PSNR: final: 31.405752182006836 | Time: 41.62419104576111 | Epochs: 5113 | Learning Rate: 0.0010643307064212943 | maxPoints: 42436 | Resolution: (500, 492).
+TEST IMAGE 3031: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13390.JPEG | MSE: best: 0.0007545551052317023 | MSE: final: 0.0008000524248927832 | PSNR: best: 31.22309112548828 | PSNR: final: 30.96881675720215 | Time: 45.32379198074341 | Epochs: 5561 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 3076: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_12802.JPEG | MSE: best: 0.002426500665023923 | MSE: final: 0.002554406179115176 | PSNR: best: 26.150196075439453 | PSNR: final: 25.927101135253906 | Time: 42.22297739982605 | Epochs: 5180 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (300, 500).
+TEST IMAGE 3082: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/truck/n03417042_7670.JPEG | MSE: best: 0.0016753729432821274 | MSE: final: 0.0017697984585538507 | PSNR: best: 27.75888442993164 | PSNR: final: 27.520763397216797 | Time: 44.96971035003662 | Epochs: 5517 | Learning Rate: 0.0009526977669137721 | maxPoints: 42436 | Resolution: (500, 336).
+TEST IMAGE 3170: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_49381.JPEG | MSE: best: 0.00012594701547641307 | MSE: final: 0.00013387168291956186 | PSNR: best: 38.99812316894531 | PSNR: final: 38.73311233520508 | Time: 39.390926361083984 | Epochs: 4835 | Learning Rate: 0.0009543419175249319 | maxPoints: 42436 | Resolution: (500, 338).
+TEST IMAGE 3277: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_24681.JPEG | MSE: best: 0.0017117838142439723 | MSE: final: 0.0018068425124511123 | PSNR: best: 27.665510177612305 | PSNR: final: 27.43079948425293 | Time: 37.40467882156372 | Epochs: 4595 | Learning Rate: 0.0010108461174978456 | maxPoints: 42436 | Resolution: (500, 412).
+TEST IMAGE 3317: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_56850.JPEG | MSE: best: 0.0009128363453783095 | MSE: final: 0.0009801349369809031 | PSNR: best: 30.39607048034668 | PSNR: final: 30.087142944335938 | Time: 47.585333824157715 | Epochs: 5840 | Learning Rate: 0.000907275985997457 | maxPoints: 42436 | Resolution: (500, 284).
+TEST IMAGE 3364: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_9932.JPEG | MSE: best: 0.002836485393345356 | MSE: final: 0.0029889605939388275 | PSNR: best: 25.47219467163086 | PSNR: final: 25.24479866027832 | Time: 45.81450390815735 | Epochs: 5625 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 3459: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00025761.JPEG | MSE: best: 0.000248676078626886 | MSE: final: 0.0002652358671184629 | PSNR: best: 36.04365921020508 | PSNR: final: 35.76367950439453 | Time: 50.25447392463684 | Epochs: 6167 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+TEST IMAGE 3480: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_13311.JPEG | MSE: best: 0.00010438643221277744 | MSE: final: 0.00012247785343788564 | PSNR: best: 39.813560485839844 | PSNR: final: 39.11942672729492 | Time: 32.49325084686279 | Epochs: 4001 | Learning Rate: 0.0014992693772048144 | maxPoints: 42436 | Resolution: (1200, 1600).
+TEST IMAGE 3481: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/handsaw/n03000684_16481.JPEG | MSE: best: 3.9293860254474566e-07 | MSE: final: 6.935144369890622e-07 | PSNR: best: 64.05675506591797 | PSNR: final: 61.589447021484375 | Time: 7.102545738220215 | Epochs: 3358 | Learning Rate: 0.0005477327313011282 | maxPoints: 42436 | Resolution: (50, 50).
+TEST IMAGE 3636: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_23510.JPEG | MSE: best: 0.0009652844746597111 | MSE: final: 0.0010321274166926742 | PSNR: best: 30.153446197509766 | PSNR: final: 29.862667083740234 | Time: 45.77897930145264 | Epochs: 5641 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+TEST IMAGE 3644: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_60810.JPEG | MSE: best: 0.0004122557584196329 | MSE: final: 0.00044813912245444953 | PSNR: best: 33.84833526611328 | PSNR: final: 33.48587417602539 | Time: 40.545058727264404 | Epochs: 4992 | Learning Rate: 0.0010668375865449606 | maxPoints: 42436 | Resolution: (500, 496).
+TEST IMAGE 3646: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_27052.JPEG | MSE: best: 0.0003687921562232077 | MSE: final: 0.0003929109952878207 | PSNR: best: 34.332183837890625 | PSNR: final: 34.05706024169922 | Time: 38.023799896240234 | Epochs: 4668 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+TEST IMAGE 3656: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00015542.JPEG | MSE: best: 0.00021238814224489033 | MSE: final: 0.00022594277106691152 | PSNR: best: 36.72869873046875 | PSNR: final: 36.46001434326172 | Time: 46.50039768218994 | Epochs: 5707 | Learning Rate: 0.0009835846152524527 | maxPoints: 42436 | Resolution: (500, 375).
+TEST IMAGE 3743: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_15381.JPEG | MSE: best: 0.00021982777980156243 | MSE: final: 0.00022916232410352677 | PSNR: best: 36.57917785644531 | PSNR: final: 36.39856719970703 | Time: 44.36121892929077 | Epochs: 5443 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (390, 500).
+TEST IMAGE 3910: /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_9880.JPEG | MSE: best: 3.4883803891716525e-05 | MSE: final: 3.805591040872969e-05 | PSNR: best: 44.573760986328125 | PSNR: final: 44.19578170776367 | Time: 47.41715455055237 | Epochs: 5825 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (375, 500).
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 41
+Mean Best Reconstruction MSE: 0.0008794176392257214
+Mean Best Reconstruction PSNR: 34.536598205566406
+Mean Final Reconstruction MSE: 0.0009307631989941001
+Mean Final Reconstruction PSNR: 34.15250778198242
+Mean INR fitting time: 40.99775862112278
+Mean number of epochs trained for: 5211.878048780488

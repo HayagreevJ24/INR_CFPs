@@ -1,0 +1,427 @@
+
+FATAL! Error occurred while attempting to process INRs for test image 536, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/dog/n02102040_4070.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 629, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/dog/n02102040_681.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 645, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_19251.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 646, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13381.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 647, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_901.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 663, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/handsaw/n03000684_34762.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 796, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13072.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 837, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_15312.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 920, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/dog/n02102040_1980.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 922, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_12092.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1147, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_24391.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1236, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_2151.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1290, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_8990.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1319, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_35811.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1403, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_3260.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1509, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_11410.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1587, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_7260.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1608, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_72470.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1655, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_12712.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1658, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_33101.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1682, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/handsaw/n03000684_2220.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1733, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_7022.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1763, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_12980.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1817, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_32870.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 1877, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_13722.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2069, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_47330.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2090, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_8971.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2114, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_42671.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2187, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/ILSVRC2012_val_00007400.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2188, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13971.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2203, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_37171.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2254, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_37510.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2280, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00003620.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2312, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_251.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2378, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_15630.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2469, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/dog/n02102040_8320.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2473, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/radio/n02979186_15951.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2522, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_2342.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2560, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_19271.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2669, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_14722.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2696, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_3362.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2703, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_9292.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2717, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_29500.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2763, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/ILSVRC2012_val_00025591.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 2855, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/ILSVRC2012_val_00003351.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3031, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_13390.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3076, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_12802.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3082, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/truck/n03417042_7670.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3170, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_49381.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3277, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_24681.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3317, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_56850.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3364, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/parachute/n03888257_9932.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3459, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00025761.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3480, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_13311.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3481, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/handsaw/n03000684_16481.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3636, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_23510.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3644, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_60810.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3646, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/fuel/n03425413_27052.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3656, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/ILSVRC2012_val_00015542.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3743, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/cathedral/n03028079_15381.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.
+
+FATAL! Error occurred while attempting to process INRs for test image 3910, /home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_9880.JPEG: Traceback (most recent call last):
+  File "/home/hayagjey/Desktop/INR_CFPs/INR_main/./pyscripts/INR.py", line 216, in processImageINR
+    H, W, C = img_numpy.shape
+    ^^^^^^^
+ValueError: not enough values to unpack (expected 3, got 2)
+. Please re-run the script after fixing the error.

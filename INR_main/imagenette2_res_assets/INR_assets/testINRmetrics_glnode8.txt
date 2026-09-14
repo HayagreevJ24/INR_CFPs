@@ -1,0 +1,21 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: gl
+Node Number: 8
+Pooled Start Index: 161
+Pooled End Index: 180
+-----------------------------------------------------------------
+TEST IMAGE 451: /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/golf/n03445777_8971.JPEG | MSE: best: 0.00010016366286436096 | MSE: final: 0.00010458200995344669 | PSNR: best: 39.992897033691406 | PSNR: final: 39.80542755126953 | Time: 122.48942565917969 | Epochs: 5112 | Learning Rate: 0.0009324039588584169 | maxPoints: 42436 | Resolution: (500, 312).
+TEST IMAGE 458: /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_31032.JPEG | MSE: best: 0.0009311779867857695 | MSE: final: 0.0009857692057266831 | PSNR: best: 30.309675216674805 | PSNR: final: 30.06224822998047 | Time: 122.56185221672058 | Epochs: 5119 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (335, 500).
+TEST IMAGE 508: /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_43382.JPEG | MSE: best: 0.00021713474416173995 | MSE: final: 0.00023463505203835666 | PSNR: best: 36.63270950317383 | PSNR: final: 36.29607391357422 | Time: 152.6195068359375 | Epochs: 6276 | Learning Rate: 0.0010693301644818973 | maxPoints: 42436 | Resolution: (437, 500).
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 3
+Mean Best Reconstruction MSE: 0.0004161587858106941
+Mean Best Reconstruction PSNR: 35.64509582519531
+Mean Final Reconstruction MSE: 0.00044166212319396436
+Mean Final Reconstruction PSNR: 35.387916564941406
+Mean INR fitting time: 132.55692823727927
+Mean number of epochs trained for: 5502.333333333333

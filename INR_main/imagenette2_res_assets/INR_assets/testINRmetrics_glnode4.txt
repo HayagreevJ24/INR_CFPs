@@ -1,0 +1,20 @@
+
+
+------------INR FITTING RUN TESTING SPLIT METRICS LOG------------
+Node Type: gl
+Node Number: 4
+Pooled Start Index: 81
+Pooled End Index: 100
+-----------------------------------------------------------------
+TEST IMAGE 65: /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/trumpet/n03394916_42422.JPEG | MSE: best: 0.00024407055752817541 | MSE: final: 0.0002682764898054302 | PSNR: best: 36.124847412109375 | PSNR: final: 35.714176177978516 | Time: 125.71338224411011 | Epochs: 5176 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+TEST IMAGE 162: /nfs/turbo/umms-wilms1/INR_CFPs/INR_storage/imagenette2_res_data/test/fish/n01440764_15560.JPEG | MSE: best: 0.0008979793055914342 | MSE: final: 0.0009334930800832808 | PSNR: best: 30.46733856201172 | PSNR: final: 30.29888916015625 | Time: 136.5087375640869 | Epochs: 5620 | Learning Rate: 0.0009502184726466442 | maxPoints: 42436 | Resolution: (500, 333).
+SUMMARY METRICS for TEST Dataset
+-------------------------------------
+Pixels per epoch (maxPoints): 42436
+Number of images: 2
+Mean Best Reconstruction MSE: 0.0005710249533876777
+Mean Best Reconstruction PSNR: 33.29609298706055
+Mean Final Reconstruction MSE: 0.0006008847849443555
+Mean Final Reconstruction PSNR: 33.00653076171875
+Mean INR fitting time: 131.1110599040985
+Mean number of epochs trained for: 5398.0
