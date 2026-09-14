@@ -546,6 +546,9 @@ class DatasetDB:
         """
 
         for splitType in splits:
+            # Do not process an empty split
+            if not splits[splitType]:
+                break
             processedData[splitType]["INRIndices"] = list(imageTuple[0] for imageTuple in splits[splitType])
             processedData[splitType]["classIndices"] = torch.argmax(torch.tensor([imageTuple[2] for imageTuple in splits[splitType]]), dim=1)
             processedData[splitType]["ImageFileNames"] = self.getAbsolutePaths(list(imageTuple[1] for imageTuple in splits[splitType]), splitType, processedData[splitType]["classIndices"])
@@ -561,6 +564,9 @@ class DatasetDB:
 
         # Instantiate Dataset objects
         for splitType in processedData:
+            # Do not process an empty split
+            if not splits[splitType]:
+                break  # datasetObjects will skip that key entirely
             if pipelineConfig["pipelineType"] == "baselineDownsampled":
                 datasetObjects[splitType] = BaselineDownsampledDataset(
                     imagePathArr=processedData[splitType]["ImageFileNames"],
@@ -599,6 +605,8 @@ class DatasetDB:
         if pipelineConfig["pipelineType"] == "INR" and pipelineConfig["modality"] == "featureVectors":
             dataloader = {} # nested dict containing train, test, val, and within each, another dict contains the feature vectors (x), yTensor, imagePaths, INRImageKeys
             for thisSplit in ["train", "test", "val"]:
+                if not splits[thisSplit]:
+                    break
                 dataloader[thisSplit] = {}
                 dataloader[thisSplit]["x"] = datasetObjects[thisSplit].INRFeatureVectors
                 dataloader[thisSplit]["y"] = datasetObjects[thisSplit].yTensor.numpy()
@@ -611,37 +619,37 @@ class DatasetDB:
         if pipelineConfig["pipelineType"] == "INR":
             if pipelineConfig["modality"] == "weights" or pipelineConfig["modality"] == "activations":
                 trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                                 prefetch_factor=None)
+                                                 prefetch_factor=None) if splits["train"] else None
                 testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                                prefetch_factor=None)
+                                                prefetch_factor=None) if splits["test"] else None
                 valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=0, pin_memory=False,
-                                               prefetch_factor=None)
+                                               prefetch_factor=None) if splits["val"] else None
             elif pipelineConfig["modality"] == "weights_gridLocalized":
                 trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=12, pin_memory=True,
-                                                 prefetch_factor=8)
+                                                 prefetch_factor=8) if splits["train"] else None
                 testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=False, num_workers=4, pin_memory=True,
-                                                prefetch_factor=8)
+                                                prefetch_factor=8) if splits["test"] else None
                 valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=False, num_workers=12, pin_memory=True,
-                                               prefetch_factor=8)
+                                               prefetch_factor=8) if splits["val"] else None
         elif pipelineConfig["pipelineType"] == "baselineUpsampled":
             # Instantiate dataloader objects
             # pin_memory=True enables fast async GPU transfer for CPU tensors
             # prefetch_factor=2 caches 2 batches ahead (requires num_workers > 0, but we use 0, so we'll use a custom prefetching strategy)
             # Use this for baselineDownsampled or baselineUpsampled
             trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=8, pin_memory=True,
-                                             prefetch_factor=4)
+                                             prefetch_factor=4) if splits["train"] else None
             testDataLoader = DataLoader(datasetObjects["test"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
-                                            prefetch_factor=4)
+                                            prefetch_factor=4) if splits["test"] else None
             valDataLoader = DataLoader(datasetObjects["val"], batch_size=8, shuffle=True, num_workers=8, pin_memory=True,
-                                           prefetch_factor=4)
+                                           prefetch_factor=4) if splits["val"] else None
         else:
             # Downsampled images
             trainDataLoader = DataLoader(datasetObjects["train"], batch_size=batchSize, shuffle=True, num_workers=4, pin_memory=True,
-                                             prefetch_factor=2)
+                                             prefetch_factor=2) if splits["train"] else None
             testDataLoader = DataLoader(datasetObjects["test"], batch_size=batchSize, shuffle=True, num_workers=1, pin_memory=True,
-                                            prefetch_factor=1)
+                                            prefetch_factor=1) if splits["test"] else None
             valDataLoader = DataLoader(datasetObjects["val"], batch_size=batchSize, shuffle=True, num_workers=1, pin_memory=True,
-                                           prefetch_factor=1)
+                                           prefetch_factor=1) if splits["val"] else None
 
 
 
@@ -661,6 +669,7 @@ class DatasetDB:
         # First, checks on external param and buckets
         assert param in ["resolution", "severity"], f"Invalid parameter: expected one from \"resolution\" and \"severity\", got {param} instead"
         assert split.lower() in ["train", "test", "val"]
+        assert getattr(self, f"{split}Arr"), f"{split} set is empty."
         if param == "resolution":
             assert buckets <= len(getattr(self, f"{split.lower()}Arr")), f"Population cannot be less than number of buckets"
         # Bucket constraint for severity is a bit more nuanced, since not all filenames carry severity labels

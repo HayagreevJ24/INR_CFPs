@@ -24,42 +24,40 @@ class ICN(nn.Module):
         net = []
         n = (hiddenFeatures + 1) * hiddenLayers * (2 if activation_fn == "wire" else 1)
 
-        # group 1: 1x1 pointwise convolutions to shrink feature dimension directly to embedDims. Use 255 instead of 256 for grouped convolutions by layer
-        net.extend(
-            [
-                nn.Conv2d(n, 255, kernel_size=(1, 1), groups=hiddenLayers if groupHiddenLayers else 1), 
-                nn.BatchNorm2d(255), 
+        # group 1: 1x1 pointwise convolutions to shrink feature dimension to the smallest factor greater than embedDims
+        # 3850 --> 1925 --> 962 --> 481
+        group1_numLayers = int(math.log2(n) - math.log2(embeddingDims)) # number of times you can reduce features by a factor of two while remaining above embeddingDims
+        for i in range(group1_numLayers):
+            net.extend([
+                nn.Conv2d(n, (n := n // 2), kernel_size=(1, 1), groups=(hiddenLayers if groupHiddenLayers and i == 0 else 1)),  # (B, 3850, 24, 16) --> (B, 1925, 24, 16) --> (B, 962, 24, 16) --> (B, 481, 24, 16)
+                nn.BatchNorm2d(n),
                 nn.ReLU()
-            ]
-        )
+            ])
+        # now n holds # output_channels from group 1
 
-        # Intermediate convolution to bring the features to a power of 2
-        net.extend(
-            [
-                nn.Conv2d(255, 256, kernel_size=(1, 1)), 
-                nn.BatchNorm2d(256), 
-                nn.ReLU()
-            ]
-        )
-        # group 2: Dense convs + hierarchical feature pooling
-
-        group2_numBlocks = 3
-        channels = 256
+        group2_numBlocks = 5
         for i in range(group2_numBlocks):
+            if i == 0:
+                in_channels = n
+                out_channels = embeddingDims
+            else:
+                in_channels = out_channels = 256
             block = [
-                nn.Conv2d(channels, (channels := channels * 2) , kernel_size=(3, 3), padding="same", stride=1), # dense convolution, does not shrink spatial dimensions
-                nn.BatchNorm2d(channels),
+                nn.Conv2d(in_channels, out_channels, kernel_size=(3, 3), padding="same", stride=1), # dense convolution, does not shrink spatial dimensions
+                nn.BatchNorm2d(out_channels),
                 nn.ReLU(),
                 nn.MaxPool2d(kernel_size=(3, 3), stride=2, padding=1) # downsample
             ]
             net.extend(block)
-        # (B, 256, 24, 16) --> (B, 512, 12, 8) --> (B, 1024, 6, 4) --> (B, 2048, 3, 2)
+        # (B, 481, 24, 16) --> (B, 256, 12, 8) --> (B, 256, 6, 4) --> (B, 256, 3, 2) --> (B, 256, 2, 1) --> (B, 256, 1, 1)
 
         # Shrink spatial locations to 1 x 1
         # TODO: Probabilistic implementation using attention mechanism
-        net.append(nn.AdaptiveAvgPool2d((1, 1))) # (B, 2048, 1, 1)
-        net.append(nn.Flatten(start_dim=1))  # (B, 2048)
+        # net.append(nn.AdaptiveAvgPool2d((1, 1))) # (B, 256, 1, 1) # not needed anymore, spatial locations are being shrunk to a point by conv blocks
+
         self.net = nn.Sequential(*net)
-        
+
     def forward(self, x):
-        return self.net(x)
+        return self.net(x).squeeze(-1).squeeze(-1)
+
+    

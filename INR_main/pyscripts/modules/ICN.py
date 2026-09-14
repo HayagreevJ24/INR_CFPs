@@ -35,7 +35,7 @@ class ICN(nn.Module):
             ])
         # now n holds # output_channels from group 1
 
-        group2_numBlocks = 4
+        group2_numBlocks = 2
         for i in range(group2_numBlocks):
             if i == 0:
                 in_channels = n

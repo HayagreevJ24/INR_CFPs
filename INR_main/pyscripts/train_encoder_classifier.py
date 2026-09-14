@@ -22,7 +22,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import ICN as ICN
+from modules import ICN as ICN  
 import utils_local
 from datetime import datetime
 import copy
@@ -58,7 +58,7 @@ deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail, False)
 
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "high"
+DATASETTYPE = "imagenette2"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
@@ -80,8 +80,8 @@ pipelineConfig = {
 
 checkpoint = True
 earlyStopping = True
-numClasses = 2
-classNames = ["DR", "Normal"]
+numClasses = 10
+classNames = ['cathedral', 'dog', 'fish', 'fuel', 'golf', 'handsaw', 'parachute', 'radio', 'truck', 'trumpet']
 
 # Optimization Hyperparameters
 minEpochs = 10
@@ -197,7 +197,7 @@ match pipelineConfig["pipelineType"]:
                 INRFeatures = 384 # no need of rows/cols, just total number of neurons
                 INRLayers = 5
                 embedDims = 256 # TODO: Change this to desired value after finalizing architecture
-                ClassifierHiddenDims = [embedDims] # convnet configuration
+                ClassifierHiddenDims = [embedDims, 128, 64] # convnet configuration
     case "baselineUpsampled":
         embedDims = 256
         classifierHiddenDims = [embedDims]
@@ -586,9 +586,10 @@ def setupModel():
     # Glaucoma against normal: torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)])
     # Cataracts against normal: torch.tensor([3068/(2 * 441), 3068/(2 * 2627)])
     # Myopia against normal: torch.tensor([3155/(2 * 528), 3155/(2 * 2627)])
+    # imagenette2 pretraining/standalone classification: torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
+    weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
     print(f"Number of parameters = {sum(p.numel() for p in model.parameters())}")
