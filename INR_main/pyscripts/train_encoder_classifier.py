@@ -9,6 +9,7 @@ import math
 import os
 import pickle as pkl
 import shutil
+from argparse import ArgumentError
 
 import numpy as np
 import numpy.random
@@ -22,7 +23,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import ICN as ICN  
+from modules import ICN_1 as ICN
 import utils_local
 from datetime import datetime
 import copy
@@ -57,8 +58,20 @@ device = 'cuda'                 # 'cpu', 'cuda', 'xla', or 'mps'.
 deviceUnavailFail = False
 device = utils_local.setDevice(device, deviceUnavailFail, False)
 
+# Argparser to parametrize file functionality (b/w imagenette and retinal)
+import argparse
+parser = argparse.ArgumentParser(description="Run Downstream Classifier")
+parser.add_argument("--dataset", type=str, default="retinal", help="Choose 'retinal' or 'imagenette2'")
+args = parser.parse_args()
+
+if args.dataset not in ["imagenette2", "retinal"]:
+    raise ValueError("Invalid dataset type. Please choose from 'imagenette2', 'retinal'.")
+
 # STEP 1: Data Loading check and Hyperparameters
-DATASETTYPE = "imagenette2"
+if args.dataset == "imagenette2":
+    DATASETTYPE = "imagenette2"
+else:
+    DATASETTYPE = "high"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
@@ -78,10 +91,15 @@ pipelineConfig = {
     "pretrained": False
 }
 
-checkpoint = True
+if args.dataset == "imagenette2":
+    checkpoint = False
+    numClasses = 10
+    classNames = ['cathedral', 'dog', 'fish', 'fuel', 'golf', 'handsaw', 'parachute', 'radio', 'truck', 'trumpet']
+else:
+    checkpoint = True
+    numClasses = 2
+    classNames = ["DR", "Normal"]
 earlyStopping = True
-numClasses = 10
-classNames = ['cathedral', 'dog', 'fish', 'fuel', 'golf', 'handsaw', 'parachute', 'radio', 'truck', 'trumpet']
 
 # Optimization Hyperparameters
 minEpochs = 10
@@ -197,10 +215,10 @@ match pipelineConfig["pipelineType"]:
                 INRFeatures = 384 # no need of rows/cols, just total number of neurons
                 INRLayers = 5
                 embedDims = 256 # TODO: Change this to desired value after finalizing architecture
-                ClassifierHiddenDims = [embedDims, 128, 64] # convnet configuration
+                ClassifierHiddenDims = [embedDims] # convnet configuration
     case "baselineUpsampled":
         embedDims = 256
-        classifierHiddenDims = [embedDims]
+        classifierHiddenDims = [embedDims, 128, 64]
         pool = "globalAverage"
 
 numpy.random.seed(seed)
@@ -538,15 +556,30 @@ def setupModel():
             ).to(device)
         elif pipelineConfig['modality'] == "weights_gridLocalized":
             encoder = ICN.ICN(INRFeatures, INRLayers, embedDims, True, pipelineConfig["activationType"]).to(device)
+            if args.dataset != "imagenette2":
+                # PRETRAINING SETUP
+                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_1.pth", map_location="cuda")
+                encoder.load_state_dict(pretrained_state_dict, strict=False)  # strict = False so it doesn't assign classifier weights; those are trained from scratch
+                print(f"Line 563: Loaded imagenette encoder weights from state dict")
         else:
             raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
 
         classifier = FCClassifier(hiddenDims=ClassifierHiddenDims, numClasses=numClasses).to(
             device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
-        # CLASS ORDER: AMD, DR, GLAUCOMA, CATARACTS, MYOPIA, NORMAL
-        optimizer = torch.optim.Adam(list(classifier.parameters()) + list(encoder.parameters()), lr=lr,
+
+        if pipelineConfig['modality'] == "weights_gridLocalized" and args.dataset != "imagenette2":
+            print(f"Line 572: IMAGENETTE PRETRAINING: Setting up different param groups for encoder and classifier...")
+            optimizer = torch.optim.Adam(list(classifier.parameters()), lr=lr,
                                      weight_decay=weightDecay)
+            optimizer.add_param_group({
+                'params': list(encoder.parameters()), 
+                'lr': lr/10, 
+                'weight_decay': weightDecay
+            })
+        else:
+            optimizer = torch.optim.Adam(list(classifier.named_parameters()) + list(encoder.named_parameters()), lr=lr, weight_decay=weightDecay)
+        
         LRScheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-7)
 
     # See EncClassDataset.__init__() and __getitem__(), line 780 onwards.
@@ -589,7 +622,11 @@ def setupModel():
     # imagenette2 pretraining/standalone classification: torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     # Softmax multiclass with all images: torch.tensor([24860/(6 * 485), 24860/(6 * 17743), 24860/(6 * 3036), 24860/(6 * 441), 24860/(6 * 528), 24860/(6 * 2627)])
     # v3 undersampling not undertaken yet
-    weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+    if args.dataset == "imagenette2":
+        weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+    else:
+        weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)]) # DR vs normal, modify as needed
+
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
     print(f"Number of parameters = {sum(p.numel() for p in model.parameters())}")
@@ -675,7 +712,7 @@ def processBatchActivations(persistentINRModel,
 
 #---------------------------------------------------------------------------------------------------------------------------------------
 # STEP 3: TRAINING LOOP
-def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, plotLossEMAS=False, smoothing=1.00):
+def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataLoader:DataLoader, assetsDir, evaluateVal=False, valDataLoader=None, testDataLoader=None, plotLossEMAS=False, smoothing=1.00):
 
     print("Starting Training Process....")
     # Initialize the training loss array(s)
@@ -724,6 +761,12 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
 
     # Save the progress of the model at the end of each epoch
     previousModelPath: str | None = None
+
+    # Buffers to hold test set AUCs, micro accuracies for test set pseudo checkpointing - Imagenette
+    if args.dataset == "imagenette2":
+        testMicroAccuracies = []
+        testAUCs = []
+
 
     epochPBar = tqdm(range(epochs), desc="Training Epochs")
     for epoch in epochPBar:
@@ -819,9 +862,10 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                     # Smoothed macro metric
                     macroEMA = valMacroMetrics[trackingMetric] * smoothing + valMacroMetricEMAArr[-1] * (1 - smoothing)
                     valMacroMetricEMAArr.append(macroEMA)
+            epochPBar.set_postfix(training_loss=avgLoss, validation_loss=avgValLoss, validation_macro_metric=valMacroMetrics[trackingMetric])
 
         # Update the progress bar with the latest losses and metrics
-        epochPBar.set_postfix(training_loss=avgLoss, validation_loss=avgValLoss, validation_macro_metric=valMacroMetrics[trackingMetric])
+        epochPBar.set_postfix(training_loss=avgLoss)
         # Checkpointing logic
         if checkpoint:
             if valMacroMetrics[checkpointMetric] > bestCheckpointMetric:
@@ -836,6 +880,20 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
                 torch.save(bestModel_stateDict, previousModelPath)
 
 
+        # Compute test metrics at each epoch and store
+        if args.dataset == "imagenette2":
+            trainModel.eval()
+            avgTestLoss, _, _, _, _, _, testPerClassMetrics, testMicroMetrics, testMacroMetrics, _ = eval(trainModel, persistentINRModel, testDataLoader, device)
+            testMicroAccuracies.append(testMicroMetrics["accuracy"])
+            testAUCs.append(testMacroMetrics["auc"])
+
+
+            os.chdir(assetsDir)
+            with open("imagenette_2_pseudocheckpointing.txt", "a") as f:
+                f.write(f"\n EPOCH {epoch} | Test Loss: {avgTestLoss} | Test Micro Accuracy: {testMicroMetrics["accuracy"]} | Test Macro AUC: {testMacroMetrics["auc"]}")
+            # Save the model's state dictionary
+            torch.save(trainModel.state_dict(), f"{assetsDir}/debugging/trainModel_save_{epoch}.pth")
+
         # Early stopping logic
         verdict = esObject.update(avgLoss)
         if verdict:
@@ -845,77 +903,96 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         trainedFor = epochs
 
 
+    # Plot test set pseudo-checkpointing metrics
+    if args.dataset == "imagenette2":
+        idx_maxAUC = float(np.argmax(np.array(testAUCs)))
+        idx_maxMicroAccuracy = float(np.argmax(np.array(testMicroAccuracies)))
+        plt.plot(epochArr, testMicroAccuracies, color="blue", label="Test Micro Accuracies")
+        plt.plot(epochArr, testAUCs, color="red", label="Test Macro AUCs")
+        plt.title("Imagenette2 Pseudo-checkpointing on test set")
+        plt.xlabel("Epoch")
+        plt.ylabel("Metric")
+        plt.axvline(x=idx_maxAUC, color="red")
+        plt.axvline(x=idx_maxMicroAccuracy, color="blue")
+        plt.legend(loc='best')
+        plt.savefig(f"{assetsDir}/testSet_pseudocheckpointing.png")
+        with open("imagenette_2_pseudocheckpointing.txt", "a") as f:
+            f.write(f"Micro accuracy checkpoint: {idx_maxMicroAccuracy} | AUC checkpoint: {idx_maxAUC}")
+
+
     # ------------------------------------------------------------------------------------------------------------------
     # PLOTTING the loss and metrics
-    if plotLossEMAS:
-        fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
-    else:
-        fig, axes = plt.subplots(nrows=1, nCols=2, figSize=(14, 5))
+    fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
+
     axes[0, 0].plot(epochArr, trainLossArr, color="blue")
-    axes[0, 1].plot(epochArr, valLossArr, color="red")
     axes[0, 0].set_title("Cross Entropy Training Loss vs. Epoch")
-    axes[0, 1].set_title("Cross Entropy Validation Loss vs. Epoch")
     axes[0, 0].set_xlabel("Epoch")
     axes[0, 0].set_ylabel("Training Loss")
     axes[0, 0].grid(True)
-    axes[0, 1].set_xlabel("Epoch")
-    axes[0, 1].set_ylabel("Validation Loss")
-    axes[0, 1].grid(True)
+    if evaluateVal:
+        axes[0, 1].plot(epochArr, valLossArr, color="red")
+        axes[0, 1].set_title("Cross Entropy Validation Loss vs. Epoch")
+        axes[0, 1].set_xlabel("Epoch")
+        axes[0, 1].set_ylabel("Validation Loss")
+        axes[0, 1].grid(True)
     if plotLossEMAS:
         axes[1, 0].plot(epochArr, trainLossEMAArr, color="green")
-        axes[1, 1].plot(epochArr, valLossEMAArr, color="purple")
         axes[1, 0].set_title(f"Cross Entropy Training Loss vs. Epoch (EMA smoothing = {smoothing})")
         axes[1, 0].set_xlabel("Epoch")
         axes[1, 0].set_ylabel("Training Loss (EMA)")
         axes[1, 0].grid(True)
-        axes[1, 1].set_title(f"Cross Entropy Validation Loss vs. Epoch (EMA smoothing = {smoothing})")
-        axes[1, 1].set_xlabel("Epoch")
-        axes[1, 1].set_ylabel("Validation Loss (EMA)")
-        axes[1, 1].grid(True)
+        if evaluateVal:
+            axes[1, 1].plot(epochArr, valLossEMAArr, color="purple")
+            axes[1, 1].set_title(f"Cross Entropy Validation Loss vs. Epoch (EMA smoothing = {smoothing})")
+            axes[1, 1].set_xlabel("Epoch")
+            axes[1, 1].set_ylabel("Validation Loss (EMA)")
+            axes[1, 1].grid(True)
+
     os.chdir(assetsDir)
     plt.savefig("CELossTrend.png", dpi=300, bbox_inches='tight')
 
-    # Display and save the tracked metric
-    fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
-    # [0, 0]: per class, non EMA
-    # [0, 1]: per class, EMA
-    # [1, 0]: macro, non EMA
-    # [1, 1]: macro, EMA
+    # Display and save the tracked metric on the validation set.
+    if evaluateVal:
+        fig, axes = plt.subplots(nrows=2, ncols=2, figsize=(14, 10))
+        # [0, 0]: per class, non EMA
+        # [0, 1]: per class, EMA
+        # [1, 0]: macro, non EMA
+        # [1, 1]: macro, EMA
 
-    # [0, 0]
-    for j in range(numClasses):
-        axes[0, 0].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricArr), label=classNames[j])
-    axes[0, 0].legend(loc="best")
-    axes[0, 0].set_title(f"Per-class validation {trackingMetric} vs. Epoch")
-    axes[0, 0].set_xlabel("Epoch")
-    axes[0, 0].set_ylabel(f"{trackingMetric}")
-    axes[0, 0].grid(True)
+        # [0, 0]
+        for j in range(numClasses):
+            axes[0, 0].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricArr), label=classNames[j])
+        axes[0, 0].legend(loc="best")
+        axes[0, 0].set_title(f"Per-class validation {trackingMetric} vs. Epoch")
+        axes[0, 0].set_xlabel("Epoch")
+        axes[0, 0].set_ylabel(f"{trackingMetric}")
+        axes[0, 0].grid(True)
 
-    # [0, 1]
-    for j in range(numClasses):
-        axes[0, 1].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricEMAArr), label=classNames[j])
-    axes[0, 1].legend(loc="best")
-    axes[0, 1].set_title(f"Per-class validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
-    axes[0, 1].set_xlabel("Epoch")
-    axes[0, 1].set_ylabel(f"{trackingMetric} (EMA)")
-    axes[0, 1].grid(True)
+        # [0, 1]
+        for j in range(numClasses):
+            axes[0, 1].plot(epochArr, list(thisEpochMetric[j] for thisEpochMetric in valPerClassMetricEMAArr), label=classNames[j])
+        axes[0, 1].legend(loc="best")
+        axes[0, 1].set_title(f"Per-class validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
+        axes[0, 1].set_xlabel("Epoch")
+        axes[0, 1].set_ylabel(f"{trackingMetric} (EMA)")
+        axes[0, 1].grid(True)
 
-    # [1, 0]
-    axes[1, 0].plot(epochArr, valMacroMetricArr, color="purple")
-    axes[1, 0].set_title(f"Macro validation {trackingMetric} vs Epoch.")
-    axes[1, 0].set_xlabel("Epoch")
-    axes[1, 0].set_ylabel(f"{trackingMetric}")
-    axes[1, 0].grid(True)
+        # [1, 0]
+        axes[1, 0].plot(epochArr, valMacroMetricArr, color="purple")
+        axes[1, 0].set_title(f"Macro validation {trackingMetric} vs Epoch.")
+        axes[1, 0].set_xlabel("Epoch")
+        axes[1, 0].set_ylabel(f"{trackingMetric}")
+        axes[1, 0].grid(True)
 
-    # [1, 1]
-    axes[1, 1].plot(epochArr, valMacroMetricEMAArr, color="green")
-    axes[1, 1].set_title(f"Macro validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
-    axes[1, 1].set_xlabel("Epoch")
-    axes[1, 1].set_ylabel(f"{trackingMetric} (EMA)")
-    axes[1, 1].grid(True)
+        # [1, 1]
+        axes[1, 1].plot(epochArr, valMacroMetricEMAArr, color="green")
+        axes[1, 1].set_title(f"Macro validation {trackingMetric} vs. Epoch (EMA smoothing = {smoothing})")
+        axes[1, 1].set_xlabel("Epoch")
+        axes[1, 1].set_ylabel(f"{trackingMetric} (EMA)")
+        axes[1, 1].grid(True)
 
-    os.chdir(assetsDir)
-    plt.savefig("TrackedMetricsTrend.png", dpi=300, bbox_inches='tight')
+        os.chdir(assetsDir)
+        plt.savefig("TrackedMetricsTrend.png", dpi=300, bbox_inches='tight')
 
     # Save the models: best (for checkpointing) and final
     if checkpoint:
@@ -933,7 +1010,7 @@ def train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, tra
         "trackedMetric": trackingMetric if evaluateVal else None,
         "checkpoint": checkpoint,
         "checkpointMetric": checkpointMetric if checkpoint else None,
-        "checkpointEpoch": bestEpoch,
+        "checkpointEpoch": bestEpoch if checkpoint else None,
         "trainedFor": trainedFor,
         "seed": seed
     }).update(pipelineConfig)
@@ -1239,7 +1316,7 @@ def main():
     trainModel, persistentINRModel, optimizer, LRScheduler, criterion = setupModel()
 
     # TODO: Uncomment these lines if you want to train the model. Comment them if you want to use the saved model in assetsDir
-    finalModel, checkpointModel = train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=True, valDataLoader=valDataLoader, plotLossEMAS=True, smoothing=0.1)
+    finalModel, checkpointModel = train(trainModel, persistentINRModel, optimizer, LRScheduler, criterion, trainDataloader, assetsDir, evaluateVal=False if args.dataset == "imagenette2" else True, valDataLoader=valDataLoader, testDataLoader=testDataLoader if args.dataset == "imagenette2" else None, plotLossEMAS=True, smoothing=0.1)
     # TODO: Stop uncommenting here
 
     # # # # # TODO: Comment these lines out if you want to train the model, otherise it will use the saved model.
@@ -1255,20 +1332,22 @@ def main():
     # Final evaluation and save
     if checkpoint:
         trainMetrics = eval(checkpointModel, persistentINRModel, trainDataloader, device)
-        testMetrics = eval(checkpointModel, persistentINRModel, testDataLoader, device)
-        valMetrics = eval(checkpointModel, persistentINRModel, valDataLoader, device)
         log_metrics(trainMetrics, "train_checkpoint", f"{assetsDir}/checkpoint")
+        testMetrics = eval(checkpointModel, persistentINRModel, testDataLoader, device)
         log_metrics(testMetrics, "test_checkpoint", f"{assetsDir}/checkpoint")
-        log_metrics(valMetrics, "val_checkpoint", f"{assetsDir}/checkpoint")
+        if args.dataset != "imagenette2":
+            valMetrics = eval(checkpointModel, persistentINRModel, valDataLoader, device)
+            log_metrics(valMetrics, "val_checkpoint", f"{assetsDir}/checkpoint")
 
     # Save the final model regardless. If checkpointing is enabled both are saved in their own subdirectories.
     # TODO: Remove the comments here when re-training downstream task.
     trainMetrics = eval(finalModel, persistentINRModel, trainDataloader, device)
-    testMetrics = eval(finalModel, persistentINRModel, testDataLoader, device)
-    valMetrics = eval(finalModel, persistentINRModel, valDataLoader, device)
     log_metrics(trainMetrics, "train_final", f"{assetsDir}/final")
+    testMetrics = eval(finalModel, persistentINRModel, testDataLoader, device)
     log_metrics(testMetrics, "test_final", f"{assetsDir}/final")
-    log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
+    if args.dataset != "imagenette2":
+        valMetrics = eval(finalModel, persistentINRModel, valDataLoader, device)
+        log_metrics(valMetrics, "val_final", f"{assetsDir}/final")
 
     # # EVALUATE ACROSS RESOLUTION COHORTS
     # pickleDir = utils_local.getFilePath(
