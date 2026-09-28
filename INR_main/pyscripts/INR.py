@@ -54,14 +54,14 @@ torch.device(device)
 nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = False
+visualizer = True
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
 saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
 DATASETTYPE = "imagenette2"
 rootPath = utils_local.getFilePath(datasetType=DATASETTYPE, visualizer=visualizer, stage="INR", purpose="root", splitType=None, DBsub=None, nodeType=nodeType) # directs to the main storage db
-numClasses = 6 # CHANGE THIS as needed
+numClasses = 10 # CHANGE THIS as needed
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 2: Implement the model
@@ -124,6 +124,7 @@ def getDirs(mode:str) -> tuple:
 
 # 2d: Load the saved databases - fixed for reproducibility
 _, _, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
+print(f"Path to pickle object: {str(Path(DBDir)/"active_config_db"/"dbConfig.pkl")}")
 INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 
 
@@ -230,7 +231,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
                 minH = 0
                 minW = 0
                 for thisImagePath in imagePath:
-                    img_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
+                    img_numpy = np.array(Image.open(thisImagePath).convert('RGB'), dtype=np.uint8)
                     # Need to crop it and store the tensor
                     img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float() / 255.0  # (C, H, W) and normalize to float32 tensor
                     gt = img_tensor.to(device)
@@ -245,7 +246,7 @@ def processImageINR(model, initialWeights, imagePath:str|list[str], index:int, m
                 minH = 224
                 minW = 224 # Fixed
                 for thisImagePath in imagePath:
-                    img_numpy = np.array(Image.open(thisImagePath), dtype=np.uint8)
+                    img_numpy = np.array(Image.open(thisImagePath).convert('RGB'), dtype=np.uint8)
                     img_tensor: torch.Tensor = torch.from_numpy(img_numpy).permute((2, 0, 1)).float() / 255.0  # (C, H, W) and normalize to float32 tensor
                     gt = img_tensor.to(device)
                     allImagesTensors.append(gt)
@@ -743,55 +744,6 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
 
-    #------------------------------
-    import numpy as np
-
-    with open("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/INR_assets/glnodes_INRErrLog.txt", "r") as f:
-        fatalErrors = f.readlines()
-        fatalErrors = [x.strip() for x in fatalErrors]
-        fatalErrors = np.array(fatalErrors)
-
-    with open("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/INR_assets/localnodes_INRErrLog.txt", "r") as f:
-        fatalErrors2 = f.readlines()
-        fatalErrors2 = [x.strip() for x in fatalErrors2]
-        fatalErrors = np.append(fatalErrors, fatalErrors2)
-
-    def is_relevant_traceback(errMessage: str) -> bool:
-        return 'FATAL' in errMessage
-
-    fatalErrors_mask = np.vectorize(is_relevant_traceback)(fatalErrors)
-
-    fatalErrors = fatalErrors[fatalErrors_mask]
-
-    def getInfo(errStr: str):
-        imageIndex = errStr.find("image", 0, -1)
-        commaIndex = errStr.find(", /", 0, -1)
-
-        if errStr[imageIndex - 5: imageIndex - 1] == 'test':
-            imageNumber = int(errStr[(imageIndex + 6):commaIndex])
-            splitType = "test"
-        elif errStr[imageIndex - 6: imageIndex - 1] == 'train':
-            imageNumber = int(errStr[(imageIndex + 6):commaIndex])
-            splitType = "train"
-        return imageNumber, splitType
-
-    fatalErrored_imageInfo: np.ndarray = np.vectorize(getInfo)(fatalErrors)
-
-    allIndices = fatalErrored_imageInfo[0].tolist()
-    allModes = fatalErrored_imageInfo[1].tolist()
-    allImagePaths = []
-    # Find the image path manually
-    for thisIndex, thisMode in tqdm.tqdm(zip(allIndices, allModes)):
-        # arr to search should be dataset.{thisMode}arr
-        arrToSearch = getattr(INRDBObject, f"{thisMode}Arr")
-        for thisTuple in arrToSearch:
-            if thisTuple[0] == thisIndex:
-                long64label = torch.argmax(torch.tensor(thisTuple[2], dtype=torch.long)).unsqueeze(0)
-                allImagePaths.append(INRDBObject.getAbsolutePaths([thisTuple[1]], thisMode, long64label)[0])
-
-    #----------------------------------
-    
-
 
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
@@ -834,7 +786,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path=None
+        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5_Imagenette.pth"
     )
 
     model.to(device)
@@ -845,7 +797,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         # Jobs list for all images
         # If batching is false, submit them to the executor one-by-one. Otherwise, submit the first image alone as a list of images.
         if batchImages:
-            futures = [executor.submit(processImageINR, model, initialWeights, random.sample(allImagePaths, 10), 0, "train", batchImages=batchImages)]
+            futures = [executor.submit(processImageINR, model, initialWeights, random.sample(trainImagePaths, 100), 0, "train", batchImages=batchImages)]
         else:
             futures = [
                 executor.submit(processImageINR, model, initialWeights, thisImagePath, thisIndex, thisMode) for thisImagePath, thisIndex, thisMode in zip(allImagePaths, allIndices, allModes)
