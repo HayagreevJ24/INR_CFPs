@@ -23,7 +23,7 @@ matplotlib.use("Agg")    # Headless Anti-Grain Rendering to save high-quality pi
 import matplotlib.pyplot as plt
 import seaborn as sns
 from model_architectures import FCClassifier, Encoder, DeepSetEncoder, ProbeClassifier, DownstreamModel
-from modules import ICN_1 as ICN
+from modules import ICN as ICN
 import utils_local
 from datetime import datetime
 import copy
@@ -98,7 +98,7 @@ if args.dataset == "imagenette2":
 else:
     checkpoint = True
     numClasses = 2
-    classNames = ["DR", "Normal"]
+    classNames = ["AMD", "Normal"]
 earlyStopping = True
 
 # Optimization Hyperparameters
@@ -558,8 +558,8 @@ def setupModel():
             encoder = ICN.ICN(INRFeatures, INRLayers, embedDims, True, pipelineConfig["activationType"]).to(device)
             if args.dataset != "imagenette2":
                 # PRETRAINING SETUP
-                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_1.pth", map_location="cuda")
-                encoder.load_state_dict(pretrained_state_dict, strict=False)  # strict = False so it doesn't assign classifier weights; those are trained from scratch
+                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_25.pth", map_location="cuda")
+                encoder.load_state_dict(pretrained_state_dict["encoderWeights"])
                 print(f"Line 563: Loaded imagenette encoder weights from state dict")
         else:
             raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
@@ -625,7 +625,7 @@ def setupModel():
     if args.dataset == "imagenette2":
         weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     else:
-        weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)]) # DR vs normal, modify as needed
+        weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)]) # DR vs normal, modify as needed
 
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 

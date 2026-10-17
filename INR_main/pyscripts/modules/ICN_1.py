@@ -24,31 +24,7 @@ class ICN(nn.Module):
         net = []
         n = (hiddenFeatures + 1) * hiddenLayers * (2 if activation_fn == "wire" else 1)
 
-        # group 1: 1x1 pointwise convolutions to shrink feature dimension to the smallest factor greater than embedDims
-        # 3850 --> 1925 --> 962 --> 481
-        net.extend(
-            [
-                nn.Conv2d(n, (n := 481), kernel_size=(3, 3), padding="same"),
-                nn.BatchNorm2d(481),
-                nn.ReLU() # (B, 3850, 24, 16) --> (B, 481, 24, 16)
-            ]
-        )
-
-        group2_numBlocks = 2
-        for i in range(group2_numBlocks):
-            if i == 0:
-                in_channels = n
-                out_channels = embeddingDims
-            else:
-                in_channels = out_channels = 256
-            block = [
-                nn.Conv2d(in_channels, out_channels, kernel_size=(3, 3), padding="same", stride=1), # dense convolution, does not shrink spatial dimensions
-                nn.BatchNorm2d(out_channels),
-                nn.ReLU(),
-                nn.MaxPool2d(kernel_size=(3, 3), stride=2, padding=1) # downsample
-            ]
-            net.extend(block)
-        # (B, 481, 24, 16) --> (B, 256, 12, 8) --> (B, 256, 6, 4)
+        # group 1: directly intermix spatial information
 
         # Shrink spatial locations to 1 x 1
         # TODO: Probabilistic implementation using attention mechanism

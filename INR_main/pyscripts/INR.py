@@ -54,7 +54,7 @@ torch.device(device)
 nodeType = "local"
 
 # Declare visualizer mode. In this environment, the INRs and reconstructions are saved to a different folder ("sample_visualizer/INR") and the state of previous INRs, reconstructions, and the arrays is not altered.
-visualizer = True
+visualizer = False
 # Choose whether to process the test and validation datasets for further pipelining. Set these to false if using visualizer mode.
 saveTest = True
 saveVal = True
@@ -124,7 +124,6 @@ def getDirs(mode:str) -> tuple:
 
 # 2d: Load the saved databases - fixed for reproducibility
 _, _, _, DBDir, _ = getDirs("train") # DBDir, mode does not matter here
-print(f"Path to pickle object: {str(Path(DBDir)/"active_config_db"/"dbConfig.pkl")}")
 INRDBObject = DatasetDB.from_pkl(str(Path(DBDir)/"active_config_db"/"dbConfig.pkl"))
 
 
