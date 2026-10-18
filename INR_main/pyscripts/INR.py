@@ -742,7 +742,9 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
     # INR Index: 14067 | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/dr/eyePACS_test_24028_right_train_dr_severity2.png                                     | Resolution: (4148, 4148) | Area: 17205904
     # INR Index: 1656  | AbsolutePath: /home/hayagjey/Desktop/INR_CFPs/INR_storage/high_res_data/train/glaucoma/JustRAIGS_train_TRAIN065287_train_glaucoma.png                                | Resolution: (4258, 4258) | Area: 18130564
     # Custom image training specification
-
+    allImagePaths = ["/home/hayagjey/Desktop/INR_CFPs/INR_storage/imagenette2_res_data/train/fuel/n03425413_2637.JPEG"]
+    allIndices = [0]
+    allModes = ["train"]
 
     # Sharding logic for distributed training between 5090 and 6000 and on great lakes nodes.
     print(f"\nDistributed training is active: {nodeType} Machine {nodeNumber}")
@@ -785,7 +787,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5_Imagenette.pth"
+        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5.pth"
     )
 
     model.to(device)

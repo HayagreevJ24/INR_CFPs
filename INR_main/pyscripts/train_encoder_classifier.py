@@ -558,7 +558,7 @@ def setupModel():
             encoder = ICN.ICN(INRFeatures, INRLayers, embedDims, True, pipelineConfig["activationType"]).to(device)
             if args.dataset != "imagenette2":
                 # PRETRAINING SETUP
-                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_25.pth", map_location="cuda")
+                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_5.pth", map_location="cuda")
                 encoder.load_state_dict(pretrained_state_dict["encoderWeights"])
                 print(f"Line 563: Loaded imagenette encoder weights from state dict")
         else:
