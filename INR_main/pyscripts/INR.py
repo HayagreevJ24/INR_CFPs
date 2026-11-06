@@ -59,9 +59,9 @@ visualizer = False
 saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
-DATASETTYPE = "imagenette2"
+DATASETTYPE = "drsubset"
 rootPath = utils_local.getFilePath(datasetType=DATASETTYPE, visualizer=visualizer, stage="INR", purpose="root", splitType=None, DBsub=None, nodeType=nodeType) # directs to the main storage db
-numClasses = 10 # CHANGE THIS as needed
+numClasses = 2 # CHANGE THIS as needed
 
 #------------------------------------------------------------------------------------------------------------
 # STEP 2: Implement the model
@@ -80,7 +80,7 @@ s_0 = 10
 parallelProcessingCount = 1 # NOTE: DO NOT CHANGE THIS - if you need to, move the model instantiation inside the worker.
 # Network parameters
 hiddenLayers = 5   # Number of Hidden Layers in the MLP
-hiddenFeatures = 384   # Number of perceptron units per Hidden Layer
+hiddenFeatures = 576   # Number of perceptron units per Hidden Layer # NOTE: CHANGED FOR DRSUBSET
 # Batch size and LR need to be calculated for images using functions found in utils_local.
 
 # Settings for reproducibility
@@ -784,7 +784,7 @@ def main(startIdx, endIdx, nodeNumber, batchImages:bool=False):
         w_0=omega_0,
         s_0=s_0,
         hyperparameters_trainable=False,
-        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeights_highres_WIRE_384_5.pth"
+        prior_path="/home/hayagjey/Desktop/INR_CFPs/INR_main/pyscripts/modules/priorWeights/priorWeighhts_highres_WIRE_572_5_DR.pth"
     )
 
     model.to(device)

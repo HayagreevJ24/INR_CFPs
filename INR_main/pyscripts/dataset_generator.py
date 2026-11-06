@@ -89,7 +89,7 @@ class DatasetDB:
         self.classNames = classNames
         # Representation invariant
         assert(self.masterPath.is_dir())
-        assert self.datasetType == "high" or self.datasetType == "low" or self.datasetType == "imagenette2"
+        assert self.datasetType in ("high", "low", "imagenette2", "drsubset")
         assert(len(self.classNames) == self.numClasses)
         # Number of images
         self.numTrain = 0

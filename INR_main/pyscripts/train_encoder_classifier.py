@@ -98,7 +98,7 @@ if args.dataset == "imagenette2":
 else:
     checkpoint = True
     numClasses = 2
-    classNames = ["AMD", "Normal"]
+    classNames = ["Glaucoma", "Normal"]
 earlyStopping = True
 
 # Optimization Hyperparameters
@@ -556,11 +556,14 @@ def setupModel():
             ).to(device)
         elif pipelineConfig['modality'] == "weights_gridLocalized":
             encoder = ICN.ICN(INRFeatures, INRLayers, embedDims, True, pipelineConfig["activationType"]).to(device)
-            if args.dataset != "imagenette2":
-                # PRETRAINING SETUP
-                pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_5.pth", map_location="cuda")
-                encoder.load_state_dict(pretrained_state_dict["encoderWeights"])
-                print(f"Line 563: Loaded imagenette encoder weights from state dict")
+
+            # Disable pretraining, we've shown that it doesn't help.
+
+            # if args.dataset != "imagenette2":
+            #     # PRETRAINING SETUP
+            #     pretrained_state_dict = torch.load("/home/hayagjey/Desktop/INR_CFPs/INR_main/imagenette2_res_assets/classifier_assets/debugging/trainModel_save_5.pth", map_location="cuda")
+            #     encoder.load_state_dict(pretrained_state_dict["encoderWeights"])
+            #     print(f"Line 563: Loaded imagenette encoder weights from state dict")
         else:
             raise ValueError(f"Unknown modality for pipeline type INR: {pipelineConfig["modality"]}")
 
@@ -568,17 +571,18 @@ def setupModel():
             device)  # Modify Output Logits Param if needed. USED
         model = DownstreamModel(encoderModel=encoder, classifierModel=classifier)
 
-        if pipelineConfig['modality'] == "weights_gridLocalized" and args.dataset != "imagenette2":
-            print(f"Line 572: IMAGENETTE PRETRAINING: Setting up different param groups for encoder and classifier...")
-            optimizer = torch.optim.Adam(list(classifier.parameters()), lr=lr,
-                                     weight_decay=weightDecay)
-            optimizer.add_param_group({
-                'params': list(encoder.parameters()), 
-                'lr': lr/10, 
-                'weight_decay': weightDecay
-            })
-        else:
-            optimizer = torch.optim.Adam(list(classifier.named_parameters()) + list(encoder.named_parameters()), lr=lr, weight_decay=weightDecay)
+        # if pipelineConfig['modality'] == "weights_gridLocalized" and args.dataset != "imagenette2":
+        #     print(f"Line 572: IMAGENETTE PRETRAINING: Setting up different param groups for encoder and classifier...")
+        #     optimizer = torch.optim.Adam(list(classifier.parameters()), lr=lr,
+        #                              weight_decay=weightDecay)
+        #     optimizer.add_param_group({
+        #         'params': list(encoder.parameters()), 
+        #         'lr': lr/10, 
+        #         'weight_decay': weightDecay
+        #     })
+        # else:
+        
+        optimizer = torch.optim.Adam(list(classifier.named_parameters()) + list(encoder.named_parameters()), lr=lr, weight_decay=weightDecay)
         
         LRScheduler = CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-7)
 
@@ -625,7 +629,7 @@ def setupModel():
     if args.dataset == "imagenette2":
         weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     else:
-        weights = torch.tensor([3112/(2 * 485), 3112/(2 * 2627)]) # DR vs normal, modify as needed
+        weights = torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)]) # DR vs normal, modify as needed
 
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
