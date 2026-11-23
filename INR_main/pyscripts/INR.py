@@ -870,7 +870,7 @@ class INREarlyStopping:
                  minEpochs:int, 
                  windowHorizon:int=500, 
                  emaSmoothing:float=0.3,
-                 slopeEpsilon=1e-5 # tight bounds on slope
+                 slopeEpsilon=3e-6 # tight bounds on slope (PSNR dB/epoch); 3e-6 matches stopping of pre-EMA-fix runs (old 1e-5 on 1/0.3-scaled series)
                  ):
         self.minEpochs = minEpochs
         self.windowHorizon = windowHorizon
@@ -889,7 +889,8 @@ class INREarlyStopping:
         if self.currentEpoch == 0:
             self.smoothedMSEs.append(thisEpochMSE if isinstance(thisEpochMSE, float) else thisEpochMSE.item())
         else:
-            self.smoothedMSEs.append(self.emaSmoothing * thisEpochMSE if isinstance(thisEpochMSE, float) else thisEpochMSE.item() + (1 - self.emaSmoothing) * self.smoothedMSEs[-1])
+            x = thisEpochMSE if isinstance(thisEpochMSE, float) else thisEpochMSE.item()
+            self.smoothedMSEs.append(self.emaSmoothing * x + (1 - self.emaSmoothing) * self.smoothedMSEs[-1])
         
         self.currentEpoch += 1
         # If we're in warmup, return false straight away. 

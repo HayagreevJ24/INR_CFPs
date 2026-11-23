@@ -61,17 +61,19 @@ device = utils_local.setDevice(device, deviceUnavailFail, False)
 # Argparser to parametrize file functionality (b/w imagenette and retinal)
 import argparse
 parser = argparse.ArgumentParser(description="Run Downstream Classifier")
-parser.add_argument("--dataset", type=str, default="retinal", help="Choose 'retinal' or 'imagenette2'")
+parser.add_argument("--dataset", type=str, default="retinal", help="Choose 'retinal' or 'imagenette2' or 'drsubset'")
 args = parser.parse_args()
 
-if args.dataset not in ["imagenette2", "retinal"]:
+if args.dataset not in ["imagenette2", "retinal", "drsubset"]:
     raise ValueError("Invalid dataset type. Please choose from 'imagenette2', 'retinal'.")
 
 # STEP 1: Data Loading check and Hyperparameters
 if args.dataset == "imagenette2":
     DATASETTYPE = "imagenette2"
-else:
+elif args.dataset == "retinal":
     DATASETTYPE = "high"
+elif args.dataset == "drsubset":
+    DATASETTYPE = "drsubset"
 # Pipeline configuration core parameters: pipelineType, modality, and modelType
 # 1. pipelineType: The broad category of the downstream pipeline - choose from "INR", "baselineDownsampled", "baselineUpsampled"
 # 2. modality: The type of input entering the pipeline.
@@ -95,11 +97,17 @@ if args.dataset == "imagenette2":
     checkpoint = False
     numClasses = 10
     classNames = ['cathedral', 'dog', 'fish', 'fuel', 'golf', 'handsaw', 'parachute', 'radio', 'truck', 'trumpet']
-else:
+elif args.dataset == "retinal":
     checkpoint = True
     numClasses = 2
-    classNames = ["Glaucoma", "Normal"]
+    classNames = ["Myopia", "Normal"]
+elif args.dataset == "drsubset":
+    checkpoint = True
+    numClasses = 2
+    classNames = ["DR (dense grid)", "Normal"]
 earlyStopping = True
+
+
 
 # Optimization Hyperparameters
 minEpochs = 10
@@ -628,8 +636,11 @@ def setupModel():
     # v3 undersampling not undertaken yet
     if args.dataset == "imagenette2":
         weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
+    elif args.dataset == "drsubset":
+        weights = torch.tensor([3155/(2 * 528), 3155/(2 * 2627)]) # balanced dataset of dr/normal for grid testing
     else:
-        weights = torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)]) # DR vs normal, modify as needed
+        weights = torch.tensor([1, 1]) # For training the dr subset images on 384^2 INRs.
+        # weights = torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)]) # DR vs normal, modify as needed
 
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
