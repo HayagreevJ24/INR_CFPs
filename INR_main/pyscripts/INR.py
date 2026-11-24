@@ -59,7 +59,7 @@ visualizer = False
 saveTest = True
 saveVal = True
 # Generic INR generation - multiple images
-DATASETTYPE = "drsubset"
+DATASETTYPE = "high"
 rootPath = utils_local.getFilePath(datasetType=DATASETTYPE, visualizer=visualizer, stage="INR", purpose="root", splitType=None, DBsub=None, nodeType=nodeType) # directs to the main storage db
 numClasses = 2 # CHANGE THIS as needed
 

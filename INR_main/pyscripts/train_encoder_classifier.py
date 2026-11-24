@@ -100,7 +100,7 @@ if args.dataset == "imagenette2":
 elif args.dataset == "retinal":
     checkpoint = True
     numClasses = 2
-    classNames = ["Myopia", "Normal"]
+    classNames = ["DR", "Normal"]
 elif args.dataset == "drsubset":
     checkpoint = True
     numClasses = 2
@@ -637,10 +637,9 @@ def setupModel():
     if args.dataset == "imagenette2":
         weights = torch.tensor([1, 1, 1, 1, 1, 1, 1, 1, 1, 1])
     elif args.dataset == "drsubset":
-        weights = torch.tensor([3155/(2 * 528), 3155/(2 * 2627)]) # balanced dataset of dr/normal for grid testing
+        weights = torch.tensor([20370/(2 * 17743), 20370/(2 * 2627)])
     else:
-        weights = torch.tensor([1, 1]) # For training the dr subset images on 384^2 INRs.
-        # weights = torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)]) # DR vs normal, modify as needed
+        weights = torch.tensor([5663/(2 * 3036), 5663/(2 * 2627)])
 
     criterion = CrossEntropyFocalLoss(weights, 0, 0, numClasses, labelSmoothing)
 
